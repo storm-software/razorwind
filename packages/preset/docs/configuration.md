@@ -17,4 +17,4 @@ Declared in `preset/src/types.ts`.
 
 `mapTheme` must return a `PresetTheme` object. Required fields are `name`, `appearance` (`light` or `dark`), and `primary`. Optional roles include `secondary`, `success`, `error`, `warning`, `muted`, `border`, `selection`, `cursor`, and font fields.
 
-Supported plugin names are `chrome`, `cursor`, `ghostty`, `maplibre`, `notepad-plus-plus`, `sandpack`, `shell-shock`, `shiki`, `storybook`, `thunderbird`, `vivaldi`, `vsce`, `zed`, and `zsh`.
+Supported plugin names are `chrome`, `cursor`, `ghostty`, `maplibre`, `mermaid`, `notepad-plus-plus`, `sandpack`, `scalar`, `shell-shock`, `shiki`, `storybook`, `thunderbird`, `vivaldi`, `vsce`, `zed`, and `zsh`.

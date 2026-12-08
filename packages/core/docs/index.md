@@ -58,3 +58,4 @@ The filled steps are plugin hooks. The outlined steps belong to core.
 | [`@razorwind/zsh`](../../zsh/docs/index.md) | Write an Oh My Zsh theme. |
 | [`@razorwind/notepad-plus-plus`](../../notepad-plus-plus/docs/index.md) | Write a Notepad++ theme. |
 | [`@razorwind/maplibre`](../../maplibre/docs/index.md) | Write MapLibre styles. |
+| [`@razorwind/mermaid`](../../mermaid/README.md) | Write Mermaid diagram themes. |

@@ -24,8 +24,10 @@ import {
   mapCursorTheme,
   mapGhosttyTheme,
   mapMapLibreTheme,
+  mapMermaidTheme,
   mapNotepadPlusPlusTheme,
   mapSandpackTheme,
+  mapScalarTheme,
   mapShellShockTheme,
   mapShikiTheme,
   mapStorybookTheme,
@@ -50,8 +52,10 @@ export {
   mapCursorTheme,
   mapGhosttyTheme,
   mapMapLibreTheme,
+  mapMermaidTheme,
   mapNotepadPlusPlusTheme,
   mapSandpackTheme,
+  mapScalarTheme,
   mapShellShockTheme,
   mapShikiTheme,
   mapStorybookTheme,
@@ -135,10 +139,14 @@ function mapPluginTheme(pluginName: string, theme: PresetTheme): unknown {
       return mapGhosttyTheme(theme);
     case "maplibre":
       return mapMapLibreTheme(theme);
+    case "mermaid":
+      return mapMermaidTheme(theme);
     case "notepad-plus-plus":
       return mapNotepadPlusPlusTheme(theme);
     case "sandpack":
       return mapSandpackTheme(theme);
+    case "scalar":
+      return mapScalarTheme(theme);
     case "shell-shock":
       return mapShellShockTheme(theme);
     case "shiki":

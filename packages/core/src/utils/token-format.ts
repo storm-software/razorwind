@@ -24,6 +24,15 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 const FUNCTIONAL_COLOR_RE = /^(?:oklch|oklab|hsl|hsla|rgb|rgba)\(/i;
 
+const CSS_COLOR_FUNCTIONS = new Set([
+  "hsl",
+  "hwb",
+  "lab",
+  "lch",
+  "oklab",
+  "oklch"
+]);
+
 /**
  * Trim stray closing parens from CSS functional color notation
  * (e.g. `oklch(0.3 0.06 184))` → `oklch(0.3 0.06 184)`).
@@ -98,7 +107,11 @@ export function formatColorValue(value: unknown): string | undefined {
 
   const rendered = components.map(component => String(component)).join(" ");
 
-  return `${colorSpace}(${rendered}${alpha})`;
+  // hsl/hwb/lab/lch/oklab/oklch have their own CSS functions; the remaining
+  // DTCG spaces (display-p3, rec2020, xyz-d65, …) only exist via color().
+  return CSS_COLOR_FUNCTIONS.has(colorSpace)
+    ? `${colorSpace}(${rendered}${alpha})`
+    : `color(${colorSpace} ${rendered}${alpha})`;
 }
 
 /**

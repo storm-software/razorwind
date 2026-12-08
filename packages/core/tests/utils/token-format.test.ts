@@ -59,9 +59,22 @@ describe("formatCssAliasReferences / formatTokenValue", () => {
     expect(
       normalizeFunctionalColorString("oklch(0.301 0.066 184.397587))")
     ).toBe("oklch(0.301 0.066 184.397587)");
-    expect(
-      formatTokenValue("oklch(0.301 0.066 184.397587))", "color")
-    ).toBe("oklch(0.301 0.066 184.397587)");
+    expect(formatTokenValue("oklch(0.301 0.066 184.397587))", "color")).toBe(
+      "oklch(0.301 0.066 184.397587)"
+    );
+  });
+
+  it("formats DTCG color spaces as valid CSS", () => {
+    const color = (colorSpace: string, components: unknown[], alpha?: number) =>
+      formatTokenValue({ colorSpace, components, alpha }, "color");
+
+    expect(color("oklch", [0.7, 0.15, 250])).toBe("oklch(0.7 0.15 250)");
+    expect(color("hsl", [200, 50, 40], 0.5)).toBe("hsl(200 50 40 / 0.5)");
+    expect(color("display-p3", [1, 0, 0])).toBe("color(display-p3 1 0 0)");
+    expect(color("xyz-d65", [0.4, 0.2, 0.1], 0.5)).toBe(
+      "color(xyz-d65 0.4 0.2 0.1 / 0.5)"
+    );
+    expect(color("srgb", ["none", 0, 0])).toBe("color(srgb none 0 0)");
   });
 });
 

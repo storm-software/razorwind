@@ -20,8 +20,10 @@ import type { ChromeTheme } from "@razorwind/chrome";
 import type { CursorTheme } from "@razorwind/cursor";
 import type { GhosttyTheme } from "@razorwind/ghostty";
 import type { MapLibreStyle } from "@razorwind/maplibre";
+import type { MermaidTheme } from "@razorwind/mermaid";
 import type { NotepadPlusPlusTheme } from "@razorwind/notepad-plus-plus";
 import type { SandpackTheme } from "@razorwind/sandpack";
+import type { ScalarTheme } from "@razorwind/scalar";
 import type { ShellShockPalette } from "@razorwind/shell-shock";
 import type { ShikiTheme } from "@razorwind/shiki";
 import type { StorybookTheme } from "@razorwind/storybook";
@@ -186,6 +188,61 @@ export function mapMapLibreTheme(theme: PresetTheme): MapLibreStyle {
         paint: { "background-color": background(theme.primary)! }
       }
     ]
+  };
+}
+
+/** Map a shared preset theme to a Mermaid `base` theme. */
+export function mapMermaidTheme(theme: PresetTheme): MermaidTheme {
+  const color = resolveThemeColors(theme);
+
+  return {
+    name: theme.name,
+    displayName: theme.displayName,
+    themeVariables: {
+      darkMode: theme.appearance === "dark",
+      background: color.primaryBackground,
+      primaryColor: color.secondaryBackground,
+      primaryTextColor: color.primaryForeground,
+      primaryBorderColor: theme.border ?? color.primaryForeground,
+      secondaryColor: color.selectionBackground,
+      tertiaryColor: color.primaryBackground,
+      lineColor: color.muted,
+      textColor: color.primaryForeground,
+      errorBkgColor: background(theme.error),
+      errorTextColor: foreground(theme.error),
+      fontFamily: theme.fontBase,
+      fontSize: theme.fontSize
+    }
+  };
+}
+
+/**
+ * Map a shared preset theme to a Scalar stylesheet. Colors go in the
+ * `.light-mode` or `.dark-mode` block matching `appearance`; Scalar's
+ * built-in theme fills the other mode.
+ */
+export function mapScalarTheme(theme: PresetTheme): ScalarTheme {
+  const color = resolveThemeColors(theme);
+
+  return {
+    name: theme.name,
+    displayName: theme.displayName,
+    root: {
+      font: theme.fontBase,
+      "font-code": theme.fontCode
+    },
+    [theme.appearance]: {
+      "color-1": color.primaryForeground,
+      "color-2": color.muted,
+      "color-accent": color.secondaryForeground,
+      "background-1": color.primaryBackground,
+      "background-2": color.secondaryBackground,
+      "background-accent": color.selectionBackground,
+      "border-color": theme.border,
+      "color-green": foreground(theme.success),
+      "color-red": foreground(theme.error),
+      "color-yellow": foreground(theme.warning)
+    }
   };
 }
 

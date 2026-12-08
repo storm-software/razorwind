@@ -46,6 +46,12 @@
       "path": "./packages/shiki"
     },
     {
+      "path": "./packages/mermaid"
+    },
+    {
+      "path": "./packages/scalar"
+    },
+    {
       "path": "./packages/shell-shock"
     },
     {

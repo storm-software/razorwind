@@ -7,8 +7,10 @@ import preset, {
   mapCursorTheme,
   mapGhosttyTheme,
   mapMapLibreTheme,
+  mapMermaidTheme,
   mapNotepadPlusPlusTheme,
   mapSandpackTheme,
+  mapScalarTheme,
   mapShellShockTheme,
   mapShikiTheme,
   mapStorybookTheme,
@@ -165,8 +167,10 @@ describe("preset", () => {
       mapCursorTheme(theme),
       mapGhosttyTheme(theme),
       mapMapLibreTheme(theme),
+      mapMermaidTheme(theme),
       mapNotepadPlusPlusTheme(theme),
       mapSandpackTheme(theme),
+      mapScalarTheme(theme),
       mapShellShockTheme(theme),
       mapShikiTheme(theme),
       mapStorybookTheme(theme),
@@ -177,7 +181,7 @@ describe("preset", () => {
       mapZshTheme(theme)
     ];
 
-    expect(mappedThemes).toHaveLength(14);
+    expect(mappedThemes).toHaveLength(16);
     expect(mapMapLibreTheme(theme)).toMatchObject({
       version: 8,
       name: "demo-dark",
@@ -202,6 +206,23 @@ describe("preset", () => {
       error: theme.error
     });
     expect(mapChromeTheme(theme).colors.frame).toBe(theme.primary.background);
+    expect(mapMermaidTheme(theme).themeVariables).toMatchObject({
+      darkMode: true,
+      background: theme.primary.background,
+      primaryColor: theme.secondary.background,
+      primaryTextColor: theme.primary.foreground,
+      lineColor: theme.muted
+    });
+    expect(mapScalarTheme(theme)).toMatchObject({
+      name: "demo-dark",
+      dark: {
+        "color-1": theme.primary.foreground,
+        "background-1": theme.primary.background,
+        "border-color": theme.border,
+        "color-red": theme.error
+      }
+    });
+    expect(mapScalarTheme(theme).light).toBeUndefined();
     expect(mapStorybookTheme(theme).base).toBe(theme.appearance);
     expect(mapThunderbirdTheme(theme).gecko.id).toBe("demo-dark@razorwind");
     expect(mapZedTheme(theme).themes[0].style).toMatchObject({

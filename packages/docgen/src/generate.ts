@@ -792,7 +792,7 @@ function renderRegistryItemUsage(item: Record<string, unknown>): string {
 
 /** Inline code safe inside a GFM table cell (MDX keeps `<` / `{` literal in code). */
 function codeCell(value: string): string {
-  const text = value.replaceAll("|", "\\|").replaceAll(/\s*\r?\n\s*/g, " ");
+  const text = value.replaceAll("|", "\\|").replaceAll(/\s*\n\s*/g, " ");
 
   return text.includes("`") ? `\`\` ${text} \`\`` : `\`${text}\``;
 }

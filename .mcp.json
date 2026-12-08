@@ -1,1 +1,27 @@
-/nix/store/qa7wkpc4lgmahiripvvswzhwskkjdbly-mcp.json
+{
+  "mcpServers": {
+    "devenv": {
+      "args": [
+        "mcp"
+      ],
+      "command": "devenv",
+      "env": {
+        "DEVENV_ROOT": "/home/development/repos/razorwind"
+      },
+      "type": "stdio"
+    },
+    "graphify": {
+      "args": [
+        "run",
+        "--with",
+        "graphifyy",
+        "python",
+        "-m",
+        "graphify.serve",
+        "/home/development/repos/razorwind/graphify-out/graph.json"
+      ],
+      "command": "uv",
+      "type": "stdio"
+    }
+  }
+}
