@@ -12,12 +12,11 @@
     },
     "graphify": {
       "args": [
+        "tool",
         "run",
-        "--with",
-        "graphifyy",
-        "python",
-        "-m",
-        "graphify.serve",
+        "--from",
+        "graphifyy[mcp]",
+        "graphify-mcp",
         "/home/development/repos/razorwind/graphify-out/graph.json"
       ],
       "command": "uv",

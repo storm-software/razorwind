@@ -17,6 +17,7 @@
  ------------------------------------------------------------------- */
 
 export * from "./color";
+export * from "./mcp";
 export * from "./records";
 export * from "./search";
 export * from "./tools";

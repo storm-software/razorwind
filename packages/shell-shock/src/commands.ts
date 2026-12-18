@@ -454,3 +454,43 @@ export function selectCommands(
     command => commands[command.id] !== false
   );
 }
+
+/**
+ * Render the `mcp init` command, which adds the CLI's MCP server to an MCP client's project config.
+ */
+export function renderMcpInitCommand(server: {
+  name: string;
+  command: string[];
+}): string {
+  return `${GENERATED_HEADER}
+import { configureMcpClient, MCP_CLIENTS } from "${RUNTIME_MODULE}";
+
+const SERVER = ${JSON.stringify(server)};
+
+/**
+ * Options for the \`mcp init\` command.
+ */
+export interface McpInitOptions {
+  /**
+   * The working directory.
+   */
+  cwd?: string;
+
+  /**
+   * The MCP client to configure: \`claude\` (.mcp.json), \`cursor\` (.cursor/mcp.json), \`vscode\` (.vscode/mcp.json), \`codex\` (prints the ~/.codex/config.toml entry), or \`opencode\` (opencode.json).
+   */
+  client?: "claude" | "cursor" | "vscode" | "codex" | "opencode";
+}
+${PRINT_HELPERS}
+/**
+ * Add the ${server.name} MCP server to an MCP client's project configuration.
+ */
+export default async function handler(options: McpInitOptions) {
+  if (!options.client) {
+    throw new Error(\`Pass --client (\${Object.keys(MCP_CLIENTS).join(", ")}).\`);
+  }
+
+  print(await configureMcpClient(options.cwd ?? process.cwd(), options.client, SERVER));
+}
+`;
+}

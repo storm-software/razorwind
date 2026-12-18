@@ -103,7 +103,10 @@ describe("plugin hooks", () => {
     expect(config.theme.colors.text.heading.primary).toBe("#0066cc");
 
     const ids = context.inputs.map(input => input.id);
-    expect(ids).toEqual(DESIGN_SYSTEM_COMMANDS.map(command => command.id));
+    expect(ids).toEqual([
+      ...DESIGN_SYSTEM_COMMANDS.map(command => command.id),
+      "mcp-init"
+    ]);
     expect(context.inputs[0]).toMatchObject({
       name: "search-tokens",
       segments: ["search-tokens"],
@@ -139,9 +142,42 @@ describe("plugin hooks", () => {
       context
     );
 
-    expect(context.inputs.map(input => input.id)).toEqual(["ds-plan", "ds-guidelines"]);
+    expect(context.inputs.map(input => input.id)).toEqual([
+      "ds-plan",
+      "ds-guidelines",
+      "mcp-init"
+    ]);
     expect(config.theme.colors.text.heading).toBe("#123456");
     expect(config.theme.colors.text.body.primary).toBe("#e6edf3");
+  });
+
+  it("adds `init` under the mcp command with this CLI's server", async () => {
+    const context = createContext();
+    context.config = { name: "acme" };
+    Object.assign(context, { packageJson: { name: "@acme/cli" } });
+    await runHooks(plugin({ spec, mcp: { command: "serve-mcp" } }), context);
+
+    expect(context.inputs.at(-1)).toMatchObject({
+      id: "serve-mcp-init",
+      name: "init",
+      segments: ["serve-mcp", "init"],
+      entry: {
+        file: "/project/.shell-shock/entry/serve-mcp/init/index.ts",
+        input: { file: "/project/.shell-shock/entry/serve-mcp/init/command.ts" }
+      }
+    });
+    const source =
+      context.files["/project/.shell-shock/entry/serve-mcp/init/command.ts"];
+    expect(source).toContain(
+      '{"name":"acme","command":["npx","-y","@acme/cli","serve-mcp"]}'
+    );
+    expect(source).toContain('client?: "claude" | "cursor" | "vscode" | "codex" | "opencode"');
+  });
+
+  it("skips mcp init when mcp is disabled", async () => {
+    const context = createContext();
+    await runHooks(plugin({ spec, mcp: false }), context);
+    expect(context.inputs.some(input => input.id === "mcp-init")).toBe(false);
   });
 
   it("skips commands that already exist and honours theme: false", async () => {

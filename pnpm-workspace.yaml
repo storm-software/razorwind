@@ -4,11 +4,10 @@ packages:
   - docs/*
   - playground/*
 catalog:
-  "@babel/parser": ^7.29.17
-  "@babel/traverse": ^7.29.17
-  "@babel/types": ^7.29.17
+  "@babel/parser": ^7.29.20
+  "@babel/traverse": ^7.29.20
+  "@babel/types": ^7.29.20
   "@power-plant/prettier-formatter": ^0.0.6
-  "@tamagui/theme-builder": ^2.7.7
   "@types/babel__traverse": ^7.28.0
   "@ls-lint/ls-lint": ^2.3.2
   "@maplibre/maplibre-gl-style-spec": ^24.10.0
@@ -20,7 +19,7 @@ catalog:
   "@nx/vitest": 23.1.0
   "@json-render/core": ^0.21.4
   "@json-render/react": ^0.21.4
-  "@modelcontextprotocol/server": ^2.4.0
+  "@modelcontextprotocol/server": ^2.5.0
   "@nx/workspace": 23.1.0
   "@power-plant/core": ^0.0.98
   "@power-plant/dtcg-schema": ^0.0.1
@@ -32,38 +31,38 @@ catalog:
   "@powerlines/tsconfig": ^0.4.263
   "@powerlines/tsdoc": ^0.2.211
   "@powerlines/plugin-tsdown": ^0.1.621
-  "@shell-shock/eslint-plugin": ^0.0.101
-  "@shell-shock/preset-cli": ^0.9.49
-  "@shell-shock/core": ^0.17.37
-  "@shell-shock/nx": ^0.0.110
-  "@shell-shock/plugin-mcp": ^0.1.15
-  "@shell-shock/plugin-theme": ^0.4.50
-  "@storm-software/config": ^1.138.96
-  "@storm-software/config-tools": ^1.190.160
-  "@storm-software/cspell": ^0.46.227
-  "@storm-software/eslint-plugin-pnpm": ^0.0.123
-  "@storm-software/eslint-config-react": ^0.0.118
-  "@storm-software/eslint-plugin-tsdoc": ^0.0.123
-  "@storm-software/git-tools": ^2.133.6
-  "@storm-software/linting-tools": ^1.134.91
-  "@storm-software/markdownlint": ^0.30.315
-  "@storm-software/pnpm-tools": ^0.7.174
-  "@storm-software/prettier": ^0.59.213
-  "@storm-software/tsconfig": ^0.48.226
-  "@storm-software/untyped": ^0.24.302
-  "@storm-software/workspace-tools": ^1.297.32
-  "@stryke/env": ^0.20.136
-  "@stryke/fs": ^0.33.119
-  "@stryke/hash": ^0.13.72
-  "@stryke/helpers": ^0.10.57
-  "@stryke/path": ^0.29.44
-  "@stryke/string-format": ^0.17.59
-  "@stryke/type-checks": ^0.6.50
-  "@stryke/types": ^0.12.45
-  "@stryke/url": ^0.4.69
+  "@shell-shock/eslint-plugin": ^0.0.103
+  "@shell-shock/preset-cli": ^0.9.51
+  "@shell-shock/core": ^0.17.39
+  "@shell-shock/nx": ^0.0.112
+  "@shell-shock/plugin-mcp": ^0.1.17
+  "@shell-shock/plugin-theme": ^0.4.52
+  "@storm-software/config": ^1.138.98
+  "@storm-software/config-tools": ^1.190.162
+  "@storm-software/cspell": ^0.46.229
+  "@storm-software/eslint-plugin-pnpm": ^0.0.125
+  "@storm-software/eslint-config-react": ^0.0.120
+  "@storm-software/eslint-plugin-tsdoc": ^0.0.125
+  "@storm-software/git-tools": ^2.133.8
+  "@storm-software/linting-tools": ^1.134.93
+  "@storm-software/markdownlint": ^0.30.317
+  "@storm-software/pnpm-tools": ^0.7.176
+  "@storm-software/prettier": ^0.59.215
+  "@storm-software/tsconfig": ^0.48.228
+  "@storm-software/untyped": ^0.24.304
+  "@storm-software/workspace-tools": ^1.297.34
+  "@stryke/env": ^0.20.137
+  "@stryke/fs": ^0.33.120
+  "@stryke/hash": ^0.13.73
+  "@stryke/helpers": ^0.10.58
+  "@stryke/path": ^0.29.45
+  "@stryke/string-format": ^0.17.60
+  "@stryke/type-checks": ^0.6.51
+  "@stryke/types": ^0.12.46
+  "@stryke/url": ^0.4.70
   "@tailwindcss/node": ^4.3.5
   "@types/jsdom": ^30.0.0
-  "@types/node": ^25.9.12
+  "@types/node": ^25.9.13
   "@typescript/native-preview": 7.0.0-dev.20251218.3
   axe-core: ^4.14.1
   c12: ^3.3.4
@@ -71,37 +70,37 @@ catalog:
   colorjs.io: ^0.7.1
   copyfiles: ^2.4.1
   defu: ^6.1.7
-  eslint: ^10.16.0
+  eslint: ^10.17.0
   eslint-flat-config-utils: ^3.2.0
   fast-glob: ^3.3.3
   jiti: ^2.7.0
   jsdom: ^30.1.3
   json5: ^2.2.3
   jsonc-eslint-parser: ^3.3.2
-  lefthook: ^2.3.1
+  lefthook: ^2.3.3
   log4brains: ^1.1.0
   nx: 23.1.0
   pkg-types: ^2.4.0
-  prettier: ^3.10.2
+  prettier: ^3.10.3
   react-docgen-typescript: ^2.4.0
-  rimraf: ^6.1.4
+  rimraf: ^6.1.5
   shadcn: ^4.24.1
   smol-toml: ^1.9.1
-  style-dictionary: ^5.8.0
+  style-dictionary: ^5.8.1
   stylelint: ^17.16.0
   tailwindcss: ^4.3.5
   tsconfig-paths: ^4.2.0
   untyped: ^2.0.0
   verdaccio: 6.0.5
-  vite: ^8.4.1
+  vite: ^8.4.4
   vitest: ~4.1.12
   yaml: ^2.9.1
   yuku-parser: ^0.19.0
   zod: ^4.6.7
   zx: ^8.8.5
   powerlines: ^0.47.220
-  "@storm-software/tsdoc": ^0.13.312
-  "@sourcebook/config": ^0.0.16
+  "@storm-software/tsdoc": ^0.13.314
+  "@sourcebook/config": ^0.0.17
 overrides:
   "@emnapi/core": 1.11.2
   "@emnapi/runtime": 1.11.2

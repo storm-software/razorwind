@@ -27,6 +27,7 @@ import { defu } from "defu";
 import { isAbsolute } from "node:path";
 import type { Plugin } from "powerlines";
 import {
+  renderMcpInitCommand,
   renderSnapshotModule,
   selectCommands,
   SHARED_DIRECTORY,
@@ -79,6 +80,56 @@ export function resolveDesignSystemTheme(
   );
 
   return options.theme ? defu(options.theme, mapped) : mapped;
+}
+
+/**
+ * Register `<mcp> init`, which adds this CLI's MCP server to an MCP client's project config (like `shadcn mcp init --client`).
+ */
+async function addMcpInitCommand(
+  context: Context & { packageJson?: { name?: string } },
+  mcpOptions: ShellShockDesignSystemPluginOptions["mcp"],
+  snapshot: DesignSystemSnapshot
+) {
+  const command = mcpOptions ? mcpOptions.command : undefined;
+  const parent =
+    (typeof command === "string" ? command : command?.name) || "mcp";
+  const id = `${parent}-init`;
+  if (context.inputs.some(input => input.id === id)) {
+    context.info(
+      `The \`${parent} init\` command already exists in the commands list. If you would like it to be managed by the \`@razorwind/shell-shock\` package, please remove or rename the existing command.`
+    );
+    return;
+  }
+
+  const name =
+    context.config.name ||
+    resolveSchemaIdentity(snapshot.spec).name ||
+    "design-system";
+  // Without a version, npx runs the project's installed CLI and downloads one otherwise.
+  const pkg = context.packageJson?.name || name;
+  const file = joinPaths(context.entryPath, parent, "init", "command.ts");
+
+  await context.fs.write(
+    file,
+    renderMcpInitCommand({ name, command: ["npx", "-y", pkg, parent] })
+  );
+
+  context.inputs.push({
+    id,
+    name: "init",
+    path: `${parent}/init`,
+    segments: [parent, "init"],
+    title: "Initialize MCP",
+    description: `Add the ${name} MCP server to an MCP client's project configuration: Claude Code, Cursor, VS Code, Codex, or OpenCode.`,
+    icon: "🔌",
+    alias: [],
+    tags: ["AI"],
+    virtual: false,
+    entry: {
+      file: joinPaths(context.entryPath, parent, "init", "index.ts"),
+      input: { file }
+    }
+  });
 }
 
 /**
@@ -203,6 +254,10 @@ export const plugin = <
           }
         };
         this.inputs.push(input);
+      }
+
+      if (options.mcp !== false) {
+        await addMcpInitCommand(this, options.mcp, snapshot);
       }
     }
   });

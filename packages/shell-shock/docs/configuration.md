@@ -48,4 +48,4 @@ Declared in `shell-shock/src/types.ts`.
 | `commands` | No | `DesignSystemCommandId[]` or a partial record of booleans | Restrict the contributed commands. Defaults to all commands. |
 | `mapTheme` | No | `(spec: Schema) => ShellShockTheme` | Map the loaded design system to the Shell Shock CLI theme. Defaults to inferPalette — a heuristic lookup of common token roles. |
 | `theme` | No | `Partial<ThemeUserConfig> \| false` | Explicit theme values merged over the mapped theme (explicit values win). Pass `false` to skip the `@shell-shock/plugin-theme` child plugin and leave the CLI theme untouched. |
-| `mcp` | No | `McpPluginOptions \| false` | Options for the `@shell-shock/plugin-mcp` child plugin. Pass `false` to skip MCP. The generated server imports `@modelcontextprotocol/server` and `zod`. Add both to the CLI project. |
+| `mcp` | No | `McpPluginOptions \| false` | Options for the `@shell-shock/plugin-mcp` child plugin. Pass `false` to skip MCP and the `mcp init` command. The generated server imports `@modelcontextprotocol/server` and `zod`. Add both to the CLI project. |

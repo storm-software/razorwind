@@ -60,7 +60,7 @@
 
 - Map design tokens to a Shell Shock CLI theme (`<name>.theme.json`).
 - Bake the design system into a CLI with search, list, and `analyze-a11y` commands.
-- Expose every command as an MCP tool.
+- Expose every command as an MCP tool, and add the server to Claude Code, Cursor, VS Code, Codex, or OpenCode with `mcp init --client`.
 - Map palettes programmatically with `inferPalette` (or `mapShellShockTheme` from `@razorwind/preset`).
 - Read the theme at runtime with `@razorwind/shell-shock/runtime`.
 
@@ -140,6 +140,18 @@ Every command prints JSON (Markdown for `guidelines`) and is exposed as an MCP t
 | `guidelines`        | `ads_get_guidelines`    | Markdown guidelines from the spec (overview, components, typography, `guidelinesPath` docs) plus bundled docs        |
 | `analyze-a11y`      | `ads_analyze_a11y`      | Heuristic accessibility analysis of a JSX string / file; hard-coded colors are mapped to the nearest token           |
 
+`mcp init --client <client>` adds the CLI's MCP server to an MCP client's project config, like `shadcn mcp init`. It merges only this server's entry and keeps the client's other servers. The entry runs `npx -y <package> mcp`, using the CLI's `package.json` name and the CLI `name` as the server key. Without a version, npx runs the project's installed CLI and downloads it otherwise.
+
+| `--client` | Config file |
+| ---------- | ----------- |
+| `claude`   | `.mcp.json` |
+| `cursor`   | `.cursor/mcp.json` |
+| `vscode`   | `.vscode/mcp.json` |
+| `opencode` | `opencode.json` |
+| `codex`    | None: prints the `~/.codex/config.toml` entry to add by hand |
+
+The command is registered as `<mcp command> init`, so it follows `mcp.command`. It's skipped with `mcp: false`, or when the CLI already has a command with that id. `configureMcpClient` and `MCP_CLIENTS` (with each client's `skills` agent) are exported from `@razorwind/shell-shock/runtime` for CLIs that set up clients from their own commands.
+
 Search semantics follow the ADS tools: `--limit` is the number of matches **per term**, results are merged by score and de-duplicated, and an empty result returns an error object listing the available names.
 
 The remaining ADS tools are tied to Atlassian-specific content (`atlaskit_*` package catalogs, `ads_migration_guides`, `ads_i18n_conversion_guide`, `ads_get_lint_rules`, `ads_get_a11y_guidelines`, `ads_suggest_a11y_fixes`) or need a headless browser (`ads_analyze_localhost_a11y`) and have no Razorwind-spec-derived equivalent.
@@ -158,7 +170,7 @@ The remaining ADS tools are tied to Atlassian-specific content (`atlaskit_*` pac
 | `commands`  | all                  | `DesignSystemCommandId[]` or `{ [id]: false }` to restrict the contributed commands                                          |
 | `mapTheme`  | `inferPalette`       | `(spec) =>` `ShellShockPalette` or full `ThemeUserConfig`                                                                     |
 | `theme`     | —                    | Explicit theme values merged over the mapped theme; `false` skips `@shell-shock/plugin-theme`                                |
-| `mcp`       | `{}`                 | `@shell-shock/plugin-mcp` options (`command`, `include`/`exclude`, `includeTags`/`excludeTags`); `false` skips the MCP server |
+| `mcp`       | `{}`                 | `@shell-shock/plugin-mcp` options (`command`, `include`/`exclude`, `includeTags`/`excludeTags`); `false` skips the MCP server and `mcp init` |
 
 ### Theme mapping
 
