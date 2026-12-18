@@ -2,6 +2,14 @@
 
 # Changelog for Razorwind - Stylelint
 
+## [0.0.41](https://github.com/storm-software/razorwind/releases/tag/stylelint%400.0.41) (12/18/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.112**
+- Updated **eslint** to **v0.0.41**
+- Updated **tailwindcss** to **v0.0.110**
+
 ## [0.0.40](https://github.com/storm-software/razorwind/releases/tag/stylelint%400.0.40) (11/14/2026)
 
 ### Updated Dependencies

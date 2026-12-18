@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - Shell Shock
 
+## [0.0.33](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.33) (12/18/2026)
+
+### Bug Fixes
+
+- **shell-shock:** Added support for non-virtual MCP functions ([3f2f058](https://github.com/storm-software/razorwind/commit/3f2f058))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.112**
+
 ## [0.0.32](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.32) (11/14/2026)
 
 ### Updated Dependencies

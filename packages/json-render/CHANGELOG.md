@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - JSON Render
 
+## [0.0.40](https://github.com/storm-software/razorwind/releases/tag/json-render%400.0.40) (12/18/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.112**
+
 ## [0.0.39](https://github.com/storm-software/razorwind/releases/tag/json-render%400.0.39) (11/14/2026)
 
 ### Updated Dependencies

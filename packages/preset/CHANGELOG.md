@@ -2,6 +2,32 @@
 
 # Changelog for Razorwind - Preset
 
+## [0.0.49](https://github.com/storm-software/razorwind/releases/tag/preset%400.0.49) (12/18/2026)
+
+### Features
+
+- **mermaid:** Initial check-in of the Mermaid and Scalar theme generator plugins ([a1113c4](https://github.com/storm-software/razorwind/commit/a1113c4))
+
+### Updated Dependencies
+
+- Updated **chrome** to **v0.0.46**
+- Updated **core** to **v0.0.112**
+- Updated **cursor** to **v0.0.87**
+- Updated **ghostty** to **v0.0.86**
+- Updated **maplibre** to **v0.0.12**
+- Updated **mermaid** to **v0.0.2**
+- Updated **notepad-plus-plus** to **v0.0.86**
+- Updated **sandpack** to **v0.0.46**
+- Updated **scalar** to **v0.0.2**
+- Updated **shell-shock** to **v0.0.33**
+- Updated **shiki** to **v0.0.86**
+- Updated **storybook** to **v0.0.112**
+- Updated **thunderbird** to **v0.0.46**
+- Updated **vivaldi** to **v0.0.60**
+- Updated **vsce** to **v0.0.89**
+- Updated **zed** to **v0.0.86**
+- Updated **zsh** to **v0.0.86**
+
 ## [0.0.48](https://github.com/storm-software/razorwind/releases/tag/preset%400.0.48) (11/14/2026)
 
 ### Updated Dependencies

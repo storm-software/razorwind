@@ -1,6 +1,6 @@
 {
   "name": "@razorwind/scalar",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "description": "Razorwind plugin that generates Scalar API reference and docs themes from design tokens.",
   "repository": {

@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Core
 
+## [0.0.112](https://github.com/storm-software/razorwind/releases/tag/core%400.0.112) (12/18/2026)
+
+### Features
+
+- **mermaid:** Initial check-in of the Mermaid and Scalar theme generator plugins ([a1113c4](https://github.com/storm-software/razorwind/commit/a1113c4))
+
 ## [0.0.111](https://github.com/storm-software/razorwind/releases/tag/core%400.0.111) (11/14/2026)
 
 ### Features

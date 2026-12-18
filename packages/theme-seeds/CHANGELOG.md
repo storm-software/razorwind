@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Theme Seeds
 
+## [0.0.45](https://github.com/storm-software/razorwind/releases/tag/theme-seeds%400.0.45) (12/18/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.112**
+
 ## [0.0.44](https://github.com/storm-software/razorwind/releases/tag/theme-seeds%400.0.44) (11/14/2026)
 
 ### Updated Dependencies

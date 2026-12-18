@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - CLI
 
+## [0.0.51](https://github.com/storm-software/razorwind/releases/tag/cli%400.0.51) (12/18/2026)
+
+### Bug Fixes
+
+- **cli:** Lazy-load axe-core in the `test` command to fix shell-shock metadata evaluation ([eba1977](https://github.com/storm-software/razorwind/commit/eba1977))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.112**
+
 ## [0.0.50](https://github.com/storm-software/razorwind/releases/tag/cli%400.0.50) (11/14/2026)
 
 ### Features

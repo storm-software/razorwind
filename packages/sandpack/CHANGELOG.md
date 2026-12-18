@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Sandpack
 
+## [0.0.46](https://github.com/storm-software/razorwind/releases/tag/sandpack%400.0.46) (12/18/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.112**
+
 ## [0.0.45](https://github.com/storm-software/razorwind/releases/tag/sandpack%400.0.45) (11/14/2026)
 
 ### Updated Dependencies

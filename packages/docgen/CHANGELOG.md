@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - Docgen
 
+## [0.0.110](https://github.com/storm-software/razorwind/releases/tag/docgen%400.0.110) (12/18/2026)
+
+### Features
+
+- **mermaid:** Initial check-in of the Mermaid and Scalar theme generator plugins ([a1113c4](https://github.com/storm-software/razorwind/commit/a1113c4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.112**
+
 ## [0.0.109](https://github.com/storm-software/razorwind/releases/tag/docgen%400.0.109) (11/14/2026)
 
 ### Features
