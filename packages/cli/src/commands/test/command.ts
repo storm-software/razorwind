@@ -17,7 +17,7 @@
  ------------------------------------------------------------------- */
 
 import type { CommandMetadata } from "@shell-shock/core";
-import axe from "axe-core";
+import type axe from "axe-core";
 import { JSDOM } from "jsdom";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -65,7 +65,9 @@ async function audit(target: string, tags?: string[]) {
       });
 
   try {
-    dom.window.eval(axe.source);
+    // Lazy import: axe-core's UMD wrapper reads `window.document` on load, which breaks shell-shock's metadata evaluation
+    const { source } = await import("axe-core");
+    dom.window.eval(source);
     const results: axe.AxeResults = await (
       dom.window as unknown as { axe: typeof axe }
     ).axe.run(
