@@ -17,3 +17,5 @@
  ------------------------------------------------------------------- */
 
 export * from "./load";
+export { parseGuidelineData } from "./parse-data";
+export { parseGuidelineMarkdown } from "./parse-markdown";

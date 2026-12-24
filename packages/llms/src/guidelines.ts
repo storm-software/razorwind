@@ -28,13 +28,15 @@ function renderGuideline(entry: GuidelineEntry, level: number): string {
   const { guideline } = entry;
 
   return [
-    `${"#".repeat(level)} ${guideline.name}`,
+    `${"#".repeat(level)} ${guideline.title}`,
     [
       `- **Id:** \`${entry.path}\``,
       ...(guideline.version ? [`- **Version:** \`${guideline.version}\``] : [])
     ].join("\n"),
-    ...(guideline.content ? [renderGuidelineBody(guideline, level)] : [])
-  ].join("\n\n");
+    renderGuidelineBody(guideline, level)
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 /** Render the llms.txt style-guide companion document. */

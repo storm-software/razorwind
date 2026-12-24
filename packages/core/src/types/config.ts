@@ -81,7 +81,7 @@ export interface Options extends PrettierOptions {
   tokensPath?: string | string[];
 
   /**
-   * The path(s) to directories containing guideline markdown files or guideline directories. Each guideline should be a markdown file with optional frontmatter for metadata.
+   * The path(s) to guideline files (Markdown, JSON, YAML, or TOML) or directories containing them. Each file can hold one or more guidelines, and sub-directories become nested guideline groups.
    */
   guidelinesPath?: string | string[];
 

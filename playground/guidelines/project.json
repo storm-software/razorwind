@@ -1,0 +1,36 @@
+{
+  "name": "playground-guidelines",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "playground/guidelines",
+  "tags": ["type:playground", "platform:node"],
+  "implicitDependencies": ["core", "design-md", "docgen", "llms"],
+  "targets": {
+    "generate": {
+      "cache": false,
+      "inputs": [
+        "{projectRoot}/razorwind.config.ts",
+        "{projectRoot}/guidelines/**/*",
+        "{projectRoot}/examples/**/*",
+        "{projectRoot}/generate.mjs",
+        "{workspaceRoot}/playground/tokens/tokens.json"
+      ],
+      "outputs": ["{projectRoot}/generated"],
+      "dependsOn": ["^build"],
+      "executor": "nx:run-commands",
+      "defaultConfiguration": "production",
+      "options": {
+        "command": "node ./generate.mjs",
+        "cwd": "{projectRoot}"
+      },
+      "configurations": {
+        "production": {
+          "command": "node ./generate.mjs"
+        },
+        "development": {
+          "command": "node ./generate.mjs --development"
+        }
+      }
+    }
+  }
+}

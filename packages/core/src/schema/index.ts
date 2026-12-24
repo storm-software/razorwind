@@ -53,9 +53,15 @@ export {
   type LocalFont
 } from "./fonts";
 export {
+  guidelineContentSchema,
   guidelineSchema,
+  guidelineSetItemSchema,
+  guidelineSetSchema,
   guidelinesSchema,
   type Guideline,
+  type GuidelineContent,
+  type GuidelineSet,
+  type GuidelineSetItem,
   type Guidelines
 } from "./guidelines";
 export {

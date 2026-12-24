@@ -19,67 +19,79 @@
 import type { ExecutionContext } from "@power-plant/core";
 import { existsSync } from "@stryke/fs/exists";
 import { isDirectory } from "@stryke/fs/is-file";
-import { titleCase } from "@stryke/string-format/title-case";
-import { isSetObject } from "@stryke/type-checks/is-set-object";
 import { isSetString } from "@stryke/type-checks/is-set-string";
 import { readdir, readFile } from "node:fs/promises";
-import { basename, extname, isAbsolute, join, resolve } from "node:path";
-import { parse as parseYaml } from "yaml";
+import {
+  basename,
+  dirname,
+  extname,
+  isAbsolute,
+  join,
+  resolve
+} from "node:path";
 import type { Schema } from "../../schema";
 import type { Guideline, Guidelines } from "../../schema/guidelines";
 import type { Config } from "../../types/config";
+import { isGuideline } from "../../utils/group-guidelines";
+import { mapGuidelines, resolveImports } from "./mdx";
+import { DATA_EXTENSIONS, parseGuidelineData } from "./parse-data";
+import { parseGuidelineMarkdown } from "./parse-markdown";
 
-const GUIDELINE_EXTENSIONS = new Set([".md", ".mdx", ".markdown"]);
-
-const FRONT_MATTER_PATTERN = /^﻿?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+const MARKDOWN_EXTENSIONS = new Set([".md", ".mdx", ".markdown"]);
 
 function isGuidelineFile(name: string): boolean {
-  return GUIDELINE_EXTENSIONS.has(extname(name).toLowerCase());
+  const extension = extname(name).toLowerCase();
+
+  return MARKDOWN_EXTENSIONS.has(extension) || DATA_EXTENSIONS.has(extension);
 }
 
-/**
- * Parse a markdown guideline. Frontmatter `name` / `version` populate the
- * top-level fields; every other frontmatter attribute is kept in `data`.
- *
- * @param id - The guideline key, used for the title-cased fallback name.
- * @param source - The raw markdown file contents.
- */
-export function parseGuideline(id: string, source: string): Guideline {
-  const match = FRONT_MATTER_PATTERN.exec(source);
-
-  let frontMatter: Record<string, unknown> = {};
-  if (match?.[1]) {
-    const parsed: unknown = parseYaml(match[1]);
-    if (isSetObject(parsed)) {
-      frontMatter = parsed as Record<string, unknown>;
-    }
-  }
-
-  const { name, version, content: _content, ...data } = frontMatter;
-
-  return {
-    name: isSetString(name) ? name : titleCase(id),
-    ...(version != null && version !== ""
-      ? { version: String(version) }
-      : {}),
-    content: (match ? source.slice(match[0].length) : source).trim(),
-    ...(Object.keys(data).length > 0 ? { data } : {})
-  };
-}
-
-async function readGuideline(path: string): Promise<[string, Guideline]> {
-  const id = basename(path, extname(path));
+async function readGuidelineFile(
+  path: string
+): Promise<[string, Guideline | Guidelines]> {
+  const extension = extname(path);
+  const id = basename(path, extension);
   try {
-    return [id, parseGuideline(id, await readFile(path, "utf8"))];
+    const source = await readFile(path, "utf8");
+
+    const parsed = MARKDOWN_EXTENSIONS.has(extension.toLowerCase())
+      ? parseGuidelineMarkdown(
+          id,
+          source,
+          extension.toLowerCase() === ".mdx" ? "mdx" : "md"
+        )
+      : parseGuidelineData(id, source, extension);
+
+    // Generated pages live elsewhere, so pin relative imports to this file.
+    return [
+      id,
+      mapGuidelines(parsed, guideline =>
+        guideline.imports
+          ? {
+              ...guideline,
+              imports: resolveImports(guideline.imports, dirname(path))
+            }
+          : guideline
+      )
+    ];
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Failed to parse guideline "${path}": ${message}`);
   }
 }
 
-async function loadGuidelinesDirectory(
-  directory: string
-): Promise<Guidelines> {
+/** Merge groups recursively; a later guideline replaces an earlier one. */
+function mergeGuidelines(target: Guidelines, source: Guidelines): void {
+  for (const [key, value] of Object.entries(source)) {
+    const existing = Object.hasOwn(target, key) ? target[key] : undefined;
+    if (existing && !isGuideline(existing) && !isGuideline(value)) {
+      mergeGuidelines(existing, value);
+    } else {
+      target[key] = value;
+    }
+  }
+}
+
+async function loadGuidelinesDirectory(directory: string): Promise<Guidelines> {
   const guidelines: Guidelines = {};
   const entries = await readdir(directory, { withFileTypes: true });
 
@@ -91,14 +103,18 @@ async function loadGuidelinesDirectory(
     }
 
     const entryPath = join(directory, entry.name);
+    let loaded: [string, Guideline | Guidelines];
     if (entry.isDirectory()) {
-      const nested = await loadGuidelinesDirectory(entryPath);
-      if (Object.keys(nested).length > 0) {
-        guidelines[entry.name] = nested;
-      }
+      loaded = [entry.name, await loadGuidelinesDirectory(entryPath)];
     } else if (entry.isFile() && isGuidelineFile(entry.name)) {
-      const [id, guideline] = await readGuideline(entryPath);
-      guidelines[id] = guideline;
+      loaded = await readGuidelineFile(entryPath);
+    } else {
+      continue;
+    }
+
+    const [id, value] = loaded;
+    if (Object.keys(value).length > 0) {
+      mergeGuidelines(guidelines, { [id]: value });
     }
   }
 
@@ -106,11 +122,15 @@ async function loadGuidelinesDirectory(
 }
 
 /**
- * Load guidelines from `guidelinesPath` markdown files and directories.
+ * Load guidelines from the `guidelinesPath` files and directories. Markdown,
+ * MDX, JSON (JSON5 / JSONC), YAML and TOML files are supported.
  *
- * Each markdown file becomes a guideline keyed by its file name (without
- * extension). Sub-directories become nested guideline groups keyed by the
- * directory name.
+ * - A file holding a single guideline is keyed by its file name (without
+ *   extension).
+ * - A file holding multiple guidelines becomes a group keyed by its file name
+ *   when found in a directory. When `guidelinesPath` points at the file itself,
+ *   its guidelines are added at the top level.
+ * - Sub-directories become nested groups keyed by the directory name.
  */
 export async function loadGuidelines(
   context: ExecutionContext<Schema, Config, void>
@@ -128,10 +148,10 @@ export async function loadGuidelines(
     }
 
     if (isDirectory(absolute)) {
-      Object.assign(guidelines, await loadGuidelinesDirectory(absolute));
+      mergeGuidelines(guidelines, await loadGuidelinesDirectory(absolute));
     } else if (isGuidelineFile(absolute)) {
-      const [id, guideline] = await readGuideline(absolute);
-      guidelines[id] = guideline;
+      const [id, value] = await readGuidelineFile(absolute);
+      mergeGuidelines(guidelines, isGuideline(value) ? { [id]: value } : value);
     }
   }
 
