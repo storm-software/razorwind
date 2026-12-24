@@ -28,7 +28,8 @@ import {
   groupGuidelines,
   isObject,
   mergeOrder,
-  renderGuidelineBody,
+  renderGuidelineImports,
+  renderGuidelineMdxBody,
   resolveSchemaIdentity,
   slugifyThemeName,
   titleCase
@@ -1525,23 +1526,24 @@ export function guidelinePath(entry: GuidelineEntry): string {
  */
 export function renderGuidelineMdx(
   entry: GuidelineEntry,
-  systemTitle = "design system"
+  systemTitle = "design system",
+  pagePath = resolve(guidelinePath(entry))
 ): string {
   const { guideline } = entry;
-  const description = guideline.data?.description;
+  const imports = renderGuidelineImports(guideline, pagePath);
 
   return `${[
     frontmatter({
-      title: guideline.name,
+      title: guideline.title,
       description:
-        typeof description === "string"
-          ? description
-          : `${guideline.name} guideline for the ${systemTitle}.`,
+        guideline.description ??
+        `${guideline.title} guideline for the ${systemTitle}.`,
       ...(guideline.version ? { version: guideline.version } : {})
     }),
-    `# ${escapeMdx(guideline.name)}`,
+    ...(imports ? [imports] : []),
+    `# ${escapeMdx(guideline.title)}`,
     ...(guideline.version ? [`_Version ${escapeMdx(guideline.version)}_`] : []),
-    escapeMdx(renderGuidelineBody(guideline, 1))
+    renderGuidelineMdxBody(guideline, 1)
   ].join("\n\n")}\n`;
 }
 
@@ -1569,11 +1571,11 @@ export function renderGuidelinesMdx(
     sections.push(
       group.guidelines
         .map(entry => {
-          const description = entry.guideline.data?.description;
+          const description = entry.guideline.description;
 
-          return `- [${escapeMdx(entry.guideline.name)}](./${guidelinePath(entry)})${
-            typeof description === "string"
-              ? ` — ${escapeMdx(description)}`
+          return `- [${escapeMdx(entry.guideline.title)}](./${guidelinePath(entry)})${
+            description
+              ? ` — ${escapeMdx(description.replaceAll(/\s+/g, " "))}`
               : ""
           }`;
         })
@@ -1716,11 +1718,21 @@ export function generateDocs(
       "mdx"
     );
 
+    // Split themes are written to a sub-directory, see `getCreateDocument`.
+    const pagesRoot = resolve(
+      cwd,
+      outputPath,
+      spec.theme ? slugifyThemeName(spec.theme) : ""
+    );
     for (const entry of guidelines) {
       const guidelineFile = guidelinePath(entry);
       documents[joinPaths(outputPath, guidelineFile)] = createDoc(
         guidelineFile,
-        renderGuidelineMdx(entry, systemTitle),
+        renderGuidelineMdx(
+          entry,
+          systemTitle,
+          resolve(pagesRoot, guidelineFile)
+        ),
         "mdx"
       );
     }

@@ -37,7 +37,8 @@ import {
   isSharedThemeId,
   mergeOrder,
   mergeTokenTrees,
-  renderGuidelineBody,
+  renderGuidelineImports,
+  renderGuidelineMdxBody,
   resolveSchemaIdentity,
   SHARED_THEME_ID,
   titleCase,
@@ -59,6 +60,7 @@ import {
 } from "@razorwind/docgen/generate";
 import { joinPaths } from "@stryke/path/join";
 import type { PartialKeys } from "@stryke/types/base";
+import { resolve } from "node:path";
 import { flattenTokens, resolveTokenSets } from "./flatten";
 import { escapeString, formatTokenValue, toLiteral } from "./format";
 import { renderInstallMd } from "./install";
@@ -1015,26 +1017,28 @@ ${renderFontBody(font, options.sampleText, options.fontAssetsUrl)}
 export function renderGuidelineMdx(
   group: GuidelineGroup,
   entry: GuidelineEntry,
-  options: Pick<StorybookPluginOptions, "titlePrefix"> = {}
+  options: Pick<StorybookPluginOptions, "titlePrefix"> = {},
+  pagePath = resolve(guidelinePath(entry))
 ): string {
   const titlePrefix = options.titlePrefix ?? "Design Tokens";
   const { guideline } = entry;
+  const imports = renderGuidelineImports(guideline, pagePath);
   const title = [
     titlePrefix,
     "Guidelines",
     ...(group.title ? group.title.split(" / ") : []),
-    guideline.name
+    guideline.title
   ]
     .map(escapeString)
     .join("/");
 
   return `import { Meta } from "@storybook/addon-docs/blocks";
-
+${imports ? `${imports}\n` : ""}
 <Meta title="${title}" />
 
-# ${escapeMdx(guideline.name)}
+# ${escapeMdx(guideline.title)}
 ${guideline.version ? `\n_Version ${escapeMdx(guideline.version)}_\n` : ""}
-${escapeMdx(renderGuidelineBody(guideline, 1))}
+${renderGuidelineMdxBody(guideline, 1)}
 `;
 }
 
@@ -1448,7 +1452,8 @@ export { renderInstallMd };
  */
 export function generateTokenDocs(
   spec: Schema,
-  options: StorybookPluginOptions = {}
+  options: StorybookPluginOptions = {},
+  cwd = process.cwd()
 ): GeneratorFunctionResult<Schema, StorybookPluginOptions> {
   const outputPath = options.outputPath ?? "storybook/tokens";
   const identity = resolveSchemaIdentity(spec);
@@ -1581,7 +1586,12 @@ export function generateTokenDocs(
         const path = guidelinePath(entry);
         documents[joinPaths(outputPath, path)] = createDoc(
           path,
-          renderGuidelineMdx(group, entry, docsOptions),
+          renderGuidelineMdx(
+            group,
+            entry,
+            docsOptions,
+            resolve(cwd, outputPath, path)
+          ),
           "mdx"
         );
       }

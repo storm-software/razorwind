@@ -1,0 +1,28 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "composite": false,
+    "rootDir": ".",
+    "resolveJsonModule": true,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true
+  },
+  "references": [
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/design-md"
+    },
+    {
+      "path": "../../packages/docgen"
+    },
+    {
+      "path": "../../packages/llms"
+    }
+  ],
+  "include": ["razorwind.config.ts", "generate.mjs"],
+  "exclude": ["generated", "out-tsc"]
+}

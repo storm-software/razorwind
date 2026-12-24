@@ -20,22 +20,32 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadGuidelines, parseGuideline } from "../../src/lib/guidelines";
+import {
+  loadGuidelines,
+  parseGuidelineData,
+  parseGuidelineMarkdown
+} from "../../src/lib/guidelines";
+import type { Guideline } from "../../src/schema/guidelines";
+import { guidelinesSchema } from "../../src/schema/guidelines";
 import { escapeMdx } from "../../src/utils/escape-mdx";
 import {
   groupGuidelines,
   renderGuidelineBody
 } from "../../src/utils/group-guidelines";
+import {
+  renderGuidelineImports,
+  renderGuidelineMdxBody
+} from "../../src/utils/guideline-mdx";
 
-describe("parseGuideline", () => {
+describe("parseGuidelineMarkdown", () => {
   it("moves name / version to top-level fields and keeps the rest in data", () => {
     expect(
-      parseGuideline(
+      parseGuidelineMarkdown(
         "buttons",
         "---\nname: Button Usage\nversion: 2\ntags: [cta]\nowner: design\n---\n\n# Buttons\n"
       )
     ).toEqual({
-      name: "Button Usage",
+      title: "Button Usage",
       version: "2",
       content: "# Buttons",
       data: { tags: ["cta"], owner: "design" }
@@ -43,10 +53,328 @@ describe("parseGuideline", () => {
   });
 
   it("title-cases the id when frontmatter has no name", () => {
-    expect(parseGuideline("empty-states", "Body.")).toEqual({
-      name: "Empty States",
+    expect(parseGuidelineMarkdown("empty-states", "Body.")).toEqual({
+      title: "Empty States",
       content: "Body."
     });
+  });
+
+  it("reads every property from sub-headings", () => {
+    expect(
+      parseGuidelineMarkdown(
+        "file-name",
+        `# Buttons
+
+How to use buttons.
+
+## Prefer
+
+One primary button.
+
+### Example
+
+\`\`\`md
+## Avoid
+\`\`\`
+
+## Avoid
+
+Stacking buttons.
+
+## Version
+
+1.0.0
+
+## Related
+
+- links
+- forms
+
+## Data
+
+\`\`\`json
+{ "owner": "design" }
+\`\`\`
+
+## Rationale
+
+Focus.
+`
+      )
+    ).toEqual({
+      title: "Buttons",
+      description: "How to use buttons.",
+      prefer: {
+        label: "Prefer",
+        content: "One primary button.\n\n# Example\n\n```md\n## Avoid\n```"
+      },
+      avoid: { label: "Avoid", content: "Stacking buttons." },
+      version: "1.0.0",
+      related: ["links", "forms"],
+      data: { owner: "design", rationale: "Focus." }
+    });
+  });
+
+  it("reads multiple guidelines and heading groups", () => {
+    expect(
+      parseGuidelineMarkdown(
+        "all",
+        `# Guidelines
+
+## Voice
+
+### Content
+
+Be direct.
+
+## Form Controls
+
+### Empty States
+
+#### Prefer
+
+A next step.
+
+#### Avoid
+
+Blank screens.
+
+#### Data
+
+- owner: design
+- level: 2
+
+## Notes
+
+Free-form.
+`
+      )
+    ).toEqual({
+      voice: { title: "Voice", content: "Be direct." },
+      "form-controls": {
+        "empty-states": {
+          title: "Empty States",
+          prefer: { label: "Prefer", content: "A next step." },
+          avoid: { label: "Avoid", content: "Blank screens." },
+          data: { owner: "design", level: 2 }
+        }
+      },
+      notes: { title: "Notes", content: "Free-form." }
+    });
+  });
+
+  it("uses the file name when fields have no name heading", () => {
+    expect(
+      parseGuidelineMarkdown("buttons", "Intro.\n\n## Prefer\nA\n\n## Avoid\nB")
+    ).toEqual({
+      title: "Buttons",
+      description: "Intro.",
+      prefer: { label: "Prefer", content: "A" },
+      avoid: { label: "Avoid", content: "B" }
+    });
+  });
+
+  it("splits prefer / avoid into description and content", () => {
+    expect(
+      parseGuidelineMarkdown(
+        "a",
+        "# A\n## Prefer\nWhy.\n### Content\nhttps://x.dev/a.png\n## Avoid\n### Content\nNo."
+      )
+    ).toEqual({
+      title: "A",
+      prefer: {
+        label: "Prefer",
+        description: "Why.",
+        content: "https://x.dev/a.png"
+      },
+      avoid: { label: "Avoid", content: "No." }
+    });
+  });
+
+  it("keeps free-form documents with a content heading intact", () => {
+    const source = "# Voice\n\n## Content\n\nA\n\n## Tone\n\nB";
+    expect(parseGuidelineMarkdown("voice", source)).toEqual({
+      title: "Voice",
+      content: source
+    });
+  });
+
+  it("rejects incomplete, duplicate and nested guidelines", () => {
+    expect(() => parseGuidelineMarkdown("a", "# A\n## Prefer\nx")).toThrow(
+      /avoid/
+    );
+    expect(() =>
+      parseGuidelineMarkdown("a", "# A\n## Content\nx\n# A\n## Content\ny")
+    ).toThrow(/Multiple guidelines/);
+    expect(() =>
+      parseGuidelineMarkdown(
+        "a",
+        "# A\n## Prefer\nx\n## Avoid\ny\n## B\n### Content\nz"
+      )
+    ).toThrow(/nested guideline/);
+  });
+});
+
+describe("MDX guidelines", () => {
+  const imports = `import { Button } from "./button";
+import "@acme/ui/styles.css";
+export const Row = ({ children }) => {
+  const gap = 4;
+
+  return <div style={{ gap }}>{children}</div>;
+};`;
+  const source = `${imports}
+
+# Buttons
+
+## Prefer
+
+<Row>
+  <Button>Save</Button>
+</Row>
+
+## Avoid
+
+Why not.
+
+### Content
+
+<Button {...{ primary: true }} />
+
+\`\`\`tsx
+import { x } from "./literal";
+\`\`\`
+`;
+
+  it("keeps JSX as content and splits import / export statements", () => {
+    expect(parseGuidelineMarkdown("a", source, "mdx")).toEqual({
+      title: "Buttons",
+      format: "mdx",
+      imports,
+      prefer: {
+        label: "Prefer",
+        content: "<Row>\n  <Button>Save</Button>\n</Row>"
+      },
+      avoid: {
+        label: "Avoid",
+        description: "Why not.",
+        content:
+          '<Button {...{ primary: true }} />\n\n```tsx\nimport { x } from "./literal";\n```'
+      }
+    });
+  });
+
+  it("adds the imports to every guideline and rejects invalid ones", () => {
+    const guidelines = parseGuidelineMarkdown(
+      "all",
+      'import A from "a";\n\n# One\n\n<A />\n\n# Two\n\n## Content\n\n<A />',
+      "mdx"
+    );
+    const shared = { format: "mdx", imports: 'import A from "a";' };
+    expect(guidelines).toEqual({
+      one: { title: "One", content: "<A />", ...shared },
+      two: { title: "Two", content: "<A />", ...shared }
+    });
+    expect(guidelinesSchema.parse(guidelines)).toEqual(guidelines);
+    expect(() =>
+      parseGuidelineMarkdown("a", "import tokens first", "mdx")
+    ).toThrow(/Invalid MDX import/);
+  });
+
+  it("resolves relative imports from the guideline file to the page", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "razorwind-guidelines-"));
+    await writeFile(join(dir, "buttons.mdx"), source);
+    await writeFile(
+      join(dir, "data.yaml"),
+      `content: <A />\nformat: mdx\nimports: import A from "./a";`
+    );
+    const { buttons, data } = (await loadGuidelines({
+      cwd: dir,
+      options: { guidelinesPath: "." }
+    } as Parameters<typeof loadGuidelines>[0])) as Record<string, Guideline>;
+
+    const rendered = renderGuidelineImports(
+      buttons!,
+      join(dir, "docs", "guidelines", "buttons.mdx")
+    );
+    expect(rendered).toContain('from "../../button"');
+    expect(rendered).toContain('import "@acme/ui/styles.css"');
+    expect(renderGuidelineImports(data!, join(dir, "data.mdx"))).toBe(
+      'import A from "./a";'
+    );
+  });
+
+  it("only escapes the body of markdown guidelines", () => {
+    const guideline = { title: "A", content: "<A b={1} />" };
+    expect(renderGuidelineMdxBody(guideline, 1)).toBe("\\<A b=\\{1\\} />");
+    expect(renderGuidelineMdxBody({ ...guideline, format: "mdx" }, 1)).toBe(
+      "<A b={1} />"
+    );
+  });
+});
+
+describe("parseGuidelineData", () => {
+  const expected = {
+    voice: { title: "Voice", content: "Be direct.", version: "2" },
+    forms: {
+      buttons: {
+        title: "Button Usage",
+        prefer: { label: "Prefer", content: "One." },
+        avoid: { label: "Avoid", content: "Two." },
+        related: ["links"],
+        data: { owner: "design" }
+      }
+    }
+  };
+
+  it.each([
+    [
+      ".json",
+      `{ "$schema": "x", "voice": { "content": "Be direct.", "version": 2 }, "forms": { "buttons": { "title": "Button Usage", "prefer": "One.", "avoid": "Two.", "related": ["links"], "owner": "design" } } }`
+    ],
+    [
+      ".yaml",
+      `voice:\n  content: Be direct.\n  version: 2\nforms:\n  buttons:\n    title: Button Usage\n    prefer: One.\n    avoid: Two.\n    related: [links]\n    data: { owner: design }\n`
+    ],
+    [
+      ".toml",
+      `[voice]\ncontent = "Be direct."\nversion = 2\n[forms.buttons]\nname = "Button Usage"\nprefer = "One."\navoid = "Two."\nrelated = ["links"]\ndata = { owner = "design" }\n`
+    ]
+  ])("parses %s and satisfies the schema", (extension, source) => {
+    const guidelines = parseGuidelineData("file", source, extension);
+
+    expect(guidelines).toEqual(expected);
+    expect(guidelinesSchema.parse(guidelines)).toEqual(expected);
+  });
+
+  it("accepts full prefer / avoid items and requires their content", () => {
+    expect(
+      parseGuidelineData(
+        "file",
+        "a:\n  prefer: { description: Why., content: { gap: 4 } }\n  avoid: { label: Avoid, content: No. }",
+        ".yaml"
+      )
+    ).toEqual({
+      a: {
+        title: "A",
+        prefer: { label: "Prefer", description: "Why.", content: { gap: 4 } },
+        avoid: { label: "Avoid", content: "No." }
+      }
+    });
+    expect(() =>
+      parseGuidelineData("a", "prefer: { description: x }\navoid: y", ".yaml")
+    ).toThrow(/prefer.content/);
+  });
+
+  it("parses a single guideline and rejects mixed or invalid ones", () => {
+    expect(parseGuidelineData("voice", "content: Hi", ".yml")).toEqual({
+      title: "Voice",
+      content: "Hi"
+    });
+    expect(() =>
+      parseGuidelineData("a", "a: { content: x, prefer: y }", ".yaml")
+    ).toThrow(/not both/);
+    expect(() => parseGuidelineData("a", "- x", ".yaml")).toThrow(/Expected/);
   });
 });
 
@@ -64,8 +392,10 @@ describe("loadGuidelines", () => {
     } as Parameters<typeof loadGuidelines>[0]);
 
     expect(guidelines).toEqual({
-      voice: { name: "Voice", content: "Be direct." },
-      components: { buttons: { name: "Buttons", content: "One primary." } }
+      voice: { title: "Voice", content: "Be direct." },
+      components: {
+        buttons: { title: "Buttons", content: "One primary.", format: "mdx" }
+      }
     });
     expect(
       groupGuidelines(guidelines).map(group => [
@@ -79,12 +409,78 @@ describe("loadGuidelines", () => {
   });
 });
 
+describe("loadGuidelines with mixed files", () => {
+  it("merges files and directories, and flattens directly referenced files", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "razorwind-guidelines-"));
+    await mkdir(join(dir, "docs", "forms"), { recursive: true });
+    await writeFile(join(dir, "root.toml"), '[color]\ncontent = "Contrast."');
+    await writeFile(join(dir, "docs", "forms.yaml"), "input: { content: A }");
+    await writeFile(
+      join(dir, "docs", "forms", "select.md"),
+      "# Select\n## Prefer\nx\n## Avoid\ny"
+    );
+
+    expect(
+      await loadGuidelines({
+        cwd: dir,
+        options: { guidelinesPath: ["root.toml", "docs"] }
+      } as Parameters<typeof loadGuidelines>[0])
+    ).toEqual({
+      color: { title: "Color", content: "Contrast." },
+      forms: {
+        input: { title: "Input", content: "A" },
+        select: {
+          title: "Select",
+          prefer: { label: "Prefer", content: "x" },
+          avoid: { label: "Avoid", content: "y" }
+        }
+      }
+    });
+  });
+});
+
 describe("renderGuidelineBody", () => {
+  it("renders the description, prefer / avoid and related sections", () => {
+    expect(
+      renderGuidelineBody(
+        {
+          title: "Buttons",
+          description: "Usage.",
+          prefer: { label: "Prefer", content: "One.\n\n# Example" },
+          avoid: { label: "Avoid", content: "Two." },
+          related: ["links"]
+        },
+        2
+      )
+    ).toBe(
+      "Usage.\n\n### Prefer\n\nOne.\n\n#### Example\n\n### Avoid\n\nTwo.\n\n### Related\n\n- links"
+    );
+  });
+
+  it("renders item descriptions, media URLs and data", () => {
+    expect(
+      renderGuidelineBody(
+        {
+          title: "Gap",
+          prefer: {
+            label: "Prefer",
+            description: "Why.",
+            content: "https://x.dev/a.png?v=1"
+          },
+          avoid: { label: "Avoid", content: { gap: 4 } }
+        },
+        1
+      )
+    ).toBe(
+      '## Prefer\n\nWhy.\n\n![Gap (Prefer)](https://x.dev/a.png?v=1)\n\n## Avoid\n\n```json\n{\n  "gap": 4\n}\n```'
+    );
+  });
+
   it("drops a duplicate leading title and demotes headings outside fences", () => {
     expect(
       renderGuidelineBody(
         {
-          name: "Voice",
+          title: "Voice",
           content: "# Voice\n\n## Tone\n\n```md\n# literal\n```"
         },
         1

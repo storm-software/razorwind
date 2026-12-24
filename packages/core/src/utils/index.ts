@@ -42,6 +42,10 @@ export {
   type GuidelineEntry,
   type GuidelineGroup
 } from "./group-guidelines";
+export {
+  renderGuidelineImports,
+  renderGuidelineMdxBody
+} from "./guideline-mdx";
 export { mergeOrder } from "./merge-order";
 export { mergeTokenTrees } from "./merge-tokens";
 export {

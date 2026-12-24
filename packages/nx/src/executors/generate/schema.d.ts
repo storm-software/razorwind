@@ -43,7 +43,7 @@ export interface GenerateExecutorSchema {
  fontsPath?: string | string[],
 
  /**
-  * The path to a directory containing guideline markdown files or guideline directories, or an array of paths
+  * The path(s) to guideline files (Markdown, JSON, YAML, or TOML) or directories containing them
   * 
   * 
   * @oneOf [object Object],[object Object]

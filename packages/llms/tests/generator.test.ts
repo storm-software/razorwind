@@ -245,12 +245,12 @@ describe("llms plugin", () => {
       ...emptySpec,
       guidelines: {
         voice: {
-          name: "Voice",
+          title: "Voice",
           content: "# Voice\n\nBe direct.\n\n## Tone\n\nFriendly."
         },
         components: {
           buttons: {
-            name: "Buttons",
+            title: "Buttons",
             version: "1.0.0",
             content: "Use one primary button."
           }

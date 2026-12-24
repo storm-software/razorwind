@@ -16,11 +16,15 @@
 
  ------------------------------------------------------------------- */
 
-import type { Guideline, Guidelines } from "../schema/guidelines";
+import type {
+  Guideline,
+  Guidelines,
+  GuidelineSetItem
+} from "../schema/guidelines";
 import { titleCase } from "./title-case";
 
 export interface GuidelineEntry {
-  /** The guideline key (the markdown file name without extension). */
+  /** The guideline key (a file name, heading slug or data file key). */
   id: string;
   /** Slash-joined path of group keys and the guideline id. */
   path: string;
@@ -37,55 +41,146 @@ export interface GuidelineGroup {
 
 /** Distinguish a {@link Guideline} leaf from a nested {@link Guidelines} group. */
 export function isGuideline(value: Guideline | Guidelines): value is Guideline {
-  return (
-    typeof value.content === "string" && typeof value.name === "string"
-  );
+  // Group members are always objects, so a string `title` only exists on leaves.
+  return typeof value.title === "string";
+}
+
+export interface MarkdownLine {
+  text: string;
+  /** Set when the line is an ATX heading outside of a fenced code block. */
+  heading?: { level: number; title: string };
+  /** Set when the line belongs to a fenced code block. */
+  fenced?: true;
+}
+
+/** Split markdown into lines, marking headings that are outside code fences. */
+export function scanMarkdown(content: string): MarkdownLine[] {
+  // ponytail: ATX headings only, use a markdown parser if setext headings matter
+  let fence: string | undefined;
+
+  return content.split(/\r?\n/).map(text => {
+    const marker = /^\s*(`{3,}|~{3,})(?![`~])(.*)$/.exec(text);
+    if (fence) {
+      if (marker?.[1]?.startsWith(fence) && !marker[2]?.trim()) {
+        fence = undefined;
+      }
+      return { text, fenced: true };
+    }
+    if (marker) {
+      fence = marker[1];
+      return { text, fenced: true };
+    }
+
+    const heading = /^ {0,3}(#{1,6})(?:[ \t](.*))?$/.exec(text);
+
+    return heading
+      ? {
+          text,
+          heading: {
+            level: heading[1]!.length,
+            title: (heading[2] ?? "")
+              .replace(/(?:^|[ \t]+)#+[ \t]*$/, "")
+              .trim()
+          }
+        }
+      : { text };
+  });
 }
 
 /**
- * Shift markdown headings down by `levels` (capped at `######`). Fenced code
- * blocks are left untouched.
+ * Shift markdown headings down by `levels` (up when negative), clamped between
+ * `#` and `######`. Fenced code blocks are left untouched.
  */
-function demoteHeadings(content: string, levels: number): string {
-  let fenced = false;
-
-  return content
-    .split("\n")
-    .map(line => {
-      if (/^\s*(?:```|~~~)/.test(line)) {
-        fenced = !fenced;
-        return line;
-      }
-
-      return fenced
-        ? line
-        : line.replace(
-            /^(#{1,6})(\s)/,
-            (_, hashes: string, space: string) =>
-              `${"#".repeat(Math.min(6, hashes.length + levels))}${space}`
-          );
-    })
+export function shiftHeadings(content: string, levels: number): string {
+  return scanMarkdown(content)
+    .map(({ text, heading }) =>
+      heading
+        ? text.replace(
+            /#+/,
+            "#".repeat(Math.min(6, Math.max(1, heading.level + levels)))
+          )
+        : text
+    )
     .join("\n");
 }
 
 /**
- * Prepare guideline content for rendering under a heading the generator
- * emits itself (at `level`): a leading `# <name>` duplicating the guideline
- * name is dropped and remaining headings are nested below `level`.
+ * Render showcase content as markdown: strings are markdown or a media URL,
+ * any other data becomes a JSON code block.
+ */
+function renderItemContent(content: unknown, alt: string): string {
+  if (typeof content !== "string") {
+    return `\`\`\`json\n${JSON.stringify(content, null, 2)}\n\`\`\``;
+  }
+
+  const value = content.trim();
+  if (!/^https?:\/\/\S+$/i.test(value) || !URL.canParse(value)) {
+    return value;
+  }
+
+  return /\.(?:apng|avif|gif|jpe?g|png|svg|webp)$/i.test(
+    new URL(value).pathname
+  )
+    ? `![${alt}](${value})`
+    : `[${value}](${value})`;
+}
+
+/**
+ * Prepare a guideline for rendering under a heading the generator emits itself
+ * (at `level`): the description, then either the markdown content or the
+ * `Prefer` / `Avoid` sections, then the related items.
+ *
+ * A leading `# <title>` in the content duplicating the guideline title is dropped
+ * and remaining headings are nested below `level`.
  */
 export function renderGuidelineBody(
   guideline: Guideline,
   level: number
 ): string {
-  const content = guideline.content.replace(
-    /^#[ \t]+(.+?)[ \t]*#*[ \t]*(?:\r?\n|$)/,
-    (heading, title: string) =>
-      title.trim().toLowerCase() === guideline.name.trim().toLowerCase()
-        ? ""
-        : heading
-  );
+  const section = (title: string, body: string) =>
+    `${"#".repeat(Math.min(6, level + 1))} ${title}\n\n${body}`;
+  const sections: string[] = [];
 
-  return demoteHeadings(content.trim(), level);
+  if (guideline.description) {
+    sections.push(guideline.description.trim());
+  }
+
+  if ("content" in guideline) {
+    const [first, ...rest] = scanMarkdown(guideline.content.trim());
+    const isDuplicateTitle =
+      first?.heading?.level === 1 &&
+      first.heading.title.toLowerCase() ===
+        guideline.title.trim().toLowerCase();
+    const content = isDuplicateTitle
+      ? rest.map(({ text }) => text).join("\n")
+      : guideline.content;
+    sections.push(shiftHeadings(content.trim(), level));
+  }
+
+  if ("prefer" in guideline) {
+    const renderItem = ({ label, description, content }: GuidelineSetItem) =>
+      section(
+        label,
+        [
+          description?.trim(),
+          shiftHeadings(
+            renderItemContent(content, `${guideline.title} (${label})`),
+            level + 1
+          )
+        ]
+          .filter(Boolean)
+          .join("\n\n")
+      );
+    sections.push(renderItem(guideline.prefer), renderItem(guideline.avoid));
+  }
+
+  if (guideline.related?.length) {
+    sections.push(
+      section("Related", guideline.related.map(item => `- ${item}`).join("\n"))
+    );
+  }
+
+  return sections.filter(Boolean).join("\n\n");
 }
 
 /**
@@ -124,7 +219,7 @@ export function groupGuidelines(
     .map(group => ({
       ...group,
       guidelines: group.guidelines.toSorted((a, b) =>
-        a.guideline.name.localeCompare(b.guideline.name)
+        a.guideline.title.localeCompare(b.guideline.title)
       )
     }));
 }

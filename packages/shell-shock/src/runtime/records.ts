@@ -322,16 +322,13 @@ function stringList(value: unknown): string[] {
 /**
  * Convert a core {@link Guideline} into a searchable {@link GuidelineDocument}.
  * Keywords come from the slash-joined `id` path (group keys and file name),
- * the name and the frontmatter `keywords` / `tags` attributes.
+ * the title and the frontmatter `keywords` / `tags` attributes.
  */
 export function toGuidelineDocument(
   id: string,
   guideline: Guideline
 ): GuidelineDocument {
-  const title =
-    typeof guideline.data?.title === "string"
-      ? guideline.data.title
-      : guideline.name;
+  const { title } = guideline;
   const keywords = new Set(
     [
       ...id.split(/[/\-_\s]+/),

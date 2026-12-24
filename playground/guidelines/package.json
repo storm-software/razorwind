@@ -1,0 +1,33 @@
+{
+  "name": "@razorwind-playground/guidelines",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Playground package with Markdown guideline files for running Razorwind generators.",
+  "repository": {
+    "type": "github",
+    "url": "https://github.com/storm-software/razorwind.git",
+    "directory": "playground/guidelines"
+  },
+  "homepage": "https://stormsoftware.com",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Storm Software",
+    "email": "contact@stormsoftware.com",
+    "url": "https://stormsoftware.com"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@power-plant/core": "catalog:",
+    "@razorwind/core": "workspace:*",
+    "@razorwind/design-md": "workspace:*",
+    "@razorwind/docgen": "workspace:*",
+    "@razorwind/llms": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "^6.0.3"
+  }
+}

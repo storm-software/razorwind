@@ -80,8 +80,12 @@ export default definePlugin((options?: StorybookPluginOptions) => ({
   name: "storybook",
   themeGeneration: "combined",
   generate: async (spec, config) =>
-    generateTokenDocs(spec, {
-      fontAssetsUrl: config.fontAssetsUrl,
-      ...options
-    })
+    generateTokenDocs(
+      spec,
+      {
+        fontAssetsUrl: config.fontAssetsUrl,
+        ...options
+      },
+      config.cwd
+    )
 }));

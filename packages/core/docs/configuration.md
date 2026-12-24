@@ -46,7 +46,7 @@ Declared in `core/src/types/config.ts`.
 | `fontsPath` | No | `string \| string[]` | The path(s) to directories containing font files or font directories. |
 | `fontAssetsUrl` | No | `string` | Absolute HTTP(S) base URL used for local font asset references emitted by generators. Each file is `{fontAssetsUrl}/{font.name}/{filename}`. |
 | `tokensPath` | No | `string \| string[]` | Default: "tokens.json" (or "tokens" directory) |
-| `guidelinesPath` | No | `string \| string[]` | The path(s) to directories containing guideline markdown files or guideline directories. Each guideline should be a markdown file with optional frontmatter for metadata. |
+| `guidelinesPath` | No | `string \| string[]` | The path(s) to guideline files (Markdown, JSON, YAML, or TOML) or directories containing them. See [Guideline files](#guideline-files). |
 | `mode` | No | `"development" \| "test" \| "production"` | The mode to use for the configuration. Default: "production" |
 | `verbose` | No | `boolean` | When true, Style Dictionary runs with `log.verbosity: "verbose"`. Overrides `log.verbosity` on a Style Dictionary config, matching the Style Dictionary CLI `--verbose` flag. When omitted or false, config `log.verbosity` (or Style Dictionary defaults) still apply. Default: false |
 | `splitThemes` | No | `boolean` | Whether to split multi-file token sources into a record keyed by theme. When `true`, each resolved source file is inspected for a theme-like basename. The recognized names include (case-insensitive): - `light` - `dark` - `dim` - `dimmed` - `high-contrast` - `hc` - `highContrast` |
@@ -56,6 +56,99 @@ Declared in `core/src/types/config.ts`.
 Theme file names match this basename pattern: `light`, `dark`, `dim`, `dimmed`, `high-contrast`, `hc`, `protanopia`, `deuteranopia`, `tritanopia`, `achromatopsia`, `achromatomaly`, `monochrome`, `monochromatic`, `grayscale`, `greyscale`, `bw`, `black-and-white`, `black-white`, `blackWhite`, `default`, `base`, and `theme`. A suffix after `.`, `_`, or `-` is allowed. The shared `base` set is not written as its own theme.
 
 Token directories expand to `**/*.{json,json5,jsonc,yaml,yml,toml,css,js,mjs,cjs,ts,mts,cts}`.
+
+## Guideline files
+
+`guidelinesPath` accepts Markdown (`.md`, `.mdx`, `.markdown`), JSON (`.json`, `.jsonc`, `.json5`), YAML, and TOML files, or directories containing them. A guideline has either `content`, or both `prefer` and `avoid`. `version`, `description`, `data`, and `related` are optional. Unrecognized attributes are kept in `data`.
+
+- A file with one guideline is keyed by its file name.
+- A file with several guidelines becomes a group keyed by its file name. If `guidelinesPath` points directly at that file, its guidelines are added at the top level.
+- Sub-directories become nested groups.
+
+In Markdown, the guideline title is a heading, the text right below it is the description, and every other property is a sub-heading:
+
+```md
+# Buttons
+
+How to use buttons.
+
+## Prefer
+
+One primary button per view.
+
+## Avoid
+
+Stacking primary buttons.
+
+## Version
+
+1.0.0
+
+## Related
+
+- links
+
+## Data
+
+owner: design
+```
+
+The text below `Prefer` and `Avoid` is their content: Markdown, or the URL of an image, video, or other media. To add a description, put it right below the heading and move the content under a `Content` sub-heading:
+
+```md
+## Prefer
+
+Keep one clear call to action.
+
+### Content
+
+https://example.com/buttons-prefer.png
+```
+
+Use a `Content` sub-heading instead of `Prefer` and `Avoid` for free-form guidelines. `Data` accepts a YAML mapping or a fenced `json`, `yaml`, or `toml` block. Headings above guidelines become groups, except for a single top-level heading, which is treated as the document title. A file without these sub-headings is one guideline whose content is the whole file. Frontmatter applies only to files with a single guideline.
+
+### JSX content
+
+`.mdx` files can use JSX components in any guideline text, such as `Content`, `Prefer`, or `Avoid`:
+
+```mdx
+import { Button } from "../src/button";
+
+# Buttons
+
+## Prefer
+
+<Button variant="primary">Save</Button>
+
+## Avoid
+
+<Button variant="primary" disabled>
+  Save
+</Button>
+```
+
+The `import` and `export` statements apply to every guideline in the file. The docgen and Storybook generators add them to each guideline page and rewrite relative paths to match its location. Text-only outputs, such as `llms.txt` and `DESIGN.md`, show the JSX source.
+
+`.mdx` files must be valid MDX: escape a literal `{` or `<`, or use a code span. For data files and inline guidelines, set `format: "mdx"` and put the statements in `imports`. Relative paths in the `imports` of inline guidelines are not rewritten.
+
+### Data files
+
+The same guideline in YAML, where a missing `title` falls back to the title-cased key:
+
+```yaml
+buttons:
+  description: How to use buttons.
+  prefer: One primary button per view.
+  avoid:
+    description: Competing actions slow people down.
+    content: https://example.com/buttons-avoid.png
+  version: 1.0.0
+  related: [links]
+  data:
+    owner: design
+```
+
+A plain `prefer` or `avoid` value is shorthand for an object with only `content`. The `Prefer` and `Avoid` labels are filled in for you. `content` can also be structured data, which generators render as a JSON code block.
 
 ## Identity and inline data
 

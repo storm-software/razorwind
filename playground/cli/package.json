@@ -52,6 +52,7 @@
     "./list-icons": "./dist/list-icons.mjs",
     "./list-tokens": "./dist/list-tokens.mjs",
     "./mcp": "./dist/mcp.mjs",
+    "./mcp-init": "./dist/mcp-init.mjs",
     "./package.json": "./package.json",
     "./plan": "./dist/plan.mjs",
     "./search-components": "./dist/search-components.mjs",

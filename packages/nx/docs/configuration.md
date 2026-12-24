@@ -16,7 +16,7 @@ Declared in `nx/src/plugin/index.ts`.
 | `componentsPath` | No | `string \| string[]` | The path to a directory containing component directories or files, or an array of paths. |
 | `iconsPath` | No | `string \| string[]` | The path to a directory containing icon assets or icon directories, or an array of paths. |
 | `fontsPath` | No | `string \| string[]` | The path to a directory containing font files or font directories, or an array of paths. |
-| `guidelinesPath` | No | `string \| string[]` | The path to a directory containing guideline markdown files or guideline directories, or an array of paths. |
+| `guidelinesPath` | No | `string \| string[]` | The path(s) to guideline files (Markdown, JSON, YAML, or TOML) or directories containing them. |
 | `tokensPath` | No | `string \| string[]` | The path to the tokens.json file, or an array of paths. |
 | `verboseOutput` | No | `boolean` | Whether to output verbose logs. Default: false |
 

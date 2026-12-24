@@ -1,15 +1,5 @@
 {
   "mcpServers": {
-    "devenv": {
-      "args": [
-        "mcp"
-      ],
-      "command": "devenv",
-      "env": {
-        "DEVENV_ROOT": "/home/development/repos/razorwind"
-      },
-      "type": "stdio"
-    },
     "graphify": {
       "args": [
         "tool",

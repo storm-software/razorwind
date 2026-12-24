@@ -518,7 +518,7 @@ function renderBody(
             const level = group.title ? 4 : 3;
             const entries = group.guidelines.map(({ guideline }) =>
               [
-                `${"#".repeat(level)} ${guideline.name}`,
+                `${"#".repeat(level)} ${guideline.title}`,
                 renderGuidelineBody(guideline, level)
               ].join("\n\n")
             );
