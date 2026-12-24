@@ -22,10 +22,7 @@ import { parse as parseToml } from "smol-toml";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 import type { Guideline, Guidelines } from "../../schema/guidelines";
-import {
-  guidelineContentSchema,
-  guidelineSetSchema
-} from "../../schema/guidelines";
+import { guidelineSchema, guidelineSetSchema } from "../../schema/guidelines";
 
 export const DATA_EXTENSIONS = new Set([
   ".json",
@@ -73,9 +70,48 @@ function toSetItem(label: "Prefer" | "Avoid", value: unknown): unknown {
   return { label, ...(isRecord(value) ? value : { content: value }) };
 }
 
+/** Whether a value has `prefer` / `avoid` items. */
+function isSet(value: unknown): boolean {
+  return isRecord(value) && (isSetItem(value.prefer) || isSetItem(value.avoid));
+}
+
+/** Validate without the keys that have no value. */
+function parseWith<T>(
+  id: string,
+  schema: z.ZodType<T>,
+  value: Record<string, unknown>
+): T {
+  const result = schema.safeParse(
+    Object.fromEntries(Object.entries(value).filter(([, item]) => item != null))
+  );
+  if (!result.success) {
+    throw new Error(
+      `Guideline "${id}" is invalid:\n${z.prettifyError(result.error)}`
+    );
+  }
+
+  return result.data;
+}
+
+/** Expand the shorthands of a content part, or of each part in a list. */
+function toContent(id: string, value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(part => toContent(id, part));
+  }
+
+  // Validated here, as errors nested in a union do not name the invalid key.
+  return isRecord(value)
+    ? parseWith(id, guidelineSetSchema, {
+        prefer: toSetItem("Prefer", value.prefer),
+        avoid: toSetItem("Avoid", value.avoid)
+      })
+    : value;
+}
+
 /**
  * Build a validated guideline from raw attributes. The title falls back to the
  * `name` alias, then to the title-cased `id`, and unrecognized attributes are kept in `data`.
+ * Top-level `prefer` and `avoid` are shorthand for a `content` with both.
  */
 export function toGuideline(
   id: string,
@@ -95,10 +131,10 @@ export function toGuideline(
     imports,
     ...rest
   } = attributes;
-  const isSet = prefer != null || avoid != null;
-  if (isSet && content != null) {
+  const hasSet = prefer != null || avoid != null;
+  if (hasSet && content != null) {
     throw new Error(
-      `Guideline "${id}" must define either "content" or "prefer" and "avoid", not both.`
+      `Guideline "${id}" must define either "content" or "prefer" and "avoid", not both. Use a "content" list to combine them.`
     );
   }
 
@@ -106,7 +142,8 @@ export function toGuideline(
     ...rest,
     ...(isRecord(data) ? data : data == null ? {} : { data })
   };
-  const candidate = {
+
+  return parseWith(id, guidelineSchema, {
     title: title == null || title === "" ? titleCase(id) : title,
     version: version == null || version === "" ? undefined : String(version),
     description,
@@ -117,28 +154,11 @@ export function toGuideline(
             .map(item => item.trim())
             .filter(Boolean)
         : related,
-    content,
-    prefer: toSetItem("Prefer", prefer),
-    avoid: toSetItem("Avoid", avoid),
+    content: toContent(id, hasSet ? { prefer, avoid } : content),
     data: Object.keys(extra).length > 0 ? extra : undefined,
     format,
     imports
-  };
-
-  const result = (
-    isSet ? guidelineSetSchema : guidelineContentSchema
-  ).safeParse(
-    Object.fromEntries(
-      Object.entries(candidate).filter(([, value]) => value != null)
-    )
-  );
-  if (!result.success) {
-    throw new Error(
-      `Guideline "${id}" is invalid:\n${z.prettifyError(result.error)}`
-    );
-  }
-
-  return result.data;
+  });
 }
 
 function normalize(id: string, value: unknown): Guideline | Guidelines {
@@ -153,8 +173,8 @@ function normalize(id: string, value: unknown): Guideline | Guidelines {
     ["title", "name", "content"].some(
       key => value[key] != null && !isRecord(value[key])
     ) ||
-    isSetItem(value.prefer) ||
-    isSetItem(value.avoid)
+    isSet(value) ||
+    isSet(value.content)
   ) {
     return toGuideline(id, value);
   }

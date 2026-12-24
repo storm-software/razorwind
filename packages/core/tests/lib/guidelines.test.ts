@@ -22,6 +22,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   loadGuidelines,
+  overlayGuidelines,
   parseGuidelineData,
   parseGuidelineMarkdown
 } from "../../src/lib/guidelines";
@@ -104,11 +105,13 @@ Focus.
     ).toEqual({
       title: "Buttons",
       description: "How to use buttons.",
-      prefer: {
-        label: "Prefer",
-        content: "One primary button.\n\n# Example\n\n```md\n## Avoid\n```"
+      content: {
+        prefer: {
+          label: "Prefer",
+          content: "One primary button.\n\n# Example\n\n```md\n## Avoid\n```"
+        },
+        avoid: { label: "Avoid", content: "Stacking buttons." }
       },
-      avoid: { label: "Avoid", content: "Stacking buttons." },
       version: "1.0.0",
       related: ["links", "forms"],
       data: { owner: "design", rationale: "Focus." }
@@ -154,8 +157,10 @@ Free-form.
       "form-controls": {
         "empty-states": {
           title: "Empty States",
-          prefer: { label: "Prefer", content: "A next step." },
-          avoid: { label: "Avoid", content: "Blank screens." },
+          content: {
+            prefer: { label: "Prefer", content: "A next step." },
+            avoid: { label: "Avoid", content: "Blank screens." }
+          },
           data: { owner: "design", level: 2 }
         }
       },
@@ -169,8 +174,10 @@ Free-form.
     ).toEqual({
       title: "Buttons",
       description: "Intro.",
-      prefer: { label: "Prefer", content: "A" },
-      avoid: { label: "Avoid", content: "B" }
+      content: {
+        prefer: { label: "Prefer", content: "A" },
+        avoid: { label: "Avoid", content: "B" }
+      }
     });
   });
 
@@ -182,12 +189,14 @@ Free-form.
       )
     ).toEqual({
       title: "A",
-      prefer: {
-        label: "Prefer",
-        description: "Why.",
-        content: "https://x.dev/a.png"
-      },
-      avoid: { label: "Avoid", content: "No." }
+      content: {
+        prefer: {
+          label: "Prefer",
+          description: "Why.",
+          content: "https://x.dev/a.png"
+        },
+        avoid: { label: "Avoid", content: "No." }
+      }
     });
   });
 
@@ -212,6 +221,114 @@ Free-form.
         "# A\n## Prefer\nx\n## Avoid\ny\n## B\n### Content\nz"
       )
     ).toThrow(/nested guideline/);
+  });
+});
+
+describe("content lists", () => {
+  const set = (prefer: string, avoid: string) => ({
+    prefer: { label: "Prefer" as const, content: prefer },
+    avoid: { label: "Avoid" as const, content: avoid }
+  });
+  const content = ["Intro.", set("A", "B"), set("C", "D"), "Outro."];
+
+  it("keeps markdown content headings in document order", () => {
+    const source = `# Dialogs
+
+Why.
+
+## Content
+
+Intro.
+
+## Prefer
+
+A
+
+## Avoid
+
+B
+
+## Version
+
+2
+
+## Avoid
+
+D
+
+## Prefer
+
+C
+
+## Content
+
+Outro.
+`;
+    const guideline = parseGuidelineMarkdown("a", source);
+
+    expect(guideline).toEqual({
+      title: "Dialogs",
+      description: "Why.",
+      version: "2",
+      content
+    });
+    expect(guidelinesSchema.parse({ guideline })).toEqual({ guideline });
+  });
+
+  it("rejects a prefer without its avoid", () => {
+    for (const next of ["Prefer", "Content"]) {
+      expect(() =>
+        parseGuidelineMarkdown(
+          "a",
+          `# A\n## Prefer\nx\n## ${next}\ny\n## Avoid\nz`
+        )
+      ).toThrow(/at avoid/);
+    }
+  });
+
+  it("reads lists and sets from data files", () => {
+    expect(
+      parseGuidelineData(
+        "file",
+        `list:
+  content:
+    - Intro.
+    - { prefer: A, avoid: B }
+    - { prefer: { content: C }, avoid: D }
+    - Outro.
+set:
+  content: { prefer: A, avoid: B }
+`,
+        ".yaml"
+      )
+    ).toEqual({
+      list: { title: "List", content },
+      set: { title: "Set", content: set("A", "B") }
+    });
+    expect(() =>
+      parseGuidelineData("a", "content: [{ prefer: x }]", ".yaml")
+    ).toThrow(/at avoid/);
+  });
+
+  it("renders every part in order", () => {
+    expect(
+      renderGuidelineBody(
+        { title: "A", content: ["# A\n\nIntro.", set("B", "C"), "# A"] },
+        1
+      )
+    ).toBe("Intro.\n\n## Prefer\n\nB\n\n## Avoid\n\nC\n\n---\n\n## A");
+  });
+
+  it("replaces loaded content with inline content", () => {
+    expect(
+      overlayGuidelines(
+        { a: { title: "Inline", content: ["x"] } },
+        { a: { title: "A", version: "1", content }, b: { title: "B", content } }
+      )
+    ).toEqual({
+      a: { title: "Inline", version: "1", content: ["x"] },
+      b: { title: "B", content }
+    });
   });
 });
 
@@ -251,15 +368,17 @@ import { x } from "./literal";
       title: "Buttons",
       format: "mdx",
       imports,
-      prefer: {
-        label: "Prefer",
-        content: "<Row>\n  <Button>Save</Button>\n</Row>"
-      },
-      avoid: {
-        label: "Avoid",
-        description: "Why not.",
-        content:
-          '<Button {...{ primary: true }} />\n\n```tsx\nimport { x } from "./literal";\n```'
+      content: {
+        prefer: {
+          label: "Prefer",
+          content: "<Row>\n  <Button>Save</Button>\n</Row>"
+        },
+        avoid: {
+          label: "Avoid",
+          description: "Why not.",
+          content:
+            '<Button {...{ primary: true }} />\n\n```tsx\nimport { x } from "./literal";\n```'
+        }
       }
     });
   });
@@ -319,8 +438,10 @@ describe("parseGuidelineData", () => {
     forms: {
       buttons: {
         title: "Button Usage",
-        prefer: { label: "Prefer", content: "One." },
-        avoid: { label: "Avoid", content: "Two." },
+        content: {
+          prefer: { label: "Prefer", content: "One." },
+          avoid: { label: "Avoid", content: "Two." }
+        },
         related: ["links"],
         data: { owner: "design" }
       }
@@ -357,8 +478,10 @@ describe("parseGuidelineData", () => {
     ).toEqual({
       a: {
         title: "A",
-        prefer: { label: "Prefer", description: "Why.", content: { gap: 4 } },
-        avoid: { label: "Avoid", content: "No." }
+        content: {
+          prefer: { label: "Prefer", description: "Why.", content: { gap: 4 } },
+          avoid: { label: "Avoid", content: "No." }
+        }
       }
     });
     expect(() =>
@@ -431,8 +554,10 @@ describe("loadGuidelines with mixed files", () => {
         input: { title: "Input", content: "A" },
         select: {
           title: "Select",
-          prefer: { label: "Prefer", content: "x" },
-          avoid: { label: "Avoid", content: "y" }
+          content: {
+            prefer: { label: "Prefer", content: "x" },
+            avoid: { label: "Avoid", content: "y" }
+          }
         }
       }
     });
@@ -446,8 +571,10 @@ describe("renderGuidelineBody", () => {
         {
           title: "Buttons",
           description: "Usage.",
-          prefer: { label: "Prefer", content: "One.\n\n# Example" },
-          avoid: { label: "Avoid", content: "Two." },
+          content: {
+            prefer: { label: "Prefer", content: "One.\n\n# Example" },
+            avoid: { label: "Avoid", content: "Two." }
+          },
           related: ["links"]
         },
         2
@@ -462,12 +589,14 @@ describe("renderGuidelineBody", () => {
       renderGuidelineBody(
         {
           title: "Gap",
-          prefer: {
-            label: "Prefer",
-            description: "Why.",
-            content: "https://x.dev/a.png?v=1"
-          },
-          avoid: { label: "Avoid", content: { gap: 4 } }
+          content: {
+            prefer: {
+              label: "Prefer",
+              description: "Why.",
+              content: "https://x.dev/a.png?v=1"
+            },
+            avoid: { label: "Avoid", content: { gap: 4 } }
+          }
         },
         1
       )

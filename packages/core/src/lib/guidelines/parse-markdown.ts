@@ -165,6 +165,8 @@ function toSectionGuideline(
   const extra: Record<string, unknown> = {};
   let data: Record<string, unknown> = {};
   const seen = new Set<string>();
+  const parts: unknown[] = [];
+  let set: Record<string, unknown> | undefined;
 
   if (section.title) {
     attributes.title = section.title;
@@ -178,7 +180,9 @@ function toSectionGuideline(
         `Guideline "${id}" has multiple "${child.title}" headings.`
       );
     }
-    seen.add(key);
+    if (!field || !BODY_FIELDS.has(field)) {
+      seen.add(key);
+    }
 
     if (!field && hasGuidelines(child)) {
       throw new Error(
@@ -190,17 +194,29 @@ function toSectionGuideline(
       data = parseDataSection(child);
     } else if (field === "related") {
       attributes.related = parseRelated(child);
-    } else if (field && isSplitItem(child)) {
-      attributes[field] = {
-        description: text(child.intro) || undefined,
-        content: body(child.children[0]!)
-      };
+    } else if (field === "content") {
+      parts.push(body(child));
+      set = undefined;
+    } else if (field === "prefer" || field === "avoid") {
+      // Consecutive `Prefer` and `Avoid` headings form a set, in either order.
+      // A set that is left incomplete is rejected by `toGuideline`.
+      if (!set || field in set) {
+        set = {};
+        parts.push(set);
+      }
+      set[field] = isSplitItem(child)
+        ? {
+            description: text(child.intro) || undefined,
+            content: body(child.children[0]!)
+          }
+        : body(child);
     } else if (field) {
       attributes[field] = body(child);
     } else {
       extra[key] = body(child);
     }
   }
+  attributes.content = parts.length === 1 ? parts[0] : parts;
 
   const description = text(section.intro);
   if (description) {
@@ -270,9 +286,10 @@ function parseDocument(
  * Parse a markdown file holding one or more guidelines.
  *
  * Guideline titles are headings, followed by an optional description paragraph
- * and sub-headings for the remaining properties: either `Prefer` and `Avoid`,
- * or `Content`, plus the optional `Version`, `Data` and `Related`. Unrecognized
- * sub-headings are kept in `data`. The text below `Prefer` / `Avoid` is their
+ * and sub-headings for the remaining properties: `Content`, or `Prefer` and
+ * `Avoid`, plus the optional `Version`, `Data` and `Related`. The content
+ * headings can be combined and repeated, which results in a list of content in
+ * document order. Unrecognized sub-headings are kept in `data`. The text below `Prefer` / `Avoid` is their
  * content, unless they have a single `Content` sub-heading, in which case the
  * text above it is their description. Headings above guidelines become groups,
  * except for a single top-level heading, which is the document title.

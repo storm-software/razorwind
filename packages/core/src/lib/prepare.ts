@@ -23,7 +23,7 @@ import type { Config, Options } from "../types/config";
 import { loadComponents } from "./components";
 import { loadFonts } from "./fonts";
 import type { GenerationRun } from "./generate";
-import { loadGuidelines } from "./guidelines";
+import { loadGuidelines, overlayGuidelines } from "./guidelines";
 import { loadIcons } from "./icons";
 import { resolveSchemaMeta } from "./meta";
 import { resolveConfigs } from "./resolve-config";
@@ -60,7 +60,7 @@ export async function prepareSpec(
     ),
     icons: defu(context.options.icons ?? {}, (await loadIcons(context)) ?? {}),
     fonts: defu(context.options.fonts ?? {}, (await loadFonts(context)) ?? {}),
-    guidelines: defu(
+    guidelines: overlayGuidelines(
       context.options.guidelines ?? {},
       await loadGuidelines(context)
     )

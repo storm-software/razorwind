@@ -1159,7 +1159,7 @@ declare module "shell-shock:env" {
      *
      * @alias APP_VERSION
      * @alias SHELL_SHOCK_APP_VERSION
-     * @defaultValue "0.0.50"
+     * @defaultValue "0.0.52"
      */
     RAZORWIND_APP_VERSION?: string;
     /**
@@ -1167,7 +1167,7 @@ declare module "shell-shock:env" {
      *
      * @alias BUILD_ID
      * @alias SHELL_SHOCK_BUILD_ID
-     * @defaultValue "5a866c0d-75db-41f2-87bd-e86f80c254fd"
+     * @defaultValue "fdf0a14f-91d7-4ae8-91a4-46591daad00a"
      */
     RAZORWIND_BUILD_ID: string;
     /**
@@ -1175,7 +1175,7 @@ declare module "shell-shock:env" {
      *
      * @alias BUILD_TIMESTAMP
      * @alias SHELL_SHOCK_BUILD_TIMESTAMP
-     * @defaultValue "2026-12-24T06:34:11.071Z"
+     * @defaultValue "2026-12-24T07:07:53.831Z"
      */
     RAZORWIND_BUILD_TIMESTAMP: string;
     /**
@@ -1183,7 +1183,7 @@ declare module "shell-shock:env" {
      *
      * @alias BUILD_CHECKSUM
      * @alias SHELL_SHOCK_BUILD_CHECKSUM
-     * @defaultValue "CcTDD4wKw2pFMpNOzT00ao1YRjWetFSE"
+     * @defaultValue "clUWn9Vmsdx1IvKhmz43tXvR-yhDAYVq"
      */
     RAZORWIND_BUILD_CHECKSUM: string;
     /**
@@ -1191,7 +1191,7 @@ declare module "shell-shock:env" {
      *
      * @alias RELEASE_ID
      * @alias SHELL_SHOCK_RELEASE_ID
-     * @defaultValue "866c0d75-dbf1-4207-bde8-6f80c254fd8a"
+     * @defaultValue "f0a14f91-d7da-4891-a446-591daad00a8d"
      */
     RAZORWIND_RELEASE_ID: string;
     /**
@@ -1199,7 +1199,7 @@ declare module "shell-shock:env" {
      *
      * @alias RELEASE_TAG
      * @alias SHELL_SHOCK_RELEASE_TAG
-     * @defaultValue "razorwind@0.0.50"
+     * @defaultValue "razorwind@0.0.52"
      */
     RAZORWIND_RELEASE_TAG: string;
     /**
@@ -2192,7 +2192,7 @@ declare module "shell-shock:env" {
      *
      * @alias APP_VERSION
      * @alias RAZORWIND_APP_VERSION
-     * @defaultValue "0.0.50"
+     * @defaultValue "0.0.52"
      */
     SHELL_SHOCK_APP_VERSION?: string;
     /**
@@ -2200,7 +2200,7 @@ declare module "shell-shock:env" {
      *
      * @alias BUILD_ID
      * @alias RAZORWIND_BUILD_ID
-     * @defaultValue "5a866c0d-75db-41f2-87bd-e86f80c254fd"
+     * @defaultValue "fdf0a14f-91d7-4ae8-91a4-46591daad00a"
      */
     SHELL_SHOCK_BUILD_ID: string;
     /**
@@ -2208,7 +2208,7 @@ declare module "shell-shock:env" {
      *
      * @alias BUILD_TIMESTAMP
      * @alias RAZORWIND_BUILD_TIMESTAMP
-     * @defaultValue "2026-12-24T06:34:11.071Z"
+     * @defaultValue "2026-12-24T07:07:53.831Z"
      */
     SHELL_SHOCK_BUILD_TIMESTAMP: string;
     /**
@@ -2216,7 +2216,7 @@ declare module "shell-shock:env" {
      *
      * @alias BUILD_CHECKSUM
      * @alias RAZORWIND_BUILD_CHECKSUM
-     * @defaultValue "CcTDD4wKw2pFMpNOzT00ao1YRjWetFSE"
+     * @defaultValue "clUWn9Vmsdx1IvKhmz43tXvR-yhDAYVq"
      */
     SHELL_SHOCK_BUILD_CHECKSUM: string;
     /**
@@ -2224,7 +2224,7 @@ declare module "shell-shock:env" {
      *
      * @alias RELEASE_ID
      * @alias RAZORWIND_RELEASE_ID
-     * @defaultValue "866c0d75-dbf1-4207-bde8-6f80c254fd8a"
+     * @defaultValue "f0a14f91-d7da-4891-a446-591daad00a8d"
      */
     SHELL_SHOCK_RELEASE_ID: string;
     /**
@@ -2232,7 +2232,7 @@ declare module "shell-shock:env" {
      *
      * @alias RELEASE_TAG
      * @alias RAZORWIND_RELEASE_TAG
-     * @defaultValue "razorwind@0.0.50"
+     * @defaultValue "razorwind@0.0.52"
      */
     SHELL_SHOCK_RELEASE_TAG: string;
     /**
@@ -8857,23 +8857,6 @@ declare module "shell-shock:banner/completions" {
 }
 
 /**
- * A collection of utility functions that assist in displaying banner information for the Completions - Bash Configuration command.
- *
- * @module shell-shock:banner/completions/bash/config
- */
-declare module "shell-shock:banner/completions/bash/config" {
-  /**
-   * Write the Razorwind command-line interface application banner for the Completions - Bash Configuration command to the console.
-   *
-   * @param sleepTimeoutMs - The amount of time in milliseconds to sleep before
-   *   displaying the banner. This can be used to create a delay before the banner
-   *   is shown, allowing for any necessary setup or initialization to occur
-   *   first. The default value is 500 milliseconds.
-   */
-  export function showBanner(sleepTimeoutMs?: number): Promise<void>;
-}
-
-/**
  * A collection of utility functions that assist in displaying banner information for the Completions - Zsh Configuration command.
  *
  * @module shell-shock:banner/completions/zsh/config
@@ -8891,13 +8874,13 @@ declare module "shell-shock:banner/completions/zsh/config" {
 }
 
 /**
- * A collection of utility functions that assist in displaying banner information for the Completions - PowerShell Configuration command.
+ * A collection of utility functions that assist in displaying banner information for the Completions - Bash Configuration command.
  *
- * @module shell-shock:banner/completions/powershell/config
+ * @module shell-shock:banner/completions/bash/config
  */
-declare module "shell-shock:banner/completions/powershell/config" {
+declare module "shell-shock:banner/completions/bash/config" {
   /**
-   * Write the Razorwind command-line interface application banner for the Completions - PowerShell Configuration command to the console.
+   * Write the Razorwind command-line interface application banner for the Completions - Bash Configuration command to the console.
    *
    * @param sleepTimeoutMs - The amount of time in milliseconds to sleep before
    *   displaying the banner. This can be used to create a delay before the banner
@@ -8915,6 +8898,23 @@ declare module "shell-shock:banner/completions/powershell/config" {
 declare module "shell-shock:banner/completions/fish/config" {
   /**
    * Write the Razorwind command-line interface application banner for the Completions - Fish Configuration command to the console.
+   *
+   * @param sleepTimeoutMs - The amount of time in milliseconds to sleep before
+   *   displaying the banner. This can be used to create a delay before the banner
+   *   is shown, allowing for any necessary setup or initialization to occur
+   *   first. The default value is 500 milliseconds.
+   */
+  export function showBanner(sleepTimeoutMs?: number): Promise<void>;
+}
+
+/**
+ * A collection of utility functions that assist in displaying banner information for the Completions - PowerShell Configuration command.
+ *
+ * @module shell-shock:banner/completions/powershell/config
+ */
+declare module "shell-shock:banner/completions/powershell/config" {
+  /**
+   * Write the Razorwind command-line interface application banner for the Completions - PowerShell Configuration command to the console.
    *
    * @param sleepTimeoutMs - The amount of time in milliseconds to sleep before
    *   displaying the banner. This can be used to create a delay before the banner
@@ -9010,23 +9010,6 @@ declare module "shell-shock:banner/completions/powershell" {
 }
 
 /**
- * A collection of utility functions that assist in displaying banner information for the Completions - Bash Script command.
- *
- * @module shell-shock:banner/completions/bash/script
- */
-declare module "shell-shock:banner/completions/bash/script" {
-  /**
-   * Write the Razorwind command-line interface application banner for the Completions - Bash Script command to the console.
-   *
-   * @param sleepTimeoutMs - The amount of time in milliseconds to sleep before
-   *   displaying the banner. This can be used to create a delay before the banner
-   *   is shown, allowing for any necessary setup or initialization to occur
-   *   first. The default value is 500 milliseconds.
-   */
-  export function showBanner(sleepTimeoutMs?: number): Promise<void>;
-}
-
-/**
  * A collection of utility functions that assist in displaying banner information for the Completions - Zsh Script command.
  *
  * @module shell-shock:banner/completions/zsh/script
@@ -9044,13 +9027,13 @@ declare module "shell-shock:banner/completions/zsh/script" {
 }
 
 /**
- * A collection of utility functions that assist in displaying banner information for the Completions - PowerShell Script command.
+ * A collection of utility functions that assist in displaying banner information for the Completions - Bash Script command.
  *
- * @module shell-shock:banner/completions/powershell/script
+ * @module shell-shock:banner/completions/bash/script
  */
-declare module "shell-shock:banner/completions/powershell/script" {
+declare module "shell-shock:banner/completions/bash/script" {
   /**
-   * Write the Razorwind command-line interface application banner for the Completions - PowerShell Script command to the console.
+   * Write the Razorwind command-line interface application banner for the Completions - Bash Script command to the console.
    *
    * @param sleepTimeoutMs - The amount of time in milliseconds to sleep before
    *   displaying the banner. This can be used to create a delay before the banner
@@ -9068,6 +9051,23 @@ declare module "shell-shock:banner/completions/powershell/script" {
 declare module "shell-shock:banner/completions/fish/script" {
   /**
    * Write the Razorwind command-line interface application banner for the Completions - Fish Script command to the console.
+   *
+   * @param sleepTimeoutMs - The amount of time in milliseconds to sleep before
+   *   displaying the banner. This can be used to create a delay before the banner
+   *   is shown, allowing for any necessary setup or initialization to occur
+   *   first. The default value is 500 milliseconds.
+   */
+  export function showBanner(sleepTimeoutMs?: number): Promise<void>;
+}
+
+/**
+ * A collection of utility functions that assist in displaying banner information for the Completions - PowerShell Script command.
+ *
+ * @module shell-shock:banner/completions/powershell/script
+ */
+declare module "shell-shock:banner/completions/powershell/script" {
+  /**
+   * Write the Razorwind command-line interface application banner for the Completions - PowerShell Script command to the console.
    *
    * @param sleepTimeoutMs - The amount of time in milliseconds to sleep before
    *   displaying the banner. This can be used to create a delay before the banner
@@ -9219,6 +9219,24 @@ declare module "shell-shock:help/completions" {
 }
 
 /**
+ * A collection of utility functions that assist in displaying help information for the Completions - Zsh Configuration command.
+ *
+ * @module shell-shock:help/completions/zsh/config
+ */
+declare module "shell-shock:help/completions/zsh/config" {
+  /**
+   * Utility functions for displaying help information for the Completions - Zsh Configuration command.
+   *
+   * @remarks
+   * This module contains utility functions that assist in displaying help information for the Completions - Zsh Configuration command. The main function exported by this module is the `showHelp` function, which can be used to display help information for the specified command or application. This function can be called from within the command's handler or from any other part of the application where help information needs to be displayed.
+   */
+  /**
+   * Display help information for the Completions - Zsh Configuration command.
+   */
+  export function showHelp(): void;
+}
+
+/**
  * A collection of utility functions that assist in displaying help information for the Completions - Bash Configuration command.
  *
  * @module shell-shock:help/completions/bash/config
@@ -9237,19 +9255,19 @@ declare module "shell-shock:help/completions/bash/config" {
 }
 
 /**
- * A collection of utility functions that assist in displaying help information for the Completions - Zsh Configuration command.
+ * A collection of utility functions that assist in displaying help information for the Completions - Fish Configuration command.
  *
- * @module shell-shock:help/completions/zsh/config
+ * @module shell-shock:help/completions/fish/config
  */
-declare module "shell-shock:help/completions/zsh/config" {
+declare module "shell-shock:help/completions/fish/config" {
   /**
-   * Utility functions for displaying help information for the Completions - Zsh Configuration command.
+   * Utility functions for displaying help information for the Completions - Fish Configuration command.
    *
    * @remarks
-   * This module contains utility functions that assist in displaying help information for the Completions - Zsh Configuration command. The main function exported by this module is the `showHelp` function, which can be used to display help information for the specified command or application. This function can be called from within the command's handler or from any other part of the application where help information needs to be displayed.
+   * This module contains utility functions that assist in displaying help information for the Completions - Fish Configuration command. The main function exported by this module is the `showHelp` function, which can be used to display help information for the specified command or application. This function can be called from within the command's handler or from any other part of the application where help information needs to be displayed.
    */
   /**
-   * Display help information for the Completions - Zsh Configuration command.
+   * Display help information for the Completions - Fish Configuration command.
    */
   export function showHelp(): void;
 }
@@ -9269,24 +9287,6 @@ declare module "shell-shock:help/completions/powershell/config" {
   /**
    * Display help information for the Completions - PowerShell Configuration
    * command.
-   */
-  export function showHelp(): void;
-}
-
-/**
- * A collection of utility functions that assist in displaying help information for the Completions - Fish Configuration command.
- *
- * @module shell-shock:help/completions/fish/config
- */
-declare module "shell-shock:help/completions/fish/config" {
-  /**
-   * Utility functions for displaying help information for the Completions - Fish Configuration command.
-   *
-   * @remarks
-   * This module contains utility functions that assist in displaying help information for the Completions - Fish Configuration command. The main function exported by this module is the `showHelp` function, which can be used to display help information for the specified command or application. This function can be called from within the command's handler or from any other part of the application where help information needs to be displayed.
-   */
-  /**
-   * Display help information for the Completions - Fish Configuration command.
    */
   export function showHelp(): void;
 }
@@ -9382,24 +9382,6 @@ declare module "shell-shock:help/completions/powershell" {
 }
 
 /**
- * A collection of utility functions that assist in displaying help information for the Completions - Bash Script command.
- *
- * @module shell-shock:help/completions/bash/script
- */
-declare module "shell-shock:help/completions/bash/script" {
-  /**
-   * Utility functions for displaying help information for the Completions - Bash Script command.
-   *
-   * @remarks
-   * This module contains utility functions that assist in displaying help information for the Completions - Bash Script command. The main function exported by this module is the `showHelp` function, which can be used to display help information for the specified command or application. This function can be called from within the command's handler or from any other part of the application where help information needs to be displayed.
-   */
-  /**
-   * Display help information for the Completions - Bash Script command.
-   */
-  export function showHelp(): void;
-}
-
-/**
  * A collection of utility functions that assist in displaying help information for the Completions - Zsh Script command.
  *
  * @module shell-shock:help/completions/zsh/script
@@ -9418,19 +9400,19 @@ declare module "shell-shock:help/completions/zsh/script" {
 }
 
 /**
- * A collection of utility functions that assist in displaying help information for the Completions - PowerShell Script command.
+ * A collection of utility functions that assist in displaying help information for the Completions - Bash Script command.
  *
- * @module shell-shock:help/completions/powershell/script
+ * @module shell-shock:help/completions/bash/script
  */
-declare module "shell-shock:help/completions/powershell/script" {
+declare module "shell-shock:help/completions/bash/script" {
   /**
-   * Utility functions for displaying help information for the Completions - PowerShell Script command.
+   * Utility functions for displaying help information for the Completions - Bash Script command.
    *
    * @remarks
-   * This module contains utility functions that assist in displaying help information for the Completions - PowerShell Script command. The main function exported by this module is the `showHelp` function, which can be used to display help information for the specified command or application. This function can be called from within the command's handler or from any other part of the application where help information needs to be displayed.
+   * This module contains utility functions that assist in displaying help information for the Completions - Bash Script command. The main function exported by this module is the `showHelp` function, which can be used to display help information for the specified command or application. This function can be called from within the command's handler or from any other part of the application where help information needs to be displayed.
    */
   /**
-   * Display help information for the Completions - PowerShell Script command.
+   * Display help information for the Completions - Bash Script command.
    */
   export function showHelp(): void;
 }
@@ -9449,6 +9431,24 @@ declare module "shell-shock:help/completions/fish/script" {
    */
   /**
    * Display help information for the Completions - Fish Script command.
+   */
+  export function showHelp(): void;
+}
+
+/**
+ * A collection of utility functions that assist in displaying help information for the Completions - PowerShell Script command.
+ *
+ * @module shell-shock:help/completions/powershell/script
+ */
+declare module "shell-shock:help/completions/powershell/script" {
+  /**
+   * Utility functions for displaying help information for the Completions - PowerShell Script command.
+   *
+   * @remarks
+   * This module contains utility functions that assist in displaying help information for the Completions - PowerShell Script command. The main function exported by this module is the `showHelp` function, which can be used to display help information for the specified command or application. This function can be called from within the command's handler or from any other part of the application where help information needs to be displayed.
+   */
+  /**
+   * Display help information for the Completions - PowerShell Script command.
    */
   export function showHelp(): void;
 }

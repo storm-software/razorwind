@@ -20,6 +20,7 @@ import type { ExecutionContext } from "@power-plant/core";
 import { existsSync } from "@stryke/fs/exists";
 import { isDirectory } from "@stryke/fs/is-file";
 import { isSetString } from "@stryke/type-checks/is-set-string";
+import { createDefu } from "defu";
 import { readdir, readFile } from "node:fs/promises";
 import {
   basename,
@@ -90,6 +91,20 @@ function mergeGuidelines(target: Guidelines, source: Guidelines): void {
     }
   }
 }
+
+/**
+ * Overlay inline guidelines on loaded ones. The attributes of a guideline are
+ * merged, but lists and `content` are replaced as a whole.
+ */
+export const overlayGuidelines = createDefu((object, key, value) => {
+  if (Array.isArray(value) || key === "content") {
+    object[key] = value;
+
+    return true;
+  }
+
+  return false;
+}) as (inline: Guidelines, loaded: Guidelines) => Guidelines;
 
 async function loadGuidelinesDirectory(directory: string): Promise<Guidelines> {
   const guidelines: Guidelines = {};

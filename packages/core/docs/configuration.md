@@ -59,7 +59,7 @@ Token directories expand to `**/*.{json,json5,jsonc,yaml,yml,toml,css,js,mjs,cjs
 
 ## Guideline files
 
-`guidelinesPath` accepts Markdown (`.md`, `.mdx`, `.markdown`), JSON (`.json`, `.jsonc`, `.json5`), YAML, and TOML files, or directories containing them. A guideline has either `content`, or both `prefer` and `avoid`. `version`, `description`, `data`, and `related` are optional. Unrecognized attributes are kept in `data`.
+`guidelinesPath` accepts Markdown (`.md`, `.mdx`, `.markdown`), JSON (`.json`, `.jsonc`, `.json5`), YAML, and TOML files, or directories containing them. A guideline has `content`: text, a `prefer` and `avoid` pair, or a list that combines them. `version`, `description`, `data`, and `related` are optional. Unrecognized attributes are kept in `data`.
 
 - A file with one guideline is keyed by its file name.
 - A file with several guidelines becomes a group keyed by its file name. If `guidelinesPath` points directly at that file, its guidelines are added at the top level.
@@ -105,7 +105,29 @@ Keep one clear call to action.
 https://example.com/buttons-prefer.png
 ```
 
-Use a `Content` sub-heading instead of `Prefer` and `Avoid` for free-form guidelines. `Data` accepts a YAML mapping or a fenced `json`, `yaml`, or `toml` block. Headings above guidelines become groups, except for a single top-level heading, which is treated as the document title. A file without these sub-headings is one guideline whose content is the whole file. Frontmatter applies only to files with a single guideline.
+Use a `Content` sub-heading for free-form text. `Content`, `Prefer`, and `Avoid` can be combined and repeated, and are kept in document order. Each `Prefer` needs an `Avoid` next to it:
+
+```md
+# Dialogs
+
+## Content
+
+Dialogs interrupt people, so use them sparingly.
+
+## Prefer
+
+A dialog to confirm a destructive action.
+
+## Avoid
+
+A dialog to show a success message.
+
+## Content
+
+Return focus to the element that opened the dialog.
+```
+
+`Data` accepts a YAML mapping or a fenced `json`, `yaml`, or `toml` block. Headings above guidelines become groups, except for a single top-level heading, which is treated as the document title. A file without these sub-headings is one guideline whose content is the whole file. Frontmatter applies only to files with a single guideline.
 
 ### JSX content
 
@@ -146,6 +168,17 @@ buttons:
   related: [links]
   data:
     owner: design
+```
+
+Top-level `prefer` and `avoid` are shorthand for a `content` with both. Use a list to combine several parts:
+
+```yaml
+dialogs:
+  content:
+    - Dialogs interrupt people, so use them sparingly.
+    - prefer: A dialog to confirm a destructive action.
+      avoid: A dialog to show a success message.
+    - Return focus to the element that opened the dialog.
 ```
 
 A plain `prefer` or `avoid` value is shorthand for an object with only `content`. The `Prefer` and `Avoid` labels are filled in for you. `content` can also be structured data, which generators render as a JSON code block.

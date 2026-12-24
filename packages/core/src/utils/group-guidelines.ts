@@ -127,8 +127,8 @@ function renderItemContent(content: unknown, alt: string): string {
 
 /**
  * Prepare a guideline for rendering under a heading the generator emits itself
- * (at `level`): the description, then either the markdown content or the
- * `Prefer` / `Avoid` sections, then the related items.
+ * (at `level`): the description, then each content part in order (markdown, or
+ * `Prefer` / `Avoid` sections), then the related items.
  *
  * A leading `# <title>` in the content duplicating the guideline title is dropped
  * and remaining headings are nested below `level`.
@@ -145,33 +145,42 @@ export function renderGuidelineBody(
     sections.push(guideline.description.trim());
   }
 
-  if ("content" in guideline) {
-    const [first, ...rest] = scanMarkdown(guideline.content.trim());
+  const renderItem = ({ label, description, content }: GuidelineSetItem) =>
+    section(
+      label,
+      [
+        description?.trim(),
+        shiftHeadings(
+          renderItemContent(content, `${guideline.title} (${label})`),
+          level + 1
+        )
+      ]
+        .filter(Boolean)
+        .join("\n\n")
+    );
+
+  const parts = [guideline.content].flat();
+  for (const [index, part] of parts.entries()) {
+    if (typeof part !== "string") {
+      sections.push(renderItem(part.prefer), renderItem(part.avoid));
+      continue;
+    }
+
+    // Without a divider, the text would read as part of the `Avoid` section.
+    if (index > 0 && typeof parts[index - 1] !== "string") {
+      sections.push("---");
+    }
+
+    const [first, ...rest] = scanMarkdown(part.trim());
     const isDuplicateTitle =
+      index === 0 &&
       first?.heading?.level === 1 &&
       first.heading.title.toLowerCase() ===
         guideline.title.trim().toLowerCase();
     const content = isDuplicateTitle
       ? rest.map(({ text }) => text).join("\n")
-      : guideline.content;
+      : part;
     sections.push(shiftHeadings(content.trim(), level));
-  }
-
-  if ("prefer" in guideline) {
-    const renderItem = ({ label, description, content }: GuidelineSetItem) =>
-      section(
-        label,
-        [
-          description?.trim(),
-          shiftHeadings(
-            renderItemContent(content, `${guideline.title} (${label})`),
-            level + 1
-          )
-        ]
-          .filter(Boolean)
-          .join("\n\n")
-      );
-    sections.push(renderItem(guideline.prefer), renderItem(guideline.avoid));
   }
 
   if (guideline.related?.length) {

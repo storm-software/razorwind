@@ -18,7 +18,54 @@
 
 import { z } from "zod";
 
-const guidelineBaseSchema = z.object({
+export const guidelineContentSchema = z
+  .string()
+  .describe("The markdown or MDX content of the guideline.");
+
+export type GuidelineContent = z.infer<typeof guidelineContentSchema>;
+
+export const guidelineSetItemSchema = z.object({
+  label: z.string().describe("The label of the guideline set item."),
+  description: z
+    .string()
+    .optional()
+    .describe("The description of the guideline set item."),
+  content: z
+    .union([
+      z
+        .any()
+        .describe(
+          "The markdown content, MDX content (including JSX components), or other data showcasing the guideline set item."
+        ),
+      z
+        .url()
+        .describe(
+          "The URL to an image, video, or other media showcasing the guideline set item."
+        )
+    ])
+    .describe("Displayable content that showcases the guideline set item.")
+});
+
+export type GuidelineSetItem = z.infer<typeof guidelineSetItemSchema>;
+
+export const guidelineSetSchema = z.object({
+  prefer: guidelineSetItemSchema
+    .extend({
+      label: z
+        .literal("Prefer")
+        .describe("The label of the guideline set item.")
+    })
+    .describe("The actions, designs, or decisions to be preferred."),
+  avoid: guidelineSetItemSchema
+    .extend({
+      label: z.literal("Avoid").describe("The label of the guideline set item.")
+    })
+    .describe("The actions, designs, or decisions to be avoided.")
+});
+
+export type GuidelineSet = z.infer<typeof guidelineSetSchema>;
+
+export const guidelineSchema = z.object({
   title: z
     .string()
     .describe(
@@ -48,59 +95,14 @@ const guidelineBaseSchema = z.object({
     .optional()
     .describe(
       "The MDX import / export statements that provide the JSX components used in the content."
-    )
+    ),
+  content: guidelineContentSchema
+    .or(guidelineSetSchema)
+    .or(z.array(guidelineContentSchema.or(guidelineSetSchema)))
+    .describe("The content of the guideline.")
 });
 
-export const guidelineContentSchema = guidelineBaseSchema.extend({
-  content: z.string().describe("The markdown or MDX content of the guideline.")
-});
-
-export type GuidelineContent = z.infer<typeof guidelineContentSchema>;
-
-export const guidelineSetItemSchema = z.object({
-  label: z.string().describe("The label of the guideline set item."),
-  description: z
-    .string()
-    .optional()
-    .describe("The description of the guideline set item."),
-  content: z
-    .union([
-      z
-        .any()
-        .describe(
-          "The markdown content, MDX content (including JSX components), or other data showcasing the guideline set item."
-        ),
-      z
-        .url()
-        .describe(
-          "The URL to an image, video, or other media showcasing the guideline set item."
-        )
-    ])
-    .describe("Displayable content that showcases the guideline set item.")
-});
-
-export type GuidelineSetItem = z.infer<typeof guidelineSetItemSchema>;
-
-export const guidelineSetSchema = guidelineBaseSchema.extend({
-  prefer: guidelineSetItemSchema
-    .extend({
-      label: z
-        .literal("Prefer")
-        .describe("The label of the guideline set item.")
-    })
-    .describe("The actions, designs, or decisions to be preferred."),
-  avoid: guidelineSetItemSchema
-    .extend({
-      label: z.literal("Avoid").describe("The label of the guideline set item.")
-    })
-    .describe("The actions, designs, or decisions to be avoided.")
-});
-
-export type GuidelineSet = z.infer<typeof guidelineSetSchema>;
-
-export const guidelineSchema = guidelineSetSchema.or(guidelineContentSchema);
-
-export type Guideline = GuidelineSet | GuidelineContent;
+export type Guideline = z.infer<typeof guidelineSchema>;
 
 export interface Guidelines {
   [key: string]: Guideline | Guidelines;

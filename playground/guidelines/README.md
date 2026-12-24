@@ -10,14 +10,15 @@ llms, and DESIGN.md generators.
 - Covers each supported file layout.
 - Reuses the design tokens of the sibling [`tokens`](../tokens) playground.
 
-| File                               | Shows                                                |
-| ---------------------------------- | ---------------------------------------------------- |
-| `guidelines/voice-and-tone.md`     | A free-form guideline with frontmatter               |
-| `guidelines/accessibility.md`      | Multiple guidelines in one file, using `Content`     |
-| `guidelines/components/buttons.md` | A single guideline with every property               |
-| `guidelines/components/cards.mdx`  | JSX components as `Prefer` and `Avoid` content       |
-| `guidelines/components/forms.md`   | Multiple guidelines in a sub-folder                  |
-| `guidelines/foundations/color.md`  | `Prefer` and `Avoid` with a description and an image |
+| File                               | Shows                                                      |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `guidelines/voice-and-tone.md`     | A free-form guideline with frontmatter                     |
+| `guidelines/accessibility.md`      | Multiple guidelines in one file, using `Content`           |
+| `guidelines/components/buttons.md` | A single guideline with every property                     |
+| `guidelines/components/cards.mdx`  | JSX components as `Prefer` and `Avoid` content             |
+| `guidelines/components/dialogs.md` | A list of `Content` and several `Prefer` and `Avoid` pairs |
+| `guidelines/components/forms.md`   | Multiple guidelines in a sub-folder                        |
+| `guidelines/foundations/color.md`  | `Prefer` and `Avoid` with a description and an image       |
 
 The format is described in the
 [core configuration docs](../../packages/core/docs/configuration.md#guideline-files).
