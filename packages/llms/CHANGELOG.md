@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - Llms
 
+## [0.0.49](https://github.com/storm-software/razorwind/releases/tag/llms%400.0.49) (12/24/2026)
+
+### Features
+
+- **core:** Update guidelines processing to support markdown and MDX documents ([3bd164e](https://github.com/storm-software/razorwind/commit/3bd164e))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.113**
+
 ## [0.0.48](https://github.com/storm-software/razorwind/releases/tag/llms%400.0.48) (12/18/2026)
 
 ### Updated Dependencies

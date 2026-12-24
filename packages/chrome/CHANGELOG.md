@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Chrome
 
+## [0.0.47](https://github.com/storm-software/razorwind/releases/tag/chrome%400.0.47) (12/24/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.113**
+
 ## [0.0.46](https://github.com/storm-software/razorwind/releases/tag/chrome%400.0.46) (12/18/2026)
 
 ### Updated Dependencies

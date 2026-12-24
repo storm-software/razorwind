@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - Shell Shock
 
+## [0.0.34](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.34) (12/24/2026)
+
+### Features
+
+- **core:** Update guidelines processing to support markdown and MDX documents ([3bd164e](https://github.com/storm-software/razorwind/commit/3bd164e))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.113**
+
 ## [0.0.33](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.33) (12/18/2026)
 
 ### Bug Fixes

@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - CLI
 
+## [0.0.52](https://github.com/storm-software/razorwind/releases/tag/cli%400.0.52) (12/24/2026)
+
+### Features
+
+- **core:** Update guidelines processing to support markdown and MDX documents ([3bd164e](https://github.com/storm-software/razorwind/commit/3bd164e))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.113**
+
 ## [0.0.51](https://github.com/storm-software/razorwind/releases/tag/cli%400.0.51) (12/18/2026)
 
 ### Bug Fixes

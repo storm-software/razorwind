@@ -2,6 +2,17 @@
 
 # Changelog for Razorwind - Storybook
 
+## [0.0.113](https://github.com/storm-software/razorwind/releases/tag/storybook%400.0.113) (12/24/2026)
+
+### Features
+
+- **core:** Update guidelines processing to support markdown and MDX documents ([3bd164e](https://github.com/storm-software/razorwind/commit/3bd164e))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.113**
+- Updated **docgen** to **v0.0.111**
+
 ## [0.0.112](https://github.com/storm-software/razorwind/releases/tag/storybook%400.0.112) (12/18/2026)
 
 ### Updated Dependencies

@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Ghostty
 
+## [0.0.87](https://github.com/storm-software/razorwind/releases/tag/ghostty%400.0.87) (12/24/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.113**
+
 ## [0.0.86](https://github.com/storm-software/razorwind/releases/tag/ghostty%400.0.86) (12/18/2026)
 
 ### Updated Dependencies

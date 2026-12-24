@@ -2,6 +2,13 @@
 
 # Changelog for Razorwind - CSS
 
+## [0.0.96](https://github.com/storm-software/razorwind/releases/tag/css%400.0.96) (12/24/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.113**
+- Updated **style-dictionary** to **v0.0.99**
+
 ## [0.0.95](https://github.com/storm-software/razorwind/releases/tag/css%400.0.95) (12/18/2026)
 
 ### Updated Dependencies
