@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Thunderbird
 
+## [0.0.48](https://github.com/storm-software/razorwind/releases/tag/thunderbird%400.0.48) (12/24/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.114**
+
 ## [0.0.47](https://github.com/storm-software/razorwind/releases/tag/thunderbird%400.0.47) (12/24/2026)
 
 ### Updated Dependencies

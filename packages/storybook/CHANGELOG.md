@@ -2,6 +2,13 @@
 
 # Changelog for Razorwind - Storybook
 
+## [0.0.114](https://github.com/storm-software/razorwind/releases/tag/storybook%400.0.114) (12/24/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.114**
+- Updated **docgen** to **v0.0.112**
+
 ## [0.0.113](https://github.com/storm-software/razorwind/releases/tag/storybook%400.0.113) (12/24/2026)
 
 ### Features

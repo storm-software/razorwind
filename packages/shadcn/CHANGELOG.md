@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Shadcn
 
+## [0.0.110](https://github.com/storm-software/razorwind/releases/tag/shadcn%400.0.110) (12/24/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.114**
+
 ## [0.0.109](https://github.com/storm-software/razorwind/releases/tag/shadcn%400.0.109) (12/24/2026)
 
 ### Updated Dependencies

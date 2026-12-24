@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Core
 
+## [0.0.114](https://github.com/storm-software/razorwind/releases/tag/core%400.0.114) (12/24/2026)
+
+### Bug Fixes
+
+- **core:** Add support for multiple `content` values in guidelines ([6078e53](https://github.com/storm-software/razorwind/commit/6078e53))
+
 ## [0.0.113](https://github.com/storm-software/razorwind/releases/tag/core%400.0.113) (12/24/2026)
 
 ### Features

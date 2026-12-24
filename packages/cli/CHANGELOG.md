@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - CLI
 
+## [0.0.53](https://github.com/storm-software/razorwind/releases/tag/cli%400.0.53) (12/24/2026)
+
+### Bug Fixes
+
+- **core:** Add support for multiple `content` values in guidelines ([6078e53](https://github.com/storm-software/razorwind/commit/6078e53))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.114**
+
 ## [0.0.52](https://github.com/storm-software/razorwind/releases/tag/cli%400.0.52) (12/24/2026)
 
 ### Features

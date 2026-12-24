@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Design Md
 
+## [0.0.112](https://github.com/storm-software/razorwind/releases/tag/design-md%400.0.112) (12/24/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.114**
+
 ## [0.0.111](https://github.com/storm-software/razorwind/releases/tag/design-md%400.0.111) (12/24/2026)
 
 ### Features

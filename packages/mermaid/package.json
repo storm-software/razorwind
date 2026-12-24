@@ -1,6 +1,6 @@
 {
   "name": "@razorwind/mermaid",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "type": "module",
   "description": "Razorwind plugin that generates Mermaid diagram themes from design tokens.",
   "repository": {

@@ -2,6 +2,14 @@
 
 # Changelog for Razorwind - ESLint
 
+## [0.0.43](https://github.com/storm-software/razorwind/releases/tag/eslint%400.0.43) (12/24/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.114**
+- Updated **tailwindcss** to **v0.0.112**
+- Updated **tamagui** to **v0.0.120**
+
 ## [0.0.42](https://github.com/storm-software/razorwind/releases/tag/eslint%400.0.42) (12/24/2026)
 
 ### Updated Dependencies
