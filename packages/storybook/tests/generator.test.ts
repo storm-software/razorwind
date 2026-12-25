@@ -229,6 +229,42 @@ describe("storybook plugin", () => {
     );
   });
 
+  it("shows guideline set content in the preview component", () => {
+    const documents = generateTokenDocs(
+      {
+        ...spec,
+        guidelines: {
+          buttons: {
+            title: "Buttons",
+            format: "mdx",
+            content: {
+              prefer: { label: "Prefer", content: "<A />" },
+              avoid: { label: "Avoid", content: "<B />" }
+            }
+          }
+        }
+      } as Schema,
+      {
+        outputPath: "out",
+        guidelinePreview: {
+          component: "Guide.Preview",
+          import: 'import { Guide } from "@acme/guide";'
+        }
+      }
+    );
+    const page = Object.entries(documents).find(([path]) =>
+      /buttons\.mdx$/i.test(path)
+    )?.[1]?.chunks?.[0]?.content;
+
+    expect(page).toContain('import { Guide } from "@acme/guide";');
+    expect(page).toContain(
+      '<Guide.Preview theme="success">\n\n<A />\n\n</Guide.Preview>'
+    );
+    expect(page).toContain(
+      '<Guide.Preview theme="danger">\n\n<B />\n\n</Guide.Preview>'
+    );
+  });
+
   it("renders referenced colors as their underlying literal in token docs", () => {
     const documents = generateTokenDocs(
       {

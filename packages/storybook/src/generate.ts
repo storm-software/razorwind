@@ -1017,12 +1017,19 @@ ${renderFontBody(font, options.sampleText, options.fontAssetsUrl)}
 export function renderGuidelineMdx(
   group: GuidelineGroup,
   entry: GuidelineEntry,
-  options: Pick<StorybookPluginOptions, "titlePrefix"> = {},
+  options: Pick<
+    StorybookPluginOptions,
+    "titlePrefix" | "guidelinePreview"
+  > = {},
   pagePath = resolve(guidelinePath(entry))
 ): string {
   const titlePrefix = options.titlePrefix ?? "Design Tokens";
   const { guideline } = entry;
-  const imports = renderGuidelineImports(guideline, pagePath);
+  const imports = renderGuidelineImports(
+    guideline,
+    pagePath,
+    options.guidelinePreview
+  );
   const title = [
     titlePrefix,
     "Guidelines",
@@ -1038,7 +1045,7 @@ ${imports ? `${imports}\n` : ""}
 
 # ${escapeMdx(guideline.title)}
 ${guideline.version ? `\n_Version ${escapeMdx(guideline.version)}_\n` : ""}
-${renderGuidelineMdxBody(guideline, 1)}
+${renderGuidelineMdxBody(guideline, 1, options.guidelinePreview)}
 `;
 }
 

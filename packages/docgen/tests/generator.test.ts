@@ -263,9 +263,10 @@ describe("docgen extract plugin", () => {
       },
       { outputPath: "out" }
     );
-    const status = (
-      documents["out/tokens/color.mdx"]?.chunks?.[0]?.content ?? ""
-    ).split("## Status\n\n")[1] ?? "";
+    const status =
+      (documents["out/tokens/color.mdx"]?.chunks?.[0]?.content ?? "").split(
+        "## Status\n\n"
+      )[1] ?? "";
 
     expect(status.indexOf("`color.status.primary`")).toBeLessThan(
       status.indexOf("`color.status.accent`")
@@ -309,9 +310,7 @@ describe("docgen generate plugin", () => {
 
     expect(before).toContain("`color.base`");
     expect(semantic).toContain("`color.surface`");
-    expect(semantic?.split("### Status\n\n")[1]).toContain(
-      "`color.status.ok`"
-    );
+    expect(semantic?.split("### Status\n\n")[1]).toContain("`color.status.ok`");
     expect(colors.match(/`color.surface`/g)).toHaveLength(1);
   });
 
@@ -577,6 +576,42 @@ describe("docgen generate plugin", () => {
     } finally {
       await rm(cwd, { force: true, recursive: true });
     }
+  });
+
+  it("shows guideline set content in the preview component", () => {
+    const documents = generateDocs(
+      {
+        ...spec,
+        guidelines: {
+          buttons: {
+            title: "Buttons",
+            format: "mdx",
+            content: {
+              prefer: { label: "Prefer", content: "<A />" },
+              avoid: { label: "Avoid", content: "<B />" }
+            }
+          }
+        }
+      } as Schema,
+      {
+        outputPath: "out",
+        guidelinePreview: {
+          component: "Guide.Preview",
+          import: 'import { Guide } from "@acme/guide";'
+        }
+      }
+    );
+    const page = Object.entries(documents).find(([path]) =>
+      /buttons\.mdx$/i.test(path)
+    )?.[1]?.chunks?.[0]?.content;
+
+    expect(page).toContain('import { Guide } from "@acme/guide";');
+    expect(page).toContain(
+      '<Guide.Preview theme="success">\n\n<A />\n\n</Guide.Preview>'
+    );
+    expect(page).toContain(
+      '<Guide.Preview theme="danger">\n\n<B />\n\n</Guide.Preview>'
+    );
   });
 
   it("skips the registry page when requested", () => {

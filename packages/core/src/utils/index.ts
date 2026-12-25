@@ -44,7 +44,8 @@ export {
 } from "./group-guidelines";
 export {
   renderGuidelineImports,
-  renderGuidelineMdxBody
+  renderGuidelineMdxBody,
+  type GuidelinePreview
 } from "./guideline-mdx";
 export { mergeOrder } from "./merge-order";
 export { mergeTokenTrees } from "./merge-tokens";

@@ -25,4 +25,5 @@ Declared in `docgen/src/types.ts`.
 | `skipIcons` | No | `boolean` | Skip generating icon documentation pages. Default: false |
 | `skipFonts` | No | `boolean` | Skip generating font documentation pages. Default: false |
 | `skipGuidelines` | No | `boolean` | Skip generating guideline documentation pages. Default: false |
+| `guidelinePreview` | No | `GuidelinePreview` | The component to show the `Prefer` / `Avoid` content of MDX guidelines in, as `{ component, import }`. It receives `theme="success"` or `theme="danger"`, and `padding={0}` when the content is a single `<img />`. When omitted, the content is not wrapped. |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, doc site wiring steps are generated for the output directory. |

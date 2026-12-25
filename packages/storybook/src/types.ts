@@ -17,6 +17,7 @@
  ------------------------------------------------------------------- */
 
 import type { Tokens, TokenType } from "@power-plant/dtcg-schema";
+import type { GuidelinePreview } from "@razorwind/core/utils";
 import type { PartialKeys } from "@stryke/types/base";
 
 /**
@@ -184,6 +185,21 @@ export interface StorybookPluginOptions {
    * @defaultValue `false`
    */
   skipGuidelines?: boolean;
+
+  /**
+   * The component to show the `Prefer` / `Avoid` content of MDX guidelines in.
+   * It receives `theme="success"` or `theme="danger"`, and `padding={0}` when
+   * the content is a single `<img />`. When omitted, the content is not wrapped.
+   *
+   * @example
+   * ```ts
+   * {
+   *   component: "DesignGuideline.Preview",
+   *   import: 'import { DesignGuideline } from "@acme/design-guideline";'
+   * }
+   * ```
+   */
+  guidelinePreview?: GuidelinePreview;
 
   /**
    * Override body for generated `INSTALL.md`. When omitted, Storybook wiring

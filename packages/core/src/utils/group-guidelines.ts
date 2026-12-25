@@ -132,10 +132,16 @@ function renderItemContent(content: unknown, alt: string): string {
  *
  * A leading `# <title>` in the content duplicating the guideline title is dropped
  * and remaining headings are nested below `level`.
+ *
+ * @param guideline - The guideline to render.
+ * @param level - The level of the heading the body is rendered under.
+ * @param wrapContent - Wraps the rendered content of `Prefer` / `Avoid` items.
  */
 export function renderGuidelineBody(
   guideline: Guideline,
-  level: number
+  level: number,
+  wrapContent: (content: string, item: GuidelineSetItem) => string = content =>
+    content
 ): string {
   const section = (title: string, body: string) =>
     `${"#".repeat(Math.min(6, level + 1))} ${title}\n\n${body}`;
@@ -145,19 +151,20 @@ export function renderGuidelineBody(
     sections.push(guideline.description.trim());
   }
 
-  const renderItem = ({ label, description, content }: GuidelineSetItem) =>
-    section(
+  const renderItem = (item: GuidelineSetItem) => {
+    const { label, description } = item;
+    const content = shiftHeadings(
+      renderItemContent(item.content, `${guideline.title} (${label})`),
+      level + 1
+    );
+
+    return section(
       label,
-      [
-        description?.trim(),
-        shiftHeadings(
-          renderItemContent(content, `${guideline.title} (${label})`),
-          level + 1
-        )
-      ]
+      [description?.trim(), content && wrapContent(content, item)]
         .filter(Boolean)
         .join("\n\n")
     );
+  };
 
   const parts = [guideline.content].flat();
   for (const [index, part] of parts.entries()) {

@@ -430,6 +430,53 @@ import { x } from "./literal";
       "<A b={1} />"
     );
   });
+
+  it("shows the content of set items in the preview component", () => {
+    const preview = {
+      component: "Guide.Preview",
+      import: 'import { Guide } from "@acme/guide";'
+    };
+    const guideline: Guideline = {
+      title: "A",
+      format: "mdx",
+      imports: 'import { A } from "a";',
+      content: [
+        "Rules.",
+        {
+          prefer: { label: "Prefer", description: "Do.", content: "<A />" },
+          avoid: { label: "Avoid", content: '<img src={a} alt="A" />' }
+        }
+      ]
+    };
+
+    expect(renderGuidelineMdxBody(guideline, 1, preview)).toBe(
+      [
+        "Rules.",
+        "## Prefer",
+        "Do.",
+        '<Guide.Preview theme="success">',
+        "<A />",
+        "</Guide.Preview>",
+        "## Avoid",
+        '<Guide.Preview theme="danger" padding={0}>',
+        '<img src={a} alt="A" />',
+        "</Guide.Preview>"
+      ].join("\n\n")
+    );
+    expect(renderGuidelineMdxBody(guideline, 1)).not.toContain("Guide.Preview");
+    expect(
+      renderGuidelineMdxBody({ ...guideline, format: "md" }, 1, preview)
+    ).not.toContain("Guide.Preview");
+
+    const imports = `${guideline.imports}\n${preview.import}`;
+    expect(renderGuidelineImports(guideline, "/a.mdx", preview)).toBe(imports);
+    expect(
+      renderGuidelineImports({ ...guideline, imports }, "/a.mdx", preview)
+    ).toBe(imports);
+    expect(
+      renderGuidelineImports({ ...guideline, content: "" }, "/a.mdx", preview)
+    ).toBe(guideline.imports);
+  });
 });
 
 describe("parseGuidelineData", () => {

@@ -20,7 +20,11 @@ import type { GeneratorFunctionResult } from "@power-plant/core";
 import { resolveFontAssetUrl } from "@razorwind/core/lib/fonts";
 import { definePlugin } from "@razorwind/core/plugin";
 import type { Schema } from "@razorwind/core/schema";
-import type { GuidelineEntry, GuidelineGroup } from "@razorwind/core/utils";
+import type {
+  GuidelineEntry,
+  GuidelineGroup,
+  GuidelinePreview
+} from "@razorwind/core/utils";
 import {
   createDocument,
   cssVarPrefixFromName,
@@ -1527,10 +1531,11 @@ export function guidelinePath(entry: GuidelineEntry): string {
 export function renderGuidelineMdx(
   entry: GuidelineEntry,
   systemTitle = "design system",
-  pagePath = resolve(guidelinePath(entry))
+  pagePath = resolve(guidelinePath(entry)),
+  preview?: GuidelinePreview
 ): string {
   const { guideline } = entry;
-  const imports = renderGuidelineImports(guideline, pagePath);
+  const imports = renderGuidelineImports(guideline, pagePath, preview);
 
   return `${[
     frontmatter({
@@ -1543,7 +1548,7 @@ export function renderGuidelineMdx(
     ...(imports ? [imports] : []),
     `# ${escapeMdx(guideline.title)}`,
     ...(guideline.version ? [`_Version ${escapeMdx(guideline.version)}_`] : []),
-    renderGuidelineMdxBody(guideline, 1)
+    renderGuidelineMdxBody(guideline, 1, preview)
   ].join("\n\n")}\n`;
 }
 
@@ -1731,7 +1736,8 @@ export function generateDocs(
         renderGuidelineMdx(
           entry,
           systemTitle,
-          resolve(pagesRoot, guidelineFile)
+          resolve(pagesRoot, guidelineFile),
+          options.guidelinePreview
         ),
         "mdx"
       );
