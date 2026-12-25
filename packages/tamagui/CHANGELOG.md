@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Tamagui
 
+## [0.0.121](https://github.com/storm-software/razorwind/releases/tag/tamagui%400.0.121) (12/25/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.115**
+
 ## [0.0.120](https://github.com/storm-software/razorwind/releases/tag/tamagui%400.0.120) (12/24/2026)
 
 ### Updated Dependencies

@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Core
 
+## [0.0.115](https://github.com/storm-software/razorwind/releases/tag/core%400.0.115) (12/25/2026)
+
+### Features
+
+- **core:** Add a `guidelinePreview` option for guideline pages ([e3e0f29](https://github.com/storm-software/razorwind/commit/e3e0f29))
+
 ## [0.0.114](https://github.com/storm-software/razorwind/releases/tag/core%400.0.114) (12/24/2026)
 
 ### Bug Fixes

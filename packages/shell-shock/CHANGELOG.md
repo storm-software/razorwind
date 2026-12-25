@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Shell Shock
 
+## [0.0.36](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.36) (12/25/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.115**
+
 ## [0.0.35](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.35) (12/24/2026)
 
 ### Updated Dependencies

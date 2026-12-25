@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Llms
 
+## [0.0.51](https://github.com/storm-software/razorwind/releases/tag/llms%400.0.51) (12/25/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.115**
+
 ## [0.0.50](https://github.com/storm-software/razorwind/releases/tag/llms%400.0.50) (12/24/2026)
 
 ### Updated Dependencies

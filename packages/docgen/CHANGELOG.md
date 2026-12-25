@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - Docgen
 
+## [0.0.113](https://github.com/storm-software/razorwind/releases/tag/docgen%400.0.113) (12/25/2026)
+
+### Features
+
+- **core:** Add a `guidelinePreview` option for guideline pages ([e3e0f29](https://github.com/storm-software/razorwind/commit/e3e0f29))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.115**
+
 ## [0.0.112](https://github.com/storm-software/razorwind/releases/tag/docgen%400.0.112) (12/24/2026)
 
 ### Updated Dependencies

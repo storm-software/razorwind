@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Tailwindcss
 
+## [0.0.113](https://github.com/storm-software/razorwind/releases/tag/tailwindcss%400.0.113) (12/25/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.115**
+
 ## [0.0.112](https://github.com/storm-software/razorwind/releases/tag/tailwindcss%400.0.112) (12/24/2026)
 
 ### Updated Dependencies

@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Scalar
 
+## [0.0.5](https://github.com/storm-software/razorwind/releases/tag/scalar%400.0.5) (12/25/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.115**
+
 ## [0.0.4](https://github.com/storm-software/razorwind/releases/tag/scalar%400.0.4) (12/24/2026)
 
 ### Updated Dependencies

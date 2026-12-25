@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Notepad Plus Plus
 
+## [0.0.89](https://github.com/storm-software/razorwind/releases/tag/notepad-plus-plus%400.0.89) (12/25/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.115**
+
 ## [0.0.88](https://github.com/storm-software/razorwind/releases/tag/notepad-plus-plus%400.0.88) (12/24/2026)
 
 ### Updated Dependencies

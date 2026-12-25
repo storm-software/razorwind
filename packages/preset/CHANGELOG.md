@@ -2,6 +2,28 @@
 
 # Changelog for Razorwind - Preset
 
+## [0.0.52](https://github.com/storm-software/razorwind/releases/tag/preset%400.0.52) (12/25/2026)
+
+### Updated Dependencies
+
+- Updated **chrome** to **v0.0.49**
+- Updated **core** to **v0.0.115**
+- Updated **cursor** to **v0.0.90**
+- Updated **ghostty** to **v0.0.89**
+- Updated **maplibre** to **v0.0.15**
+- Updated **mermaid** to **v0.0.5**
+- Updated **notepad-plus-plus** to **v0.0.89**
+- Updated **sandpack** to **v0.0.49**
+- Updated **scalar** to **v0.0.5**
+- Updated **shell-shock** to **v0.0.36**
+- Updated **shiki** to **v0.0.89**
+- Updated **storybook** to **v0.0.115**
+- Updated **thunderbird** to **v0.0.49**
+- Updated **vivaldi** to **v0.0.63**
+- Updated **vsce** to **v0.0.92**
+- Updated **zed** to **v0.0.89**
+- Updated **zsh** to **v0.0.89**
+
 ## [0.0.51](https://github.com/storm-software/razorwind/releases/tag/preset%400.0.51) (12/24/2026)
 
 ### Updated Dependencies

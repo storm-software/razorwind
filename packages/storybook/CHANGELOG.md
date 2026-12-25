@@ -2,6 +2,17 @@
 
 # Changelog for Razorwind - Storybook
 
+## [0.0.115](https://github.com/storm-software/razorwind/releases/tag/storybook%400.0.115) (12/25/2026)
+
+### Features
+
+- **core:** Add a `guidelinePreview` option for guideline pages ([e3e0f29](https://github.com/storm-software/razorwind/commit/e3e0f29))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.115**
+- Updated **docgen** to **v0.0.113**
+
 ## [0.0.114](https://github.com/storm-software/razorwind/releases/tag/storybook%400.0.114) (12/24/2026)
 
 ### Updated Dependencies
