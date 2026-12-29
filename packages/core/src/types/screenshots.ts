@@ -61,8 +61,10 @@ export interface ScreenshotOptions {
    * @defaultValue `"screenshots"`
    */
   directory?: string;
-  /** Scenes to capture. Defaults to the plugin's first built-in scene. */
-  examples?: readonly ScreenshotExample[];
+  /**
+   * Scenes to capture. Pass the id of a built-in scene, or `{ id, alt }` to set the alternative text or describe a scene of your own. Defaults to the plugin's first built-in scene.
+   */
+  examples?: ReadonlyArray<string | ScreenshotExample>;
   /**
    * Replace the plugin's built-in renderer. Runs as trusted code, and is
    * required for plugins without one.
@@ -75,7 +77,7 @@ export interface ScreenshotOptions {
    */
   includeInGuide?: boolean;
   /**
-   * Time limit for each capture, in milliseconds.
+   * Time limit for each capture, in milliseconds. Starting the built-in renderer has the same limit.
    *
    * @defaultValue `30000`
    */
@@ -86,11 +88,18 @@ export interface ScreenshotOptions {
 export interface ScreenshotProvider {
   /** Supported scenes. The first one is used when no examples are selected. */
   scenes: readonly ScreenshotExample[];
-  /** Start shared resources. Called at most once per run, and always closed. */
-  open: () => Promise<{
-    capture: ScreenshotCapture;
-    close: () => Promise<void>;
-  }>;
+  /**
+   * Start shared resources. Called at most once per run, and always closed.
+   *
+   * `signal` aborts when startup exceeds {@link ScreenshotOptions.timeout}. A session that arrives after that is closed without being used.
+   */
+  open: (signal: AbortSignal) => Promise<ScreenshotSession>;
+}
+
+/** Resources a {@link ScreenshotProvider} shares between captures. */
+export interface ScreenshotSession {
+  capture: ScreenshotCapture;
+  close: () => Promise<void>;
 }
 
 /** A mapped theme and the documents that carry it. */

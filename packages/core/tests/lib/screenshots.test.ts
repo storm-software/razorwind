@@ -30,7 +30,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { generator } from "../../src/index";
 import {
   generateAllPluginDocuments,
@@ -47,7 +47,10 @@ import type {
   ScreenshotProvider
 } from "../../src/types/screenshots";
 import { createDocument } from "../../src/utils/index";
-import { requestScreenshots } from "../../src/utils/screenshots";
+import {
+  browserScreenshots,
+  requestScreenshots
+} from "../../src/utils/screenshots";
 
 function pngChunk(type: string, data: Buffer): Buffer {
   const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
@@ -546,7 +549,7 @@ describe("materializeScreenshots", () => {
   it("times out a capture that ignores its signal", async () => {
     let signal: AbortSignal | undefined;
     await expect(
-      materializeScreenshots(
+      settle(
         generateDocuments({
           screenshots: {
             examples,
@@ -558,7 +561,9 @@ describe("materializeScreenshots", () => {
           }
         })
       )
-    ).rejects.toThrow(/timed out after 20 ms/);
+    ).rejects.toThrow(
+      /timed out after 20 ms\.\nCleanup also failed: The capture did not stop within 5000 ms/
+    );
     expect(signal?.aborted).toBe(true);
   });
 
@@ -590,11 +595,241 @@ describe("materializeScreenshots", () => {
   });
 });
 
+/** Materialize with a fake clock, so time limits pass without waiting. */
+async function settle(documents: Record<string, GeneratedDocument>) {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  let done = false;
+  const result = materializeScreenshots(documents).finally(() => {
+    done = true;
+  });
+  result.catch(() => undefined);
+  while (!done) {
+    await vi.advanceTimersByTimeAsync(10);
+    // Let real file system work finish between steps.
+    await new Promise(resolve => {
+      setImmediate(resolve);
+    });
+  }
+
+  return result;
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("renderer lifecycle", () => {
+  const hang = async () => new Promise<never>(() => {});
+  /** Wait for an abort, as a well-behaved renderer does. */
+  const untilAborted = async (signal: AbortSignal) =>
+    new Promise<void>(resolve => {
+      signal.addEventListener("abort", () => {
+        resolve();
+      });
+    });
+  const request = (open: ScreenshotProvider["open"], timeout = 20) =>
+    generateDocuments({
+      provider: { scenes: examples, open },
+      screenshots: { timeout }
+    });
+
+  it("closes a session that arrives after startup timed out", async () => {
+    const close = vi.fn(async () => {});
+    const session = vi.fn(capture);
+    await expect(
+      settle(
+        request(async signal => {
+          await untilAborted(signal);
+          return { capture: session, close };
+        })
+      )
+    ).rejects.toThrow(/"code": Starting the renderer timed out after 20 ms/);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(session).not.toHaveBeenCalled();
+  });
+
+  it("closes a session that arrives after the call returned", async () => {
+    const close = vi.fn(async () => {});
+    const { promise, resolve: arrive } = Promise.withResolvers<{
+      capture: ScreenshotCapture;
+      close: () => Promise<void>;
+    }>();
+    await expect(settle(request(async () => promise))).rejects.toThrow(
+      /Starting the renderer did not stop within 5000 ms/
+    );
+    expect(close).not.toHaveBeenCalled();
+
+    arrive({ capture, close });
+    await vi.waitFor(() => {
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("waits for an aborted capture to clean up, then closes the session", async () => {
+    const steps: string[] = [];
+    await expect(
+      settle(
+        request(async () => ({
+          capture: async ({ signal }) => {
+            await untilAborted(signal);
+            await new Promise(resolve => {
+              setTimeout(resolve, 1000);
+            });
+            steps.push("cleaned");
+            throw new Error("stopped");
+          },
+          close: async () => {
+            steps.push("closed");
+          }
+        }))
+      )
+    ).rejects.toThrow(
+      /timed out after 20 ms\.\nNo files were written(?!.*Cleanup)/s
+    );
+    expect(steps).toEqual(["cleaned", "closed"]);
+  });
+
+  it("reports a failed or hung close without hiding the capture error", async () => {
+    const crash = async () => {
+      throw new Error("still running");
+    };
+    await expect(
+      settle(request(async () => ({ capture, close: crash })))
+    ).rejects.toThrow(/plugin "fake" did not close: still running/);
+    await expect(
+      settle(request(async () => ({ capture, close: hang })))
+    ).rejects.toThrow(/did not close: It did not close within 5000 ms/);
+    await expect(
+      settle(
+        request(async () => ({
+          capture: async () => {
+            throw new Error("crashed");
+          },
+          close: crash
+        }))
+      )
+    ).rejects.toThrow(
+      /"code": crashed[\s\S]*Cleanup also failed.*still running/
+    );
+  });
+
+  it("opens again on the next call after startup failed", async () => {
+    const open = vi.fn(async () => ({ capture, close: async () => {} }));
+    open.mockRejectedValueOnce(new Error("no display"));
+    await expect(materializeScreenshots(request(open))).rejects.toThrow(
+      /no display/
+    );
+    const { assets } = await materializeScreenshots(request(open));
+    expect(assets).toHaveLength(1);
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("browserScreenshots", () => {
+  function fakeBrowser(
+    render: () => Promise<Uint8Array>,
+    loading?: () => void
+  ) {
+    const context = {
+      newPage: async () => ({}),
+      close: vi.fn(async () => {})
+    };
+    const browser = {
+      newContext: vi.fn(async () => context),
+      close: vi.fn(async () => {})
+    };
+    const launch = vi.fn(async () => browser);
+    const provider = browserScreenshots({
+      scenes: examples,
+      packages: ["playwright-core"],
+      viewport: { width: 1, height: 1 },
+      load: async () => {
+        loading?.();
+        return { chromium: { launch } };
+      },
+      render
+    });
+
+    return { browser, context, launch, provider };
+  }
+  const open = async (
+    { provider }: ReturnType<typeof fakeBrowser>,
+    signal = new AbortController().signal
+  ) => provider.open(signal);
+  const shot = (signal: AbortSignal) => ({
+    plugin: "fake",
+    theme: { id: "ocean", displayName: "Ocean" },
+    example: examples[0]!,
+    files: [],
+    signal
+  });
+
+  it("does not launch a browser when startup was aborted", async () => {
+    const controller = new AbortController();
+    const fake = fakeBrowser(
+      async () => png(1),
+      () => {
+        controller.abort(new Error("too slow"));
+      }
+    );
+    await expect(open(fake, controller.signal)).rejects.toThrow("too slow");
+    expect(fake.launch).not.toHaveBeenCalled();
+  });
+
+  it("closes the page's context as soon as a capture is aborted", async () => {
+    const controller = new AbortController();
+    const { promise, reject } = Promise.withResolvers<Uint8Array>();
+    const fake = fakeBrowser(async () => promise);
+    fake.context.close.mockImplementation(async () => {
+      reject(new Error("context closed"));
+    });
+    const session = await open(fake);
+    const result = session.capture(shot(controller.signal));
+    result.catch(() => undefined);
+    await vi.waitFor(() => {
+      expect(fake.browser.newContext).toHaveBeenCalled();
+    });
+    controller.abort();
+
+    await expect(result).rejects.toThrow();
+    expect(fake.context.close).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the context after a render error and keeps that error first", async () => {
+    const fake = fakeBrowser(async () => {
+      throw new Error("no theme");
+    });
+    fake.context.close.mockRejectedValue(new Error("stuck"));
+    const session = await open(fake);
+    await expect(
+      session.capture(shot(new AbortController().signal))
+    ).rejects.toThrow("no theme\nCleanup also failed: stuck");
+  });
+});
+
 describe("requestScreenshots", () => {
   const provider: ScreenshotProvider = {
     scenes: examples,
     open: async () => ({ capture, close: async () => {} })
   };
+
+  it("expands scene ids and keeps their order beside custom examples", async () => {
+    const seen = vi.fn(capture);
+    await materializeScreenshots(
+      generateDocuments({
+        provider,
+        screenshots: {
+          capture: seen,
+          examples: ["json", { id: "code", alt: "Mine" }, { id: "x", alt: "X" }]
+        }
+      })
+    );
+    expect(seen.mock.calls.map(([context]) => context.example)).toEqual([
+      examples[1],
+      { id: "code", alt: "Mine" },
+      { id: "x", alt: "X" }
+    ]);
+  });
 
   it.each<[string, FakeOptions, RegExp]>([
     [
@@ -613,6 +848,24 @@ describe("requestScreenshots", () => {
       "an unknown scene",
       { provider, screenshots: { examples: [{ id: "css", alt: "CSS" }] } },
       /no built-in screenshot scene "css". Use "code" or "json"/
+    ],
+    [
+      "an unknown scene id",
+      { provider, screenshots: { examples: ["css"] } },
+      /no built-in screenshot scene "css". Use "code" or "json"/
+    ],
+    [
+      "a scene id without built-in scenes",
+      { screenshots: { capture, examples: ["code"] } },
+      /example "code" needs alt text. Pass \{ id, alt \}/
+    ],
+    [
+      "a scene listed by id and by object",
+      {
+        provider,
+        screenshots: { examples: ["code", { id: "CODE", alt: "Code" }] }
+      },
+      /more than once/
     ],
     [
       "an unsafe id",

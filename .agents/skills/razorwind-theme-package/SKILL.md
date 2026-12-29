@@ -158,7 +158,7 @@ requestScreenshots(documents, {
 ```
 
 - Use the file names left after collision handling. Set `member` when one file holds several themes. Set `id` when the file name does not identify the theme, such as `<theme>/manifest.json`.
-- Leave `provider` out unless the package has a repeatable renderer. Users then supply `capture`. Build one with `browserScreenshots` from `@razorwind/core/utils`, as in `packages/mermaid/src/screenshots.ts`.
+- Leave `provider` out unless the package has a repeatable renderer. Users then supply `capture`. Build one with `browserScreenshots` from `@razorwind/core/utils`, as in `packages/mermaid/src/screenshots.ts`. If it takes options, return the same provider for the same options so split themes share one browser, as in `packages/tailwindcss/src/screenshots.ts`.
 - Keep `renderInstallMd` for setup steps. Core adds the Screenshots section.
 - If the output is a packaged extension, keep the images out of the package. `requestScreenshots` returns their directory. See `.vscodeignore` in `packages/vsce/src/generate.ts`.
 - Add the plugin to `packages/preset/tests/screenshots.test.ts`.

@@ -28,10 +28,7 @@ import { writeGeneratedDocuments } from "../../core/src/lib/write-documents";
 import type { Config } from "../../core/src/types/config";
 import shiki, { type ShikiPluginOptions, type ShikiTheme } from "../src/index";
 
-const examples = [
-  { id: "typescript", alt: "TypeScript with comments and strings" },
-  { id: "json", alt: "JSON configuration" }
-];
+const examples = ["typescript", { id: "json", alt: "JSON configuration" }];
 
 const themes = {
   dark: { bg: "#0d1b2a", fg: "#e0e1dd", muted: "#778da9", accent: "#ffb703" },

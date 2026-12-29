@@ -1,6 +1,6 @@
 ---
 title: Capture theme screenshots
-description: Write a capture function for plugins that have no built-in screenshot renderer.
+description: Turn on built-in theme screenshots, or write a capture function for plugins without one.
 audience: Plugin user
 perspective: consumer
 documentType: how-to
@@ -12,17 +12,47 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 
 | Plugins                                                                 | What you need                                                             |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `shiki`, `mermaid`, `scalar`                                            | `screenshots: true`. The renderer is built in.                            |
-| `sandpack`, `storybook`, `maplibre`, `tamagui`, `tailwindcss`, `shadcn` | A `capture` function that renders a component, story or map from your app |
+| `shiki`, `mermaid`, `scalar`, `tailwindcss`                             | `screenshots: true`. The renderer is built in.                            |
+| `sandpack`, `storybook`, `maplibre`, `tamagui`, `shadcn`                | A `capture` function that renders a component, story or map from your app |
 | `vsce`, `cursor`, `zed`, `notepad-plus-plus`                            | A `capture` function that opens the editor with a temporary profile       |
 | `ghostty`, `zsh`, `shell-shock`                                         | A `capture` function that opens a temporary terminal session              |
 | `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
 
 The last three groups have no built-in renderer because the result depends on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
 
+## Use a built-in renderer
+
+Install the plugin's optional packages and the browser once. For Tailwind CSS:
+
+```bash
+pnpm add -D playwright-core @tailwindcss/browser
+pnpm exec playwright-core install --only-shell chromium
+```
+
+Then turn screenshots on:
+
+```ts
+tailwindcss({ screenshots: true });
+```
+
+To pick other scenes, list their ids:
+
+```ts
+shiki({ mapTheme, screenshots: { examples: ["json"] } });
+```
+
+| Plugin | Scenes, default first | Optional packages besides `playwright-core` |
+| --- | --- | --- |
+| `shiki` | `typescript`, `json` | `shiki`, `@fontsource/jetbrains-mono` |
+| `mermaid` | `flowchart`, `sequence` | `mermaid` |
+| `scalar` | `reference`, `light`, `dark` | `@scalar/api-reference` |
+| `tailwindcss` | `card` | `@tailwindcss/browser` |
+
+The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
+
 ## Render a web component
 
-This example renders a card with the CSS from `@razorwind/tailwindcss`. Install the packages and browser first:
+Write a `capture` function to show your own component, or to use a plugin without a built-in renderer. This example renders a card with the CSS from `@razorwind/tailwindcss`. Install the packages and browser first:
 
 ```bash
 pnpm add -D playwright-core @tailwindcss/browser
@@ -203,7 +233,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 
 | Status | Plugins |
 | --- | --- |
-| Built-in renderer, covered by tests | `shiki`, `mermaid`, `scalar` |
+| Built-in renderer, covered by tests | `shiki`, `mermaid`, `scalar`, `tailwindcss` |
 | `capture` example, covered by tests | `tailwindcss`, `tamagui`, `shadcn` |
 | `capture` only, theme checked by hand in the real app on Linux | `vsce`, `cursor`, `zed`, `ghostty`, `zsh`, `chrome`, `vivaldi`, `thunderbird`, `sandpack`, `maplibre`, `storybook` |
 | `capture` only, not yet checked in the real app | `shell-shock`, `notepad-plus-plus` |

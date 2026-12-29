@@ -66,12 +66,12 @@ Plugins that support screenshots accept `screenshots: true`, `false`, or this ob
 | Option | Default | Description |
 | --- | --- | --- |
 | `directory` | `"screenshots"` | Image directory relative to the installation guide. It cannot leave the guide's directory. |
-| `examples` | The plugin's first built-in scene | List of `{ id, alt }`. The `id` becomes the file name. |
+| `examples` | The plugin's first built-in scene | List of built-in scene ids, such as `["json"]`, or `{ id, alt }` objects. Use an object to change the alternative text or to name a scene for your own `capture`. The `id` becomes the file name. |
 | `capture` | The plugin's built-in renderer | Async function that returns PNG bytes. Required when the plugin has no built-in renderer. |
 | `includeInGuide` | `true` | Set `false` to write images without changing the guide. |
-| `timeout` | `30000` | Time limit for each capture, in milliseconds. |
+| `timeout` | `30000` | Time limit for each capture, in milliseconds. Starting the built-in renderer has the same limit. |
 
-`capture` receives `{ plugin, theme, example, files, signal }`. `files` holds the final path and text of the theme file, followed by any files needed to load it. They are not on disk yet. Stop work when `signal` aborts. See [Capture theme screenshots](./guides/screenshots.md) for working examples.
+`capture` receives `{ plugin, theme, example, files, signal }`. `files` holds the final path and text of the theme file, followed by any files needed to load it. They are not on disk yet. Stop work when `signal` aborts. Razorwind then waits up to 5 seconds for `capture` to clean up, and reports it if it is still running. See [Capture theme screenshots](./guides/screenshots.md) for working examples.
 
 Images are written to `<guide directory>/<directory>/<theme>/<example id>.png`. `<theme>` is usually the theme file name without its extension. When several guides share one directory, the guide's file name is added before `<theme>`. Repeat runs replace matching images. Images for removed themes or examples stay until you delete them.
 

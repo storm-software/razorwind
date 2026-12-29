@@ -26,7 +26,7 @@ Declared in `tailwindcss/src/types.ts`.
 | `cssPath` | No | `string \| null` | Output path written relative to the execution cwd. When omitted, the detected workspace CSS entry is used (falling back to `src/app.css`). |
 | `includeImport` | No | `boolean` | When generating CSS, include `@import "tailwindcss";` at the top of the file. Default: true |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Tailwind CSS wiring steps are generated for the output file. |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of the theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| TailwindScreenshotOptions` | Save a PNG preview of the theme and show it in `INSTALL.md`. `true` draws a card on the theme's main color. Set `color` to choose another theme color. Needs `@tailwindcss/browser` and `playwright-core`. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
 
 ### `TailwindEslintPluginOptions`
 

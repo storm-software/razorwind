@@ -49,6 +49,8 @@ export async function renderReact(options: {
     root: options.root,
     logLevel: "error",
     define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" },
+    // Vitest sets NODE_ENV to "test", which would call React's development-only JSX runtime.
+    oxc: { jsx: { runtime: "automatic", development: false } },
     build: {
       write: false,
       rolldownOptions: {

@@ -108,7 +108,18 @@ export default defineConfig({
 | `outputReferences` | `true`           | `false` writes resolved values instead of `var(--…)` refs     |
 | `fontAssetsUrl` | —                | Absolute HTTP(S) base URL for generated font asset references |
 | `installGuide`     | Generated steps  | Override body for the generated `INSTALL.md`                  |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG preview and add it to `INSTALL.md`. See [Screenshots](#screenshots) |
+
+### Screenshots
+
+`screenshots: true` draws a card with the generated theme and shows it in `INSTALL.md`. The card uses the `primary`, `brand` or `accent` color, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. The image is drawn in headless Chromium, without network access, so web fonts show as a system font. Install the packages and browser once:
+
+```bash
+pnpm add -D @tailwindcss/browser playwright-core
+pnpm exec playwright-core install --only-shell chromium
+```
+
+Razorwind never downloads them for you. Set `capture` to render your own component instead. See [Capture theme screenshots](../core/docs/guides/screenshots.md).
 
 ### Theme namespaces
 

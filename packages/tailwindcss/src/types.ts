@@ -38,6 +38,14 @@ export interface TailwindExtractPluginOptions {
   omitDefaults?: boolean;
 }
 
+/** Screenshot settings for the Tailwind CSS generate plugin. */
+export interface TailwindScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Theme color behind the built-in card, such as `brand` for `--color-brand`. Defaults to `primary`, `brand` or `accent`, then to the first color in the theme.
+   */
+  color?: string;
+}
+
 /**
  * Options for the Razorwind Tailwind CSS generate plugin.
  */
@@ -85,11 +93,11 @@ export interface TailwindGeneratePluginOptions {
   /**
    * Save PNG previews of the theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * `true` captures the `card` scene. Pass an object to choose the card's `color` or supply a `capture` function. The built-in renderer needs `@tailwindcss/browser` and `playwright-core`, and a Chromium installed by Playwright.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | TailwindScreenshotOptions;
 }
 
 /**

@@ -38,9 +38,14 @@ import {
 import { dirname, join } from "node:path";
 import { detectTailwindWorkspace } from "./extract";
 import { renderInstallMd } from "./install";
+import { pickCardColor, tailwindScreenshots } from "./screenshots";
 import type { FlatThemeToken, TailwindGeneratePluginOptions } from "./types";
 
-export type { FlatThemeToken, TailwindGeneratePluginOptions } from "./types";
+export type {
+  FlatThemeToken,
+  TailwindGeneratePluginOptions,
+  TailwindScreenshotOptions
+} from "./types";
 
 export type {
   ScreenshotCapture,
@@ -581,10 +586,17 @@ export async function generateTailwindCss(
     )
   };
 
+  const { screenshots } = options;
+  const settings = typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !settings.capture) {
+    // Report a theme without a usable color before a browser starts.
+    pickCardColor(content, settings.color);
+  }
   requestScreenshots(documents, {
     plugin: "tailwindcss",
-    screenshots: options.screenshots,
+    screenshots,
     guide: installPath,
+    provider: tailwindScreenshots(settings.color),
     themes: [
       {
         displayName: resolveSchemaIdentity(spec).title ?? "Tailwind CSS",

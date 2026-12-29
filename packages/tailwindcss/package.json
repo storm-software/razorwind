@@ -20,9 +20,7 @@
   },
   "license": "Apache-2.0",
   "private": false,
-  "files": [
-    "dist"
-  ],
+  "files": ["dist"],
   "keywords": [
     "tailwindcss",
     "razorwind",
@@ -150,9 +148,17 @@
     "tailwindcss": "catalog:"
   },
   "peerDependencies": {
+    "@tailwindcss/browser": "^4.3.5",
+    "playwright-core": ">=1.66",
     "stylelint": "^16.8.2 || ^17.0.0"
   },
   "peerDependenciesMeta": {
+    "@tailwindcss/browser": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    },
     "stylelint": {
       "optional": true
     }

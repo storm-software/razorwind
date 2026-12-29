@@ -54,10 +54,7 @@ const capture = async (mapped: MermaidTheme[]) =>
     generateMermaidTheme(spec, {
       mapTheme: () => mapped,
       screenshots: {
-        examples: [
-          { id: "flowchart", alt: "Flowchart" },
-          { id: "sequence", alt: "Sequence diagram" }
-        ]
+        examples: ["flowchart", { id: "sequence", alt: "Sequence diagram" }]
       }
     })
   );

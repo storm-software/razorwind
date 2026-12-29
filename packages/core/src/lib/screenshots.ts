@@ -22,14 +22,17 @@ import { realpath } from "node:fs/promises";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import type {
   ScreenshotAsset,
-  ScreenshotCapture,
-  ScreenshotCaptureContext,
   ScreenshotExample,
   ScreenshotFile,
   ScreenshotProvider,
   ScreenshotRequest,
+  ScreenshotSession,
   ScreenshotTheme
 } from "../types/screenshots";
+import { withCleanup } from "../utils/screenshots";
+
+/** Time a renderer gets to stop or close, in milliseconds. */
+const CLEANUP_TIMEOUT = 5000;
 
 interface SourceTag {
   scope: symbol;
@@ -42,6 +45,11 @@ interface Shot {
   example: ScreenshotExample;
   files: ScreenshotFile[];
   path: string;
+}
+
+interface OpenSession {
+  plugin: string;
+  session: ScreenshotSession;
 }
 
 interface Guide {
@@ -121,27 +129,92 @@ async function assertInsideGuide(
   }
 }
 
-async function captureWithTimeout(
-  capture: ScreenshotCapture,
-  context: Omit<ScreenshotCaptureContext, "signal">,
-  timeout: number
-): Promise<Uint8Array> {
-  const controller = new AbortController();
+/** Reject with `error` when `work` takes longer than `limit` milliseconds. */
+async function within<T>(
+  work: Promise<T>,
+  limit: number,
+  error: Error
+): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
-
   try {
     return await Promise.race([
-      capture({ ...context, signal: controller.signal }),
+      work,
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
-          const error = new Error(`The capture timed out after ${timeout} ms.`);
           reject(error);
-          controller.abort(error);
-        }, timeout);
+        }, limit);
       })
     ]);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/**
+ * Run a step with a time limit. When it runs out, abort the step and give it a
+ * moment to clean up. `discard` disposes a result that arrives too late, even
+ * after this function has returned.
+ */
+async function runStep<T>(
+  name: string,
+  timeout: number,
+  step: (signal: AbortSignal) => Promise<T>,
+  discard?: (late: T) => Promise<void>
+): Promise<T> {
+  const controller = new AbortController();
+  const timedOut = new Error(`${name} timed out after ${timeout} ms.`);
+  // The wrapper turns a synchronous throw into a rejection.
+  const work = (async () => step(controller.signal))();
+
+  try {
+    return await within(work, timeout, timedOut);
+  } catch (error) {
+    if (error !== timedOut) {
+      throw error;
+    }
+    controller.abort(timedOut);
+
+    return withCleanup<never>(
+      async () => {
+        throw timedOut;
+      },
+      async () =>
+        within(
+          // A rejection here is only the aborted step stopping.
+          work.then(discard, () => undefined),
+          CLEANUP_TIMEOUT,
+          new Error(`${name} did not stop within ${CLEANUP_TIMEOUT} ms.`)
+        )
+    );
+  }
+}
+
+/** Close every session, and report the ones that fail or hang. */
+async function closeSessions(
+  sessions: ReadonlyMap<ScreenshotProvider, OpenSession>
+): Promise<void> {
+  const results = await Promise.allSettled(
+    [...sessions.values()].map(async ({ plugin, session }) =>
+      within(
+        session.close(),
+        CLEANUP_TIMEOUT,
+        new Error(`It did not close within ${CLEANUP_TIMEOUT} ms.`)
+      ).catch((error: unknown) => {
+        const reason = error instanceof Error ? error.message : String(error);
+        throw new Error(
+          `The screenshot renderer for plugin "${plugin}" did not close: ${reason}`,
+          { cause: error }
+        );
+      })
+    )
+  );
+  const errors = results.flatMap(result =>
+    result.status === "rejected" ? [result.reason as Error] : []
+  );
+  if (errors.length > 0) {
+    throw new Error(errors.map(error => error.message).join("\n"), {
+      cause: errors[0]
+    });
   }
 }
 
@@ -329,45 +402,57 @@ export async function materializeScreenshots(
     }
   }
 
-  const sessions = new Map<
-    ScreenshotProvider,
-    Awaited<ReturnType<ScreenshotProvider["open"]>>
-  >();
-  const assets: ScreenshotAsset[] = [];
-
-  try {
-    for (const { request, theme, example, files, path } of guides.flatMap(
-      guide => guide.shots
-    )) {
-      try {
-        let { capture } = request;
-        if (!capture) {
-          const provider = request.provider!;
-          const session = sessions.get(provider) ?? (await provider.open());
-          sessions.set(provider, session);
-          capture = session.capture;
+  const sessions = new Map<ScreenshotProvider, OpenSession>();
+  const render = async ({
+    request,
+    theme,
+    example,
+    files,
+    path
+  }: Shot): Promise<ScreenshotAsset> => {
+    const { plugin, provider, timeout } = request;
+    try {
+      let { capture } = request;
+      if (!capture) {
+        let open = sessions.get(provider!);
+        if (!open) {
+          const session = await runStep(
+            "Starting the renderer",
+            timeout,
+            async signal => provider!.open(signal),
+            async late => late.close()
+          );
+          open = { plugin, session };
+          sessions.set(provider!, open);
         }
-
-        const bytes = await captureWithTimeout(
-          capture,
-          { plugin: request.plugin, theme, example, files },
-          request.timeout
-        );
-        assertPng(bytes);
-        assets.push({ path, bytes });
-      } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error);
-        throw new Error(
-          `Screenshot failed for plugin "${request.plugin}", theme "${theme.displayName}", example "${example.id}": ${reason}\nNo files were written. Fix the capture, or set screenshots: false on "${request.plugin}".`,
-          { cause: error }
-        );
+        capture = open.session.capture;
       }
+
+      const bytes = await runStep("The capture", timeout, async signal =>
+        capture({ plugin, theme, example, files, signal })
+      );
+      assertPng(bytes);
+
+      return { path, bytes };
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new Error(
+        `Screenshot failed for plugin "${plugin}", theme "${theme.displayName}", example "${example.id}": ${reason}\nNo files were written. Fix the capture, or set screenshots: false on "${plugin}".`,
+        { cause: error }
+      );
     }
-  } finally {
-    await Promise.allSettled(
-      [...sessions.values()].map(async session => session.close())
-    );
-  }
+  };
+
+  const assets = await withCleanup(
+    async () => {
+      const rendered: ScreenshotAsset[] = [];
+      for (const shot of guides.flatMap(guide => guide.shots)) {
+        rendered.push(await render(shot));
+      }
+      return rendered;
+    },
+    async () => closeSessions(sessions)
+  );
 
   const result = { ...documents };
   for (const guide of guides) {

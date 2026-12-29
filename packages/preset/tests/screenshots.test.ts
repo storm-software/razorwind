@@ -23,7 +23,10 @@ import chrome from "../../chrome/src/index";
 import { generatePluginDocuments } from "../../core/src/lib/generate";
 import { uniquePlugins } from "../../core/src/lib/resolve-config";
 import { materializeScreenshots } from "../../core/src/lib/screenshots";
-import type { ScreenshotCaptureContext } from "../../core/src/types/screenshots";
+import type {
+  ScreenshotCaptureContext,
+  ScreenshotOptions
+} from "../../core/src/types/screenshots";
 import cursor from "../../cursor/src/index";
 import ghostty from "../../ghostty/src/index";
 import maplibre from "../../maplibre/src/index";
@@ -121,13 +124,14 @@ const plugins: Array<
 async function capture(
   factory: PresetPluginFactory,
   options: Record<string, unknown> | undefined,
-  tokens: Schema["tokens"]
+  tokens: Schema["tokens"],
+  examples: ScreenshotOptions["examples"] = [{ id: "app", alt: "App" }]
 ) {
   const captures: ScreenshotCaptureContext[] = [];
   const entry: PresetPlugin = presetPlugin(factory as never, {
     ...options,
     screenshots: {
-      examples: [{ id: "app", alt: "App" }],
+      examples,
       capture: async (context: ScreenshotCaptureContext) => {
         captures.push(context);
         return PNG;
@@ -224,6 +228,14 @@ describe("screenshots across preset plugins", () => {
       }
     }
   );
+
+  it("passes scene ids through to a plugin with built-in scenes", async () => {
+    const { captures } = await capture(shiki, undefined, dark, ["json"]);
+
+    expect(captures.map(({ example }) => example)).toEqual([
+      { id: "json", alt: "JSON configuration" }
+    ]);
+  });
 
   it("explains that a plugin without a renderer needs capture", async () => {
     const plugin = preset({

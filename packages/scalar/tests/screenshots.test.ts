@@ -34,7 +34,7 @@ const capture = async (theme: ScalarTheme, ...ids: string[]) =>
   materializeScreenshots(
     generateScalarTheme(spec, {
       mapTheme: () => theme,
-      screenshots: { examples: ids.map(id => ({ id, alt: id })) }
+      screenshots: { examples: ids }
     })
   );
 

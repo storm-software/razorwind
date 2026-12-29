@@ -58,8 +58,26 @@ function resolveExamples(
     );
   }
 
-  const examples = options.examples ?? provider?.scenes.slice(0, 1);
-  if (!examples?.length) {
+  const scenes = provider?.scenes ?? [];
+  const unknownScene = (id: string) =>
+    new Error(
+      `@razorwind/${plugin} has no built-in screenshot scene "${id}". Use ${scenes.map(scene => `"${scene.id}"`).join(" or ")}, or set screenshots.capture and pass { id, alt }.`
+    );
+  const examples = (options.examples ?? scenes.slice(0, 1)).map(example => {
+    if (typeof example !== "string") {
+      return example;
+    }
+    const scene = scenes.find(({ id }) => id === example);
+    if (scene) {
+      return scene;
+    }
+    throw scenes.length > 0
+      ? unknownScene(example)
+      : new Error(
+          `@razorwind/${plugin} screenshot example "${example}" needs alt text. Pass { id, alt }, because this plugin has no built-in scenes.`
+        );
+  });
+  if (examples.length === 0) {
     throw new Error(
       `@razorwind/${plugin} screenshots.examples must list at least one example. Set screenshots: false to turn screenshots off.`
     );
@@ -84,10 +102,8 @@ function resolveExamples(
     }
     ids.add(id.toLowerCase());
 
-    if (!options.capture && !provider!.scenes.some(scene => scene.id === id)) {
-      throw new Error(
-        `@razorwind/${plugin} has no built-in screenshot scene "${id}". Use ${provider!.scenes.map(scene => `"${scene.id}"`).join(" or ")}, or set screenshots.capture.`
-      );
+    if (!options.capture && !scenes.some(scene => scene.id === id)) {
+      throw unknownScene(id);
     }
   }
 
@@ -179,6 +195,34 @@ export function requestScreenshots(
   return directory;
 }
 
+/**
+ * Run `work`, then `cleanup`, whether or not `work` succeeds.
+ *
+ * Unlike `finally`, a failed cleanup never hides the error from `work`.
+ */
+export async function withCleanup<T>(
+  work: () => Promise<T>,
+  cleanup: () => Promise<unknown>
+): Promise<T> {
+  let result: T;
+  try {
+    result = await work();
+  } catch (error) {
+    await cleanup().catch((cleanupError: unknown) => {
+      const text = (value: unknown) =>
+        value instanceof Error ? value.message : String(value);
+      throw new Error(
+        `${text(error)}\nCleanup also failed: ${text(cleanupError)}`,
+        { cause: error }
+      );
+    });
+    throw error;
+  }
+  await cleanup();
+
+  return result;
+}
+
 /** The parts of a Playwright browser that {@link browserScreenshots} uses. */
 interface ScreenshotBrowser<TPage> {
   newContext: (options: {
@@ -225,13 +269,14 @@ export function browserScreenshots<TPage, TAssets>(options: {
 
   return {
     scenes,
-    open: async () => {
+    open: async signal => {
       const assets = await load().catch((error: unknown) => {
         throw new Error(
           `The built-in renderer needs optional packages. Install them with "npm install -D ${packages.join(" ")}", or set screenshots.capture. ${String(error)}`,
           { cause: error }
         );
       });
+      signal.throwIfAborted();
       const browser = await assets.chromium
         .launch({ args: ["--font-render-hinting=none"] })
         .catch((error: unknown) => {
@@ -249,11 +294,20 @@ export function browserScreenshots<TPage, TAssets>(options: {
             reducedMotion: "reduce",
             viewport
           });
-          try {
-            return await render(await session.newPage(), context, assets);
-          } finally {
-            await session.close();
-          }
+          let closing: Promise<void> | undefined;
+          const close = async () => (closing ??= session.close());
+          // Closing the context makes any pending page call reject.
+          const abort = () => {
+            close().catch(() => undefined);
+          };
+          context.signal.addEventListener("abort", abort);
+
+          return withCleanup(async () => {
+            context.signal.throwIfAborted();
+            return render(await session.newPage(), context, assets);
+          }, close).finally(() => {
+            context.signal.removeEventListener("abort", abort);
+          });
         },
         close: async () => browser.close()
       };
