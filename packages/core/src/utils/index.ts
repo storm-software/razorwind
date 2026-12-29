@@ -58,7 +58,8 @@ export {
 export {
   browserScreenshots,
   failOnPageError,
-  requestScreenshots
+  requestScreenshots,
+  withCleanup
 } from "./screenshots";
 export { slugifyThemeName } from "./slugify-theme-name";
 export { themeDisplayName, type ThemeNamed } from "./theme-display-name";

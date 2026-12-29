@@ -94,6 +94,16 @@ export type VscePackageAuthor =
       url?: string;
     };
 
+/** Screenshot options for the VS Code plugin. */
+export interface VsceScreenshotOptions extends ScreenshotOptions {
+  /**
+   * VS Code program that the built-in renderer opens, such as `/usr/share/code/code`. The `code` command is a script and does not work here.
+   *
+   * Required unless you set `capture`.
+   */
+  executablePath?: string;
+}
+
 /**
  * Options for the Razorwind VS Code extension (theme) generator.
  *
@@ -230,9 +240,9 @@ export interface VscePluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `executablePath` to capture the `editor` scene in a real VS Code window with a temporary profile, or supply a `capture` function. The built-in renderer needs `playwright-core`, and Xvfb on Linux.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | VsceScreenshotOptions;
 }

@@ -29,6 +29,7 @@ import {
 } from "@razorwind/core/utils";
 import { join } from "node:path";
 import { renderInstallMd } from "./install";
+import { vsceScreenshots } from "./screenshots";
 import {
   renderBuildVsCodePackageScript,
   renderPackageReadme,
@@ -391,9 +392,18 @@ export function generateVsceExtension(
     );
   }
 
+  const { screenshots } = options;
+  const { capture, executablePath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !executablePath) {
+    throw new Error(
+      "@razorwind/vsce screenshots need the VS Code installed on your computer. Set screenshots.executablePath to its program, such as /usr/share/code/code, or set screenshots.capture."
+    );
+  }
   const screenshotDirectory = requestScreenshots(documents, {
     plugin: "vsce",
-    screenshots: options.screenshots,
+    screenshots,
+    provider: executablePath ? vsceScreenshots(executablePath) : undefined,
     guide: installPath,
     themes: themeLabels.map(theme => ({
       displayName: theme.label,

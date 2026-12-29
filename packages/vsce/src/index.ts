@@ -30,6 +30,7 @@ import type {
   FlatToken,
   GenerateVsCodeTheme,
   VscePluginOptions,
+  VsceScreenshotOptions,
   VsCodeTheme,
   VsCodeTokenColor
 } from "./types";
@@ -55,6 +56,7 @@ export type {
   FlatToken,
   GenerateVsCodeTheme,
   VscePluginOptions,
+  VsceScreenshotOptions,
   VsCodeTheme,
   VsCodeTokenColor
 };

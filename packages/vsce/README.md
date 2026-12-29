@@ -138,7 +138,7 @@ Generated package (under `vscode-extension/` by default):
 | `version`        | `"0.0.1"`             | Extension version (no prerelease tags)                               |
 | `includeScripts` | `true`                | Emit pierre-style `scripts/` + `package.json` script entries         |
 | `extensionName`  | `name`                | Unscoped name used by the VSIX shim when packaging                   |
-| `screenshots`    | `false`               | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots`    | `false`               | Save a PNG of each theme in a real VS Code window and add it to `INSTALL.md`. Set `{ executablePath }` to your VS Code program. Needs `playwright-core`, and Xvfb on Linux. See [Capture theme screenshots](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `VsCodeTheme`, an array, or a `Record<string, VsCodeTheme>`. Theme `type` is `light` | `dark` | `hc` | `hcLight` (maps to `uiTheme` in `contributes.themes`).
 

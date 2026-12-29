@@ -14,11 +14,12 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `shiki`, `mermaid`, `scalar`, `tailwindcss`, `tamagui`, `sandpack`, `maplibre`, `storybook` | `screenshots: true`. The renderer is built in. |
 | `shadcn` | `screenshots: { css }` with the text of your theme's CSS. The renderer is built in. |
-| `vsce`, `cursor`, `zed`, `notepad-plus-plus`                            | A `capture` function that opens the editor with a temporary profile       |
+| `vsce` | `screenshots: { executablePath }` with the path of your VS Code program. The renderer is built in. |
+| `cursor`, `zed`, `notepad-plus-plus` | A `capture` function that opens the editor with a temporary profile       |
 | `ghostty`, `zsh`, `shell-shock`                                         | A `capture` function that opens a temporary terminal session              |
 | `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
 
-The last three groups have no built-in renderer because the result depends on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
+The groups that need a `capture` function depend on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
 
 ## Use a built-in renderer
 
@@ -52,6 +53,7 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `sandpack` | `editor` | `@codesandbox/sandpack-react`, `vite`, `react`, `react-dom` |
 | `maplibre` | `map` | `maplibre-gl` 5 or later |
 | `storybook` | `manager` | `storybook` 9 or later |
+| `vsce` | `editor` | None, but needs VS Code, and Xvfb on Linux |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
 
@@ -77,6 +79,26 @@ The MapLibre map replaces the data in each GeoJSON source with sample shapes at 
 The Storybook image shows the sidebar and toolbar around a sample story, not your own stories. A logo from a URL is replaced by the title.
 
 The `tamagui` and `shadcn` renderers run your config and component source in the browser, using the packages installed in your project. Only turn them on for code you trust. Your Vite, PostCSS and `.env` files are not loaded.
+
+## Capture VS Code
+
+`vsce` opens your theme in the VS Code installed on your computer, with a temporary profile. Your settings, extensions and open windows are not used or changed. Install `playwright-core`, then set the path of the program:
+
+```ts
+vsce({
+  name: "acme-theme",
+  publisher: "acme",
+  mapTheme,
+  screenshots: {
+    executablePath: "/usr/share/code/code",
+    timeout: 60_000
+  }
+});
+```
+
+- Use the program itself. The `code` command is a script and stops the capture with an error.
+- On Linux, install Xvfb, for example with `sudo apt install xvfb`. The window opens on a private display, so you will not see it. On macOS and Windows the window appears briefly. Only Linux has been tested.
+- Each theme takes a few seconds.
 
 ## Render a web component
 
@@ -141,7 +163,7 @@ Other web targets need the same steps: load the text in `files`, because the gen
 
 ## Capture a native app
 
-This example opens VS Code with a temporary profile, so your settings and installed theme stay as they are. It uses `playwright-core` and the VS Code installed on your computer.
+`vsce` has a built-in renderer, so you only need this example for your own scene, or as a starting point for another app. It opens VS Code with a temporary profile, so your settings and installed theme stay as they are. It uses `playwright-core` and the VS Code installed on your computer.
 
 ```ts
 // capture-vscode.ts
@@ -161,7 +183,7 @@ export const captureVsCode: ScreenshotCapture = async ({ files, signal }) => {
   const background = JSON.parse(themeFile!.content).colors["editor.background"];
 
   const root = await mkdtemp(join(tmpdir(), "theme-preview-"));
-  const extension = join(root, "extension");
+  const extension = join(root, "extensions", "theme");
   const user = join(root, "user");
   const sample = join(root, "work", "sample.ts");
   let app: Awaited<ReturnType<typeof _electron.launch>> | undefined;
@@ -192,10 +214,14 @@ export const captureVsCode: ScreenshotCapture = async ({ files, signal }) => {
     );
     app = await _electron.launch({
       executablePath: process.env.VSCODE_PATH,
+      // VS Code also keeps its list of recent files in the home folder.
+      env: { ...process.env, HOME: root, USERPROFILE: root } as Record<
+        string,
+        string
+      >,
       args: [
         `--user-data-dir=${user}`,
         `--extensions-dir=${join(root, "extensions")}`,
-        `--extensionDevelopmentPath=${extension}`,
         "--skip-welcome",
         "--skip-release-notes",
         // Without this, VS Code ignores xvfb-run on a Wayland desktop.
@@ -260,6 +286,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Status | Plugins |
 | --- | --- |
 | Built-in renderer, covered by tests | `shiki`, `mermaid`, `scalar`, `tailwindcss`, `tamagui`, `shadcn`, `sandpack`, `maplibre`, `storybook` |
+| Built-in renderer, tested with VS Code Insiders 1.152 on Linux | `vsce` |
 | `capture` example, covered by tests | `tailwindcss` |
-| `capture` only, theme checked by hand in the real app on Linux | `vsce`, `cursor`, `zed`, `ghostty`, `zsh`, `chrome`, `vivaldi`, `thunderbird` |
+| `capture` only, theme checked by hand in the real app on Linux | `cursor`, `zed`, `ghostty`, `zsh`, `chrome`, `vivaldi`, `thunderbird` |
 | `capture` only, not yet checked in the real app | `shell-shock`, `notepad-plus-plus` |

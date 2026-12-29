@@ -70,9 +70,18 @@
     "@power-plant/dtcg-schema": "catalog:",
     "@razorwind/core": "workspace:*"
   },
+  "peerDependencies": {
+    "playwright-core": ">=1.66"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
     "@types/node": "catalog:",
+    "playwright-core": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {
