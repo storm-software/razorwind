@@ -123,10 +123,10 @@ export type {
  */
 export default definePlugin((options?: SandpackPluginOptions) => ({
   name: "sandpack",
-  generate: async spec => {
+  generate: async (spec, config) => {
     if (!options) {
       throw new Error("@razorwind/sandpack requires options: { mapTheme }");
     }
-    return generateSandpackTheme(spec, options);
+    return generateSandpackTheme(spec, options, config.cwd);
   }
 }));

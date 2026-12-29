@@ -31,6 +31,7 @@ import {
 } from "@razorwind/core/utils";
 import { join } from "node:path";
 import { renderInstallMd } from "./install";
+import { maplibreScreenshots } from "./screenshots";
 import type { MapLibrePluginOptions, MapLibreStyle } from "./types";
 
 const PLUGIN_META = { name: "razorwind-maplibre" } as const;
@@ -170,7 +171,8 @@ export function generateMapLibreStyle(
     plugin: "maplibre",
     screenshots: options.screenshots,
     guide: installPath,
-    themes: screenshotThemes
+    themes: screenshotThemes,
+    provider: maplibreScreenshots
   });
 
   return documents;

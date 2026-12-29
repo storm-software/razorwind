@@ -70,10 +70,39 @@
     "@power-plant/dtcg-schema": "catalog:",
     "@razorwind/core": "workspace:*"
   },
+  "peerDependencies": {
+    "@codesandbox/sandpack-react": ">=2.20",
+    "playwright-core": ">=1.66",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "vite": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "@codesandbox/sandpack-react": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@codesandbox/sandpack-react": "catalog:",
     "@powerlines/plugin-tsdown": "catalog:",
     "@types/node": "catalog:",
-    "typescript": "^6.0.3"
+    "playwright-core": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "^6.0.3",
+    "vite": "catalog:"
   },
   "publishConfig": {
     "access": "public"

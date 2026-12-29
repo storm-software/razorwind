@@ -92,11 +92,15 @@
   },
   "peerDependencies": {
     "@storybook/addon-docs": ">=8",
+    "playwright-core": ">=1.66",
     "react": ">=18",
     "storybook": ">=8"
   },
   "peerDependenciesMeta": {
     "@storybook/addon-docs": {
+      "optional": true
+    },
+    "playwright-core": {
       "optional": true
     },
     "react": {
@@ -110,6 +114,8 @@
     "@powerlines/plugin-tsdown": "catalog:",
     "@stryke/types": "catalog:",
     "@types/node": "catalog:",
+    "playwright-core": "catalog:",
+    "storybook": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

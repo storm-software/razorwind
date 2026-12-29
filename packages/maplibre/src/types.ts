@@ -45,7 +45,7 @@ export interface MapLibrePluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * `true` captures the `map` scene. Pass an object to supply a `capture` function. The built-in renderer needs `maplibre-gl` and `playwright-core`, and a Chromium installed by Playwright.
    *
    * @defaultValue `false`
    */

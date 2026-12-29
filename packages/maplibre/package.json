@@ -72,9 +72,23 @@
     "@razorwind/core": "workspace:*",
     "@stryke/type-checks": "catalog:"
   },
+  "peerDependencies": {
+    "maplibre-gl": ">=5",
+    "playwright-core": ">=1.66"
+  },
+  "peerDependenciesMeta": {
+    "maplibre-gl": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
     "@types/node": "catalog:",
+    "maplibre-gl": "catalog:",
+    "playwright-core": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

@@ -25,7 +25,7 @@ Declared in `storybook/src/types.ts`.
 | `skipGuidelines` | No | `boolean` | Skip generating guideline documentation pages. Default: false |
 | `guidelinePreview` | No | `GuidelinePreview` | The component to show the `Prefer` / `Avoid` content of MDX guidelines in, as `{ component, import }`. It receives `theme="success"` or `theme="danger"`, and `padding={0}` when the content is a single `<img />`. When omitted, the content is not wrapped. |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Storybook wiring steps are generated for the output directory. |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| ScreenshotOptions` | Save a PNG of Storybook's sidebar and toolbar in each theme and show it in `INSTALL.md`. Needs `storybook` 9 or later and `playwright-core`. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
 
 
 `colorGroupBy` defaults to 2. `skipIcons`, `skipFonts`, and `skipGuidelines` default to false.

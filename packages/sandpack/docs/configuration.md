@@ -22,5 +22,5 @@ Declared in `sandpack/src/types.ts`.
 | `includeUsage` | No | `boolean` | Emit component usage demos under `usage/`. Default: true |
 | `template` | No | `string` | Default Sandpack template for auto-built usage demos. Default: "react" |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Sandpack install steps are written (import theme / files into `<Sandpack />`). |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| ScreenshotOptions` | Save a PNG of a TypeScript sample in the Sandpack editor and show it in `INSTALL.md`. Needs `@codesandbox/sandpack-react`, `playwright-core`, `vite`, `react` and `react-dom`. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
 | `includeTypes` | No | `TokenType[]` | Restrict flattened helper tokens to these DTCG `$type` values. Does not filter what mapTheme receives. |

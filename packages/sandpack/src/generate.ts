@@ -31,6 +31,7 @@ import {
 } from "@razorwind/core/utils";
 import { join } from "node:path";
 import { renderInstallMd, themeDisplayName } from "./install";
+import { sandpackScreenshots } from "./screenshots";
 import type {
   SandpackPluginOptions,
   SandpackTheme,
@@ -285,7 +286,8 @@ export { renderInstallMd };
  */
 export function generateSandpackTheme(
   spec: Schema,
-  options: SandpackPluginOptions
+  options: SandpackPluginOptions,
+  cwd: string = process.cwd()
 ): GeneratorFunctionResult<Schema, SandpackPluginOptions> {
   assertOptions(options);
 
@@ -378,7 +380,8 @@ export function generateSandpackTheme(
         join(outputPath, "themes", theme.fileName),
         ...usageMeta.map(usage => join(outputPath, "usage", usage.fileName))
       ]
-    }))
+    })),
+    provider: sandpackScreenshots(cwd)
   });
 
   return documents;

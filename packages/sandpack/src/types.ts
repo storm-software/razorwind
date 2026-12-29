@@ -257,7 +257,7 @@ export interface SandpackPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * `true` captures the `editor` scene. Pass an object to supply a `capture` function. The built-in renderer needs `@codesandbox/sandpack-react`, `playwright-core`, `vite`, `react` and `react-dom`, and a Chromium installed by Playwright.
    *
    * @defaultValue `false`
    */

@@ -160,7 +160,7 @@ See [Sandpack custom themes](https://sandpack.codesandbox.io/docs/getting-starte
 | `template`     | `"react"`     | Default Sandpack template for auto-built usage demos              |
 | `outputPath`   | `"sandpack"`  | Output directory for theme / usage files                          |
 | `installGuide` | _(generated)_ | Override body for generated `INSTALL.md`                          |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG of a TypeScript sample in the Sandpack editor and add it to `INSTALL.md`. Needs `@codesandbox/sandpack-react`, `playwright-core`, `vite`, `react` and `react-dom`. See [Capture theme screenshots](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `SandpackTheme`, an array, or a `Record<string, SandpackTheme>`. Each theme needs a `name`. Map token colors into `colors`, `syntax`, and optional `font` (Sandpack accepts partial themes).
 

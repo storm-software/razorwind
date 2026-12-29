@@ -65,6 +65,7 @@ import { resolve } from "node:path";
 import { flattenTokens, resolveTokenSets } from "./flatten";
 import { escapeString, formatTokenValue, toLiteral } from "./format";
 import { renderInstallMd } from "./install";
+import { storybookScreenshots } from "./screenshots";
 import type {
   FlatToken,
   StorybookPluginOptions,
@@ -1654,7 +1655,8 @@ export function generateTokenDocs(
       displayName: titleCase(name),
       member: name,
       documents: [joinPaths(outputPath, "theme.ts")]
-    }))
+    })),
+    provider: storybookScreenshots
   });
 
   return documents;

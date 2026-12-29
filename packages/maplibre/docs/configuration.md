@@ -17,4 +17,4 @@ Declared in `maplibre/src/types.ts`.
 | `outputPath` | No | `string` | See the type declaration. |
 | `mapTheme` | Yes | `GenerateMapLibreStyle` | See the type declaration. |
 | `installGuide` | No | `string` | See the type declaration. |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| ScreenshotOptions` | Save a PNG of sample shapes in each style and show it in `INSTALL.md`. Needs `maplibre-gl` and `playwright-core`. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
