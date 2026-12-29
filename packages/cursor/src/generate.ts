@@ -28,6 +28,7 @@ import {
   titleCase
 } from "@razorwind/core/utils";
 import { join } from "node:path";
+import { cursorScreenshots } from "./screenshots";
 import {
   renderBuildCursorPackageScript,
   renderInstallMd,
@@ -405,9 +406,18 @@ export function generateCursorExtension(
     );
   }
 
+  const { screenshots } = options;
+  const { capture, executablePath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !executablePath) {
+    throw new Error(
+      "@razorwind/cursor screenshots need the Cursor installed on your computer. Set screenshots.executablePath to its program, such as /usr/share/cursor/cursor, or set screenshots.capture."
+    );
+  }
   const screenshotDirectory = requestScreenshots(documents, {
     plugin: "cursor",
-    screenshots: options.screenshots,
+    screenshots,
+    provider: executablePath ? cursorScreenshots(executablePath) : undefined,
     guide: installPath,
     themes: themeMeta.map(theme => ({
       displayName: theme.label,

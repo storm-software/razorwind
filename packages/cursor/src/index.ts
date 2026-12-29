@@ -28,6 +28,7 @@ import {
 } from "./generate";
 import type {
   CursorPluginOptions,
+  CursorScreenshotOptions,
   CursorTheme,
   CursorTokenColor,
   FlatToken,
@@ -53,6 +54,7 @@ export {
 };
 export type {
   CursorPluginOptions,
+  CursorScreenshotOptions,
   CursorTheme,
   CursorTokenColor,
   FlatToken,

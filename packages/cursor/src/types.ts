@@ -97,6 +97,16 @@ export type CursorPackageAuthor =
       url?: string;
     };
 
+/** Screenshot options for the Cursor plugin. */
+export interface CursorScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Cursor program that the built-in renderer opens, such as `/usr/share/cursor/cursor`. The `cursor` command is a script and does not work here.
+   *
+   * Required unless you set `capture`.
+   */
+  executablePath?: string;
+}
+
 /**
  * Options for the Razorwind Cursor theme extension generator.
  *
@@ -225,11 +235,11 @@ export interface CursorPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `executablePath` to capture the `editor` scene in a real Cursor window with a temporary profile, or supply a `capture` function. The built-in renderer needs `playwright-core`, and Xvfb on Linux.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | CursorScreenshotOptions;
 
   /**
    * Restrict flattened helper tokens to these DTCG `$type` values.

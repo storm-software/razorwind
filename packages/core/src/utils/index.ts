@@ -24,6 +24,10 @@ export function isObject(value: unknown): value is Record<string, unknown> {
 
 export { bundlePreview, type PreviewBundle } from "./bundle-preview";
 export { cssVarPrefixFromName } from "./css-var-prefix";
+export {
+  editorScreenshots,
+  type EditorScreenshotOptions
+} from "./editor-screenshots";
 export { escapeMdx } from "./escape-mdx";
 export {
   flattenTokens,

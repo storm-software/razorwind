@@ -162,7 +162,7 @@ requestScreenshots(documents, {
 - Keep `renderInstallMd` for setup steps. Core adds the Screenshots section.
 - If the output is a packaged extension, keep the images out of the package. `requestScreenshots` returns their directory. See `.vscodeignore` in `packages/vsce/src/generate.ts`.
 - Add the plugin to `packages/preset/tests/screenshots.test.ts`.
-- Load the generated theme in the real app once, and add the plugin to the tables in `packages/core/docs/guides/screenshots.md`. For a React target, build the provider with `bundlePreview` and `failOnPageError` from `@razorwind/core/utils`, as in `packages/tamagui/src/screenshots.ts`. For an installed app, see `packages/vsce/src/screenshots.ts`.
+- Load the generated theme in the real app once, and add the plugin to the tables in `packages/core/docs/guides/screenshots.md`. For a React target, build the provider with `bundlePreview` and `failOnPageError` from `@razorwind/core/utils`, as in `packages/tamagui/src/screenshots.ts`. For an editor based on VS Code, use `editorScreenshots`, as in `packages/cursor/src/screenshots.ts`. For another installed app, see `packages/core/src/utils/editor-screenshots.ts`.
 
 ## Shared helpers (copy from shiki/vsce)
 

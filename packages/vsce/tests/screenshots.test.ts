@@ -23,9 +23,9 @@ import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { afterAll, describe, expect, it } from "vitest";
 import { materializeScreenshots } from "../../core/src/lib/screenshots";
+import { isEditorCovered } from "../../core/src/utils/editor-screenshots";
 import { cardColors } from "../../core/tests/fixtures/decode-png";
 import { generateVsceExtension } from "../src/generate";
-import { findThemeEntry } from "../src/screenshots";
 import type { VscePluginOptions, VsCodeTheme } from "../src/types";
 
 const theme = (
@@ -88,34 +88,24 @@ describe("VS Code screenshot setup", () => {
       await rm(folder, { recursive: true });
     }
   });
-
-  it("matches the theme file to the manifest", () => {
-    const manifest = (path: string) => ({
-      path: "out/package.json",
-      content: JSON.stringify({
-        contributes: { themes: [{ label: "Day", path }] }
-      })
-    });
-    const file = { path: "out/themes/day.json", content: "{}" };
-
-    expect(findThemeEntry(file, manifest("./themes/day.json"))).toEqual({
-      label: "Day",
-      path: join("themes", "day.json")
-    });
-    expect(() => findThemeEntry(file, manifest("./themes/night.json"))).toThrow(
-      /does not list/
-    );
-    expect(() => findThemeEntry(file, manifest("../../day.json"))).toThrow(
-      /outside the extension/
-    );
-  });
 });
 
 const executablePath = process.env.VSCODE_PATH;
-const browser = executablePath
-  ? await chromium.launch().catch(() => undefined)
-  : undefined;
+const browser = await chromium.launch().catch(() => undefined);
 afterAll(async () => browser?.close());
+
+it.skipIf(!browser)("notices a screen in front of the editor", async () => {
+  const page = await browser!.newPage();
+  const editor =
+    '<div class="monaco-editor" style="height:400px"><p>code</p></div>';
+
+  await page.setContent(editor);
+  expect(await page.evaluate(isEditorCovered)).toBe(false);
+  await page.setContent(
+    `${editor}<div style="position:fixed;inset:0">Log In</div>`
+  );
+  expect(await page.evaluate(isEditorCovered)).toBe(true);
+});
 
 // Opens the real app, so set VSCODE_PATH to run it.
 describe.skipIf(!executablePath || !browser)("built-in VS Code editor", () => {

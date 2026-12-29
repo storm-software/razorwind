@@ -62,7 +62,7 @@ First prove VS Code using the guide's example. Extract shared staging and cleanu
 | Order | Plugin and scene | Razorwind responsibility and release check |
 | --- | --- | --- |
 | 1 (done, Linux) | `vsce` · `editor` | Match the emitted theme to its extension manifest, launch the real Electron executable with isolated user and extension directories, open sample TypeScript and compare the workbench background with emitted JSON. |
-| 2 | `cursor` · `editor` | Reuse extension staging. Prove the editor is visible in a fresh profile. Detect sign-in overlays and fail with guidance. Never borrow a signed-in profile. |
+| 2 (done, Linux) | `cursor` · `editor` | Reuse extension staging. Prove the editor is visible in a fresh profile. Detect sign-in overlays and fail with guidance. Never borrow a signed-in profile. |
 | 3 | `zed` · `editor` | Stage the theme family and extension metadata as needed. Select the exact member in isolated settings. Check the sample and matching editor surface. |
 | 4 | `ghostty` · `palette` | Install the emitted theme in a temporary config and run a fixed ANSI swatch command. Compare background and multiple palette pixels. |
 | 5 | `zsh` · `prompt` | Reuse the isolated terminal with a supplied Oh My Zsh installation, temporary ZDOTDIR and ZSH_CUSTOM, generated prompt and deterministic directory. Verify prompt markers and color output. Run only trusted shell themes. |
