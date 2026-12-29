@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Zed
 
+## [0.0.90](https://github.com/storm-software/razorwind/releases/tag/zed%400.0.90) (12/29/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.116**
+
 ## [0.0.89](https://github.com/storm-software/razorwind/releases/tag/zed%400.0.89) (12/25/2026)
 
 ### Updated Dependencies

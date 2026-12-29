@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - Shell Shock
 
+## [0.0.37](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.37) (12/29/2026)
+
+### Features
+
+- **shell-shock:** Add the `codegen` command to support generating source code based on the design system's schema ([d8fc1e6](https://github.com/storm-software/razorwind/commit/d8fc1e6))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.116**
+
 ## [0.0.36](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.36) (12/25/2026)
 
 ### Updated Dependencies

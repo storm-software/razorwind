@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Docgen
 
+## [0.0.114](https://github.com/storm-software/razorwind/releases/tag/docgen%400.0.114) (12/29/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.116**
+
 ## [0.0.113](https://github.com/storm-software/razorwind/releases/tag/docgen%400.0.113) (12/25/2026)
 
 ### Features

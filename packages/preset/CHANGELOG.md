@@ -2,6 +2,34 @@
 
 # Changelog for Razorwind - Preset
 
+## [0.0.53](https://github.com/storm-software/razorwind/releases/tag/preset%400.0.53) (12/29/2026)
+
+### Features
+
+- **shell-shock:** Add the `codegen` command to support generating source code based on the design system's schema ([d8fc1e6](https://github.com/storm-software/razorwind/commit/d8fc1e6))
+- **cursor-rules:** Initial check-in of the `cursor-rules` plugin ([ad406b4](https://github.com/storm-software/razorwind/commit/ad406b4))
+
+### Updated Dependencies
+
+- Updated **chrome** to **v0.0.50**
+- Updated **core** to **v0.0.116**
+- Updated **cursor** to **v0.0.91**
+- Updated **cursor-rules** to **v0.0.2**
+- Updated **ghostty** to **v0.0.90**
+- Updated **maplibre** to **v0.0.16**
+- Updated **mermaid** to **v0.0.6**
+- Updated **notepad-plus-plus** to **v0.0.90**
+- Updated **sandpack** to **v0.0.50**
+- Updated **scalar** to **v0.0.6**
+- Updated **shell-shock** to **v0.0.37**
+- Updated **shiki** to **v0.0.90**
+- Updated **storybook** to **v0.0.116**
+- Updated **thunderbird** to **v0.0.50**
+- Updated **vivaldi** to **v0.0.64**
+- Updated **vsce** to **v0.0.93**
+- Updated **zed** to **v0.0.90**
+- Updated **zsh** to **v0.0.90**
+
 ## [0.0.52](https://github.com/storm-software/razorwind/releases/tag/preset%400.0.52) (12/25/2026)
 
 ### Updated Dependencies

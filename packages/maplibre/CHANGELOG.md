@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Maplibre
 
+## [0.0.16](https://github.com/storm-software/razorwind/releases/tag/maplibre%400.0.16) (12/29/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.116**
+
 ## [0.0.15](https://github.com/storm-software/razorwind/releases/tag/maplibre%400.0.15) (12/25/2026)
 
 ### Updated Dependencies

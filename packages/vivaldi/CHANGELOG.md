@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Vivaldi
 
+## [0.0.64](https://github.com/storm-software/razorwind/releases/tag/vivaldi%400.0.64) (12/29/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.116**
+
 ## [0.0.63](https://github.com/storm-software/razorwind/releases/tag/vivaldi%400.0.63) (12/25/2026)
 
 ### Updated Dependencies

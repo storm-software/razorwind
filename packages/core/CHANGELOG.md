@@ -2,6 +2,13 @@
 
 # Changelog for Razorwind - Core
 
+## [0.0.116](https://github.com/storm-software/razorwind/releases/tag/core%400.0.116) (12/29/2026)
+
+### Features
+
+- **shell-shock:** Add the `codegen` command to support generating source code based on the design system's schema ([d8fc1e6](https://github.com/storm-software/razorwind/commit/d8fc1e6))
+- **cursor-rules:** Initial check-in of the `cursor-rules` plugin ([ad406b4](https://github.com/storm-software/razorwind/commit/ad406b4))
+
 ## [0.0.115](https://github.com/storm-software/razorwind/releases/tag/core%400.0.115) (12/25/2026)
 
 ### Features

@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Benchmark
 
+## [0.0.45](https://github.com/storm-software/razorwind/releases/tag/benchmark%400.0.45) (12/29/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.116**
+
 ## [0.0.44](https://github.com/storm-software/razorwind/releases/tag/benchmark%400.0.44) (12/25/2026)
 
 ### Updated Dependencies

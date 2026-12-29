@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Mermaid
 
+## [0.0.6](https://github.com/storm-software/razorwind/releases/tag/mermaid%400.0.6) (12/29/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.116**
+
 ## [0.0.5](https://github.com/storm-software/razorwind/releases/tag/mermaid%400.0.5) (12/25/2026)
 
 ### Updated Dependencies

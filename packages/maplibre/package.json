@@ -1,6 +1,6 @@
 {
   "name": "@razorwind/maplibre",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "type": "module",
   "description": "Razorwind plugin that generates MapLibre styles from design tokens.",
   "repository": {

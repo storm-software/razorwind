@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Cursor
 
+## [0.0.91](https://github.com/storm-software/razorwind/releases/tag/cursor%400.0.91) (12/29/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.116**
+
 ## [0.0.90](https://github.com/storm-software/razorwind/releases/tag/cursor%400.0.90) (12/25/2026)
 
 ### Updated Dependencies
