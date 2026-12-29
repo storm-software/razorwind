@@ -16,6 +16,8 @@
 
  ------------------------------------------------------------------- */
 
+import type { ScreenshotOptions } from "@razorwind/core";
+
 /**
  * Options for the Razorwind shadcn extract plugin.
  */
@@ -72,4 +74,13 @@ export interface ShadcnGeneratePluginOptions {
    * wiring steps are generated for the output file.
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of the components and show them in `INSTALL.md`.
+   *
+   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 }

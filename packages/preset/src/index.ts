@@ -18,7 +18,7 @@
 
 import type { Plugin } from "@razorwind/core/plugin";
 import { definePlugin } from "@razorwind/core/plugin";
-import type { Tokens } from "@razorwind/core/schema";
+import type { Schema, Tokens } from "@razorwind/core/schema";
 import {
   mapChromeTheme,
   mapCursorTheme,
@@ -173,6 +173,9 @@ function mapPluginTheme(pluginName: string, theme: PresetTheme): unknown {
 
 function createPlugins(options: PresetPluginOptions): Plugin[] {
   const cache = new WeakMap<object, PresetTheme>();
+  // Some plugins call `mapTheme` with the whole spec instead of its tokens.
+  // Remember each spec, so the shared `mapTheme` always receives tokens.
+  const specs = new WeakSet<object>();
 
   const createPlugin = (entry: PresetPlugin, outputPath?: string): Plugin => {
     let plugin: Plugin;
@@ -185,14 +188,19 @@ function createPlugins(options: PresetPluginOptions): Plugin[] {
     )({
       ...entry.options,
       ...(outputPath === undefined ? {} : { outputPath }),
-      mapTheme: (tokens: Tokens | Record<string, Tokens>) => {
-        const mappedTheme = getMappedTheme(options.mapTheme, cache, tokens);
+      mapTheme: (input: Schema | Tokens | Record<string, Tokens>) => {
+        const mappedTheme = getMappedTheme(
+          options.mapTheme,
+          cache,
+          specs.has(input) ? (input as Schema).tokens : (input as Tokens)
+        );
 
         return mapPluginTheme(plugin.name, mappedTheme);
       }
     });
 
-    if (!plugin.generate) {
+    const { generate } = plugin;
+    if (!generate) {
       throw new TypeError(
         `@razorwind/preset plugin "${plugin.name}" must define generate()`
       );
@@ -200,6 +208,10 @@ function createPlugins(options: PresetPluginOptions): Plugin[] {
 
     return {
       ...plugin,
+      generate: (spec, config): ReturnType<typeof generate> => {
+        specs.add(spec);
+        return generate(spec, config);
+      },
       withOutputPath: path => createPlugin(entry, path)
     };
   };

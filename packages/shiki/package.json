@@ -72,9 +72,28 @@
     "@razorwind/core": "workspace:*",
     "@stryke/path": "catalog:"
   },
+  "peerDependencies": {
+    "@fontsource/jetbrains-mono": ">=6",
+    "playwright-core": ">=1.66",
+    "shiki": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "@fontsource/jetbrains-mono": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    },
+    "shiki": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@fontsource/jetbrains-mono": "catalog:",
     "@powerlines/plugin-tsdown": "catalog:",
     "@types/node": "catalog:",
+    "playwright-core": "catalog:",
+    "shiki": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

@@ -108,6 +108,7 @@ export default defineConfig({
 | `outputReferences` | `true`           | `false` writes resolved values instead of `var(--…)` refs     |
 | `fontAssetsUrl` | —                | Absolute HTTP(S) base URL for generated font asset references |
 | `installGuide`     | Generated steps  | Override body for the generated `INSTALL.md`                  |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
 
 ### Theme namespaces
 

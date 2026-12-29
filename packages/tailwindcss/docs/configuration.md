@@ -26,6 +26,7 @@ Declared in `tailwindcss/src/types.ts`.
 | `cssPath` | No | `string \| null` | Output path written relative to the execution cwd. When omitted, the detected workspace CSS entry is used (falling back to `src/app.css`). |
 | `includeImport` | No | `boolean` | When generating CSS, include `@import "tailwindcss";` at the top of the file. Default: true |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Tailwind CSS wiring steps are generated for the output file. |
+| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of the theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
 
 ### `TailwindEslintPluginOptions`
 

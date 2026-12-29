@@ -29,6 +29,12 @@ import type {
   MapLibreStyle
 } from "./types";
 
+export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
 export {
   flattenTokens,
   formatTokenValue,

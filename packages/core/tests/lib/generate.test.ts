@@ -169,6 +169,31 @@ describe("generatePluginDocuments", () => {
     expect(documents["tokens-light.css"]?.path).toBe("tokens-light.css");
   });
 
+  it("keeps callbacks and symbols on document metadata in every split pass", async () => {
+    const capture = async () => new Uint8Array();
+    const scope = Symbol("run");
+    const plugin: Plugin = {
+      name: "css",
+      generate: () => ({
+        "INSTALL.md": {
+          path: "INSTALL.md",
+          chunks: [{ content: "# Install\n" }],
+          meta: { name: "css", data: { screenshots: [{ capture, scope }] } }
+        }
+      })
+    };
+
+    const documents = await generatePluginDocuments(
+      testSpec({ light: lightTokens, dark: darkTokens }),
+      testConfig([plugin])
+    );
+
+    expect(Object.keys(documents)).toHaveLength(2);
+    for (const { meta } of Object.values(documents)) {
+      expect(meta?.data?.screenshots).toEqual([{ capture, scope }]);
+    }
+  });
+
   it("invokes combined plugins once with the full token record", async () => {
     const specs: Schema[] = [];
     const combined: Plugin = {
@@ -179,7 +204,9 @@ describe("generatePluginDocuments", () => {
         return {
           "tamagui.config.ts": {
             path: "tamagui.config.ts",
-            chunks: [{ content: JSON.stringify(Object.keys(spec.tokens ?? {})) }]
+            chunks: [
+              { content: JSON.stringify(Object.keys(spec.tokens ?? {})) }
+            ]
           }
         };
       }
@@ -359,7 +386,10 @@ describe("generatePluginDocuments", () => {
         config: testConfig([darkPlugin], "Dark")
       },
       {
-        spec: { ...testSpec(lightTokens), name: "razorwind-multi-themed-light" },
+        spec: {
+          ...testSpec(lightTokens),
+          name: "razorwind-multi-themed-light"
+        },
         config: testConfig([lightPlugin], "Light")
       }
     ]);

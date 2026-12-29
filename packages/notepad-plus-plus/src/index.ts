@@ -49,6 +49,12 @@ export {
   toNppColor
 };
 export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
+export type {
   FlatToken,
   GenerateNotepadPlusPlusTheme,
   NppLexerStyle,

@@ -37,5 +37,6 @@ Declared in `cursor/src/types.ts`.
 | `includeScripts` | No | `boolean` | Emit packaging helpers and `package.json` script entries for building a VSIX under `dist/` (Cursor install path). Default: true |
 | `readme` | No | `string` | Extension README body. When omitted, a minimal overview is generated from the contributed themes. |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Cursor VSIX install steps are written (Command Palette → Install from VSIX). |
+| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
 | `includeTypes` | No | `TokenType[]` | Restrict flattened helper tokens to these DTCG `$type` values. Does not filter what mapTheme receives. |
 | `packageJson` | No | `Record<string, unknown>` | Extra fields merged into the generated extension `package.json` (shallow merge; `contributes.themes` / `scripts` from the plugin win). |

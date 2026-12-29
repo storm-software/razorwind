@@ -24,6 +24,7 @@ import packageJson from "../package.json" with { type: "json" };
 import type { GenerationRun } from "./lib/generate";
 import { generateAllPluginDocuments } from "./lib/generate";
 import { prepareGenerationRuns } from "./lib/prepare";
+import { materializeScreenshots } from "./lib/screenshots";
 import { writeGeneratedDocuments } from "./lib/write-documents";
 import type { Schema } from "./schema";
 import { schema } from "./schema";
@@ -75,7 +76,8 @@ export const generator = defineGenerator<Schema, Options, any>({
   output: async (_spec, _options, documents) => {
     // eslint-disable-next-line react-hooks/rules-of-hooks, react/rules-of-hooks
     const context = useExecution<Schema, Config>();
-    await writeGeneratedDocuments(documents, context.cwd);
+    const output = await materializeScreenshots(documents, context.cwd);
+    await writeGeneratedDocuments(output.documents, context.cwd, output.assets);
   },
   format: [prettier],
   generator: async (

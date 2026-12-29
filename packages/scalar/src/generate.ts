@@ -21,11 +21,13 @@ import type { Schema } from "@razorwind/core/schema";
 import {
   createDocument,
   isObject,
+  requestScreenshots,
   resolveSchemaIdentity,
   slugifyThemeName,
   themeDisplayName
 } from "@razorwind/core/utils";
 import { joinPaths } from "@stryke/path/join";
+import { scalarScreenshots } from "./screenshots";
 import type { ScalarPluginOptions, ScalarTheme } from "./types";
 
 const PLUGIN_META = { name: "razorwind-scalar" } as const;
@@ -265,6 +267,17 @@ export function generateScalarTheme(
       }),
     "markdown"
   );
+
+  requestScreenshots(documents, {
+    plugin: "scalar",
+    screenshots: options.screenshots,
+    guide: joinPaths(outputPath, "INSTALL.md"),
+    provider: scalarScreenshots,
+    themes: themeMeta.map(theme => ({
+      displayName: theme.displayName,
+      documents: [joinPaths(outputPath, theme.fileName)]
+    }))
+  });
 
   return documents;
 }

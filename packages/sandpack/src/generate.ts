@@ -24,7 +24,11 @@ import {
   SANS_ROLES
 } from "@razorwind/core/lib/fonts";
 import type { Fonts, Schema } from "@razorwind/core/schema";
-import { createDocument, isObject } from "@razorwind/core/utils";
+import {
+  createDocument,
+  isObject,
+  requestScreenshots
+} from "@razorwind/core/utils";
 import { join } from "node:path";
 import { renderInstallMd, themeDisplayName } from "./install";
 import type {
@@ -363,6 +367,19 @@ export function generateSandpackTheme(
     renderInstallMd({ themes: themeMeta, usages: usageMeta });
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
+
+  requestScreenshots(documents, {
+    plugin: "sandpack",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: themeMeta.map(theme => ({
+      displayName: theme.displayName,
+      documents: [
+        join(outputPath, "themes", theme.fileName),
+        ...usageMeta.map(usage => join(outputPath, "usage", usage.fileName))
+      ]
+    }))
+  });
 
   return documents;
 }

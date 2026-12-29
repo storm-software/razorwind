@@ -17,6 +17,7 @@
  ------------------------------------------------------------------- */
 
 import type { TokenType } from "@power-plant/dtcg-schema";
+import type { ScreenshotOptions } from "@razorwind/core";
 import type { Schema } from "@razorwind/core/schema";
 import type { McpPluginOptions } from "@shell-shock/plugin-mcp";
 import type { ThemeUserConfig } from "@shell-shock/plugin-theme/types/theme";
@@ -150,6 +151,15 @@ export interface ShellShockPluginOptions {
    * Override body for generated `INSTALL.md`.
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of each theme and show them in `INSTALL.md`.
+   *
+   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 }
 
 /**

@@ -21,11 +21,13 @@ import type { Schema } from "@razorwind/core/schema";
 import {
   createDocument,
   isObject,
+  requestScreenshots,
   resolveSchemaIdentity,
   slugifyThemeName
 } from "@razorwind/core/utils";
 import { joinPaths } from "@stryke/path/join";
 import { renderInstallMd, themeDisplayName } from "./install";
+import { shikiScreenshots } from "./screenshots";
 import type { ShikiPluginOptions, ShikiTheme } from "./types";
 
 const PLUGIN_META = { name: "razorwind-shiki" } as const;
@@ -233,6 +235,17 @@ export function generateShikiTheme(
       }),
     "markdown"
   );
+
+  requestScreenshots(documents, {
+    plugin: "shiki",
+    screenshots: options.screenshots,
+    guide: joinPaths(outputPath, installPath),
+    provider: shikiScreenshots,
+    themes: themeMeta.map(theme => ({
+      displayName: theme.displayName,
+      documents: [joinPaths(outputPath, theme.fileName)]
+    }))
+  });
 
   return documents;
 }

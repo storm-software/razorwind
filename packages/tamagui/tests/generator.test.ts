@@ -18,6 +18,7 @@
 
 import type { Schema } from "@razorwind/core/schema";
 import { describe, expect, it } from "vitest";
+import { materializeScreenshots } from "../../core/src/lib/screenshots";
 import {
   flattenTokens,
   isPaletteGroup,
@@ -2414,5 +2415,44 @@ describe("tamagui plugin", () => {
     expect(tokensBlock).toContain("tooltip: 2");
     expect(tokensBlock).not.toContain("{border-radius");
     expect(tokensBlock).not.toContain("var(--border-radius");
+  });
+});
+
+describe("tamagui screenshots", () => {
+  it("captures the generated file and links the image", async () => {
+    const seen: unknown[] = [];
+    const { documents, assets } = await materializeScreenshots(
+      await generateTamaguiConfig(
+        { ...spec, tokens: { light: tokens, dark: tokens } } as Schema,
+        {
+          outputPath: "out/tamagui.config.ts",
+          screenshots: {
+            examples: [{ id: "card", alt: "Card" }],
+            capture: async ({ theme, files }) => {
+              seen.push([theme.member, files[0]!.path]);
+              return Buffer.from(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                "base64"
+              );
+            }
+          }
+        }
+      )
+    );
+
+    expect(seen).toEqual([
+      ["light", "out/tamagui.config.ts"],
+      ["dark", "out/tamagui.config.ts"]
+    ]);
+    expect(assets.map(asset => asset.path)).toEqual([
+      "out/screenshots/light/card.png",
+      "out/screenshots/dark/card.png"
+    ]);
+    const guide = documents["out/INSTALL.md"]!.chunks!.map(
+      chunk => chunk.content
+    ).join("");
+    for (const { path } of assets) {
+      expect(guide).toContain(`(./${path.replace(/^out\//, "")})`);
+    }
   });
 });

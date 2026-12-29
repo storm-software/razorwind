@@ -20,6 +20,12 @@ import { definePlugin } from "@razorwind/core/plugin";
 import { generateScalarTheme } from "./generate";
 import type { ScalarPluginOptions } from "./types";
 
+export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
 export {
   flattenTokens,
   formatTokenValue,

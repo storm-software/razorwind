@@ -16,6 +16,12 @@
 
  ------------------------------------------------------------------- */
 
+import type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
 import { definePlugin } from "@razorwind/core/plugin";
 import { flattenTokens, resolveTokenSets } from "./flatten";
 import { formatTokenValue, toCssVar } from "./format";
@@ -48,6 +54,10 @@ export {
 export type {
   FlatToken,
   GenerateShikiTheme,
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions,
   ShikiPluginOptions,
   ShikiTheme,
   ShikiThemeSetting

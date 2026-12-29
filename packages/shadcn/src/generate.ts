@@ -25,7 +25,11 @@ import type {
   Components,
   Schema
 } from "@razorwind/core/schema";
-import { createDocument, resolveSchemaIdentity } from "@razorwind/core/utils";
+import {
+  createDocument,
+  requestScreenshots,
+  resolveSchemaIdentity
+} from "@razorwind/core/utils";
 import { existsSync } from "@stryke/fs/exists";
 import { readJsonFile } from "@stryke/fs/json";
 import { joinPaths } from "@stryke/path/join";
@@ -37,6 +41,13 @@ import { renderInstallMd } from "./install";
 import type { ShadcnGeneratePluginOptions } from "./types";
 
 export type { ShadcnGeneratePluginOptions } from "./types";
+
+export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
 
 const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json";
 
@@ -499,7 +510,7 @@ export async function generateRegistryJson(
     });
   const installPath = join(dirname(outputPath), "INSTALL.md");
 
-  return {
+  const documents = {
     [outputPath]: createDocument<Schema, ShadcnGeneratePluginOptions>(
       outputPath,
       content,
@@ -515,6 +526,20 @@ export async function generateRegistryJson(
       "markdown"
     )
   };
+
+  requestScreenshots(documents, {
+    plugin: "shadcn",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: [
+      {
+        displayName: identity.title ?? "shadcn",
+        documents: [outputPath]
+      }
+    ]
+  });
+
+  return documents;
 }
 
 /**

@@ -180,6 +180,20 @@ describe("renderThemeJson / renderExtensionToml", () => {
     expect(json.themes[0].style.syntax.comment.color).toBe("#6a6a7a");
   });
 
+  it("always writes the author Zed requires", () => {
+    const author = (authors?: string[]) =>
+      JSON.parse(
+        generateZedExtension(spec, {
+          id: "demo-theme",
+          authors,
+          mapTheme: mapDarkCollection
+        })["zed-extension/themes/demo-theme.json"]!.chunks![0]!.content!
+      ).author;
+
+    expect(author(["Acme <themes@acme.com>"])).toBe("Acme <themes@acme.com>");
+    expect(author()).toBe("");
+  });
+
   it("writes extension.toml manifest", () => {
     const toml = renderExtensionToml({
       id: "demo-theme",

@@ -24,5 +24,6 @@ export * from "./icons";
 export * from "./meta";
 export * from "./prepare";
 export * from "./resolve-config";
+export * from "./screenshots";
 export * from "./tokens";
 export * from "./write-documents";

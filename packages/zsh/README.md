@@ -137,6 +137,7 @@ source ~/.zshrc
 | `mapTheme`     | _(required)_     | `(tokens) =>` theme, theme array, or theme record |
 | `outputPath`   | `"zsh-themes"`   | Output directory for theme files                  |
 | `installGuide` | _(generated)_    | Override body for generated `INSTALL.md`          |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `ZshTheme`, an array, or a `Record<string, ZshTheme>`. Each theme needs a `name`. Map token colors into `colors` (`success`, `error`, `directory`, `git`, …). Optional: `displayTime`, `displayContext`, `displayFullCwd`, `arrowIcon`, or a full `prompt` override.
 

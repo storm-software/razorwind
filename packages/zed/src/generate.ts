@@ -22,6 +22,7 @@ import type { SchemaIdentity } from "@razorwind/core/utils";
 import {
   createDocument,
   isObject,
+  requestScreenshots,
   resolveSchemaIdentity,
   slugifyThemeName,
   titleCase
@@ -134,17 +135,16 @@ function escapeTomlString(value: string): string {
  */
 export function renderThemeJson(
   theme: ZedTheme,
-  defaultSchema = DEFAULT_THEME_SCHEMA
+  defaultSchema = DEFAULT_THEME_SCHEMA,
+  defaultAuthor = ""
 ): string {
   const payload: Record<string, unknown> = {
     $schema: theme.$schema ?? defaultSchema,
     name: theme.name,
+    // Zed refuses to load a theme file without an author.
+    author: theme.author ?? defaultAuthor,
     themes: theme.themes
   };
-
-  if (theme.author) {
-    payload.author = theme.author;
-  }
 
   return `${JSON.stringify(payload, null, 2)}\n`;
 }
@@ -246,7 +246,7 @@ export function generateZedExtension(
     const themePath = join(outputPath, "themes", fileName);
     documents[themePath] = document(
       themePath,
-      renderThemeJson(theme, defaultSchema),
+      renderThemeJson(theme, defaultSchema, options.authors?.join(", ")),
       "json"
     );
 
@@ -290,6 +290,18 @@ export function generateZedExtension(
 
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
+
+  requestScreenshots(documents, {
+    plugin: "zed",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: themeMeta.map(theme => ({
+      id: slugifyThemeName(theme.label),
+      displayName: theme.label,
+      member: theme.label,
+      documents: [join(outputPath, theme.path), extensionTomlPath]
+    }))
+  });
 
   return documents;
 }

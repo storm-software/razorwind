@@ -134,6 +134,7 @@ zip -r ../my-theme.zip .
 | `mapTheme`     | _(required)_       | `(tokens) =>` theme, theme array, or theme record |
 | `outputPath`   | `"vivaldi-themes"` | Output directory for theme folders                |
 | `installGuide` | _(generated)_      | Override body for generated `INSTALL.md`          |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `VivaldiTheme`, an array, or a `Record<string, VivaldiTheme>`. Each theme needs `name`, `colorBg`, and `colorFg`. Optional fields mirror Vivaldi's `settings.json`: accent/highlight/window colors, transparency, blur, radius, `backgroundImage`, and a stable `id` UUID for published themes.
 

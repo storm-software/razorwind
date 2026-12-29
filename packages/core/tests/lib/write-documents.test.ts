@@ -16,7 +16,7 @@
 
  ------------------------------------------------------------------- */
 
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -82,5 +82,38 @@ describe("writeGeneratedDocuments", () => {
       "# relative\n"
     );
     expect(await readFile(absolutePath, "utf8")).toBe(":root {}\n");
+  });
+
+  it("writes asset bytes without decoding them as text", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "razorwind-write-documents-"));
+    const bytes = Uint8Array.from({ length: 256 }, (_, index) => index);
+
+    expect(
+      await writeGeneratedDocuments(
+        { "INSTALL.md": { path: "INSTALL.md", chunks: [{ content: "x" }] } },
+        dir,
+        [{ path: "screenshots/a.png", bytes }]
+      )
+    ).toEqual([join(dir, "screenshots/a.png"), join(dir, "INSTALL.md")]);
+    expect(
+      new Uint8Array(await readFile(join(dir, "screenshots/a.png")))
+    ).toEqual(bytes);
+  });
+
+  it("publishes nothing and removes temporary files when a write fails", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "razorwind-write-documents-"));
+    await writeFile(join(dir, "blocked"), "");
+
+    await expect(
+      writeGeneratedDocuments(
+        { "INSTALL.md": { path: "INSTALL.md", chunks: [{ content: "x" }] } },
+        dir,
+        [
+          { path: "a.png", bytes: new Uint8Array([0xff, 0x00]) },
+          { path: "blocked/b.png", bytes: new Uint8Array([0xff, 0x00]) }
+        ]
+      )
+    ).rejects.toThrow();
+    expect(await readdir(dir)).toEqual(["blocked"]);
   });
 });

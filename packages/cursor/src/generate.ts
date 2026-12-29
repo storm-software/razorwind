@@ -22,6 +22,7 @@ import type { SchemaIdentity } from "@razorwind/core/utils";
 import {
   createDocument,
   isObject,
+  requestScreenshots,
   resolveSchemaIdentity,
   slugifyThemeName,
   titleCase
@@ -401,6 +402,24 @@ export function generateCursorExtension(
         repositoryUrl: repositoryUrl(resolvedRepository)
       }),
       "markdown"
+    );
+  }
+
+  const screenshotDirectory = requestScreenshots(documents, {
+    plugin: "cursor",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: themeMeta.map(theme => ({
+      displayName: theme.label,
+      documents: [join(outputPath, theme.path), packageJsonPath]
+    }))
+  });
+  if (screenshotDirectory) {
+    // Keep previews out of the packaged extension.
+    documents[vscodeIgnorePath] = document(
+      vscodeIgnorePath,
+      `${renderVsCodeIgnore()}${screenshotDirectory}/**/*.png\n`,
+      "ignore"
     );
   }
 

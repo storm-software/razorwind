@@ -149,9 +149,10 @@ Generated package (under `zed-extension/` by default):
 | `name`          | title-cased `id`                             | Human-readable extension name                            |
 | `version`       | `"0.0.1"`                                    | Extension version                                        |
 | `schemaVersion` | `1`                                          | `extension.toml` schema version                          |
-| `authors`       | —                                            | `extension.toml` authors array                           |
+| `authors`       | —                                            | `extension.toml` authors, and the default theme `author` |
 | `themeSchema`   | `https://zed.dev/schema/themes/v0.2.0.json` | Default `$schema` for theme JSON                        |
 | `installGuide`  | _(generated)_                                | Override body for generated `INSTALL.md`               |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `ZedTheme` collection, an array, or a `Record<string, ZedTheme>`. Each collection contains `themes[]` variants with `appearance: "dark" | "light"` and a `style` object (UI keys, optional `syntax`, optional `players`).
 

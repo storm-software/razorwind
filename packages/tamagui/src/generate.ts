@@ -18,7 +18,14 @@
 
 import type { GeneratorFunctionResult } from "@power-plant/core";
 import type { Schema } from "@razorwind/core/schema";
-import { createDocument, toThemeCssVar } from "@razorwind/core/utils";
+import {
+  createDocument,
+  requestScreenshots,
+  resolveSchemaIdentity,
+  resolveTokenSets,
+  titleCase,
+  toThemeCssVar
+} from "@razorwind/core/utils";
 import { createThemes } from "@tamagui/theme-builder";
 import { dirname, join } from "node:path";
 import { flattenTokens, toCamelCaseKey } from "./flatten";
@@ -1889,7 +1896,7 @@ export function generateTamaguiConfig(
     renderInstallMd({ outputPath, target: options.target });
   const installPath = join(dirname(outputPath), "INSTALL.md");
 
-  return {
+  const documents = {
     [outputPath]: createDocument<Schema, TamaguiPluginOptions>(
       outputPath,
       content,
@@ -1905,4 +1912,22 @@ export function generateTamaguiConfig(
       "markdown"
     )
   };
+
+  const title = resolveSchemaIdentity(spec).title ?? "Tamagui";
+  requestScreenshots(documents, {
+    plugin: "tamagui",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: resolveTokenSets(spec.tokens ?? {}).map(({ id }) =>
+      id === "default"
+        ? { displayName: title, documents: [outputPath] }
+        : {
+            displayName: `${title} (${titleCase(id)})`,
+            member: id,
+            documents: [outputPath]
+          }
+    )
+  });
+
+  return documents;
 }

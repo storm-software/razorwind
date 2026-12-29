@@ -54,6 +54,7 @@ export {
   type SchemaIdentity,
   type SchemaIdentityOverrides
 } from "./schema-identity";
+export { browserScreenshots, requestScreenshots } from "./screenshots";
 export { slugifyThemeName } from "./slugify-theme-name";
 export { themeDisplayName, type ThemeNamed } from "./theme-display-name";
 export {

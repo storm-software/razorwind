@@ -72,9 +72,23 @@
     "@stryke/path": "catalog:",
     "colorjs.io": "catalog:"
   },
+  "peerDependencies": {
+    "mermaid": ">=13",
+    "playwright-core": ">=1.66"
+  },
+  "peerDependenciesMeta": {
+    "mermaid": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
     "@types/node": "catalog:",
+    "mermaid": "catalog:",
+    "playwright-core": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

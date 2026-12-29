@@ -21,6 +21,7 @@ import type { Schema } from "@razorwind/core/schema";
 import {
   createDocument,
   isObject,
+  requestScreenshots,
   resolveSchemaIdentity,
   slugifyThemeName
 } from "@razorwind/core/utils";
@@ -261,6 +262,17 @@ export function generateChromeTheme(
     });
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
+
+  requestScreenshots(documents, {
+    plugin: "chrome",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: themeMeta.map(theme => ({
+      displayName: theme.displayName,
+      id: theme.folderName,
+      documents: [join(outputPath, theme.folderName, "manifest.json")]
+    }))
+  });
 
   return documents;
 }

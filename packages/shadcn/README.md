@@ -106,6 +106,7 @@ export default defineConfig({
 | `name`         | —                 | Registry `name` field written into `registry.json`       |
 | `homepage`     | —                 | Registry `homepage` field written into `registry.json`   |
 | `installGuide` | Generated steps   | Override body for the generated `INSTALL.md`             |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
 
 ## Development
 

@@ -18,6 +18,7 @@
 
 import type { Schema } from "@razorwind/core/schema";
 import { describe, expect, it } from "vitest";
+import { materializeScreenshots } from "../../core/src/lib/screenshots";
 import extract from "../src/extract";
 import generate, {
   flattenThemeTokens,
@@ -428,5 +429,37 @@ describe("tailwindcss generate plugin", () => {
     expect(documents["out/app.css"]?.chunks?.[0]?.content).toContain(
       'src: url("https://cdn.acme.test/fonts/acme/Acme%20Sans.woff2") format("woff2");'
     );
+  });
+});
+
+describe("tailwindcss screenshots", () => {
+  it("captures the generated file and links the image", async () => {
+    const seen: unknown[] = [];
+    const { documents, assets } = await materializeScreenshots(
+      await generateTailwindCss(spec, {
+        cssPath: "out/app.css",
+        screenshots: {
+          examples: [{ id: "card", alt: "Card" }],
+          capture: async ({ theme, files }) => {
+            seen.push([theme.member, files[0]!.path]);
+            return Buffer.from(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+              "base64"
+            );
+          }
+        }
+      })
+    );
+
+    expect(seen).toEqual([[undefined, "out/app.css"]]);
+    expect(assets.map(asset => asset.path)).toEqual([
+      "out/screenshots/app/card.png"
+    ]);
+    const guide = documents["out/INSTALL.md"]!.chunks!.map(
+      chunk => chunk.content
+    ).join("");
+    for (const { path } of assets) {
+      expect(guide).toContain(`(./${path.replace(/^out\//, "")})`);
+    }
   });
 });

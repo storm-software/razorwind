@@ -19,6 +19,7 @@ The filled steps are plugin hooks. The outlined steps belong to core.
 - [Installation](./installation.md)
 - [Quick start](./quick-start.md)
 - [Generate walk-through](./guides/generate.md)
+- [Capture theme screenshots](./guides/screenshots.md)
 - [Configuration](./configuration.md)
 - [API reference](./api-reference.md)
 - [Troubleshooting](./troubleshooting.md)

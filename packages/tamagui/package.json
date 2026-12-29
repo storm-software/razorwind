@@ -38,7 +38,9 @@
   },
   "license": "Apache-2.0",
   "private": false,
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "keywords": [
     "tamagui",
     "razorwind",
@@ -138,7 +140,11 @@
   },
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
+    "@tamagui/constants": "catalog:",
+    "@tamagui/core": "catalog:",
     "@types/node": "catalog:",
+    "playwright-core": "catalog:",
+    "react-dom": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

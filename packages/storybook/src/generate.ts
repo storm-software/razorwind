@@ -39,6 +39,7 @@ import {
   mergeTokenTrees,
   renderGuidelineImports,
   renderGuidelineMdxBody,
+  requestScreenshots,
   resolveSchemaIdentity,
   SHARED_THEME_ID,
   titleCase,
@@ -1644,6 +1645,17 @@ export function generateTokenDocs(
       }),
     "markdown"
   );
+
+  requestScreenshots(documents, {
+    plugin: "storybook",
+    screenshots: options.screenshots,
+    guide: joinPaths(outputPath, installPath),
+    themes: (themeNames ?? []).map(name => ({
+      displayName: titleCase(name),
+      member: name,
+      documents: [joinPaths(outputPath, "theme.ts")]
+    }))
+  });
 
   return documents;
 }

@@ -114,6 +114,7 @@ MapLibre requires a version 8 style with `sources` and `layers`. To render geogr
 | `mapTheme` | Required | `(tokens, theme) => style`, style array, or style record. Single styles and array entries need a `name`; record keys fill missing names. `theme` is the active theme id when themes are generated separately. |
 | `outputPath` | `"maplibre-styles"` | Generated output directory. |
 | `installGuide` | Generated | Override the generated `INSTALL.md` body. |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
 
 ## Development
 

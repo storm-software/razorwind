@@ -19,11 +19,13 @@
 import type { StyleSpecification } from "@maplibre/maplibre-gl-style-spec";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import type { GeneratorFunctionResult } from "@power-plant/core";
+import type { ScreenshotThemeSource } from "@razorwind/core";
 import type { Schema } from "@razorwind/core/schema";
 import {
   appendThemeToFilePath,
   createDocument,
   isObject,
+  requestScreenshots,
   slugifyThemeName,
   titleCase
 } from "@razorwind/core/utils";
@@ -117,6 +119,7 @@ export function generateMapLibreStyle(
   const documents: GeneratorFunctionResult<Schema, MapLibrePluginOptions> = {};
   const usedNames = new Set<string>();
   const entries: Array<{ name: string; fileName: string }> = [];
+  const screenshotThemes: ScreenshotThemeSource[] = [];
 
   for (const mapped of styles) {
     const baseName = slugifyThemeName(mapped.name);
@@ -143,6 +146,8 @@ export function generateMapLibreStyle(
       "json"
     );
 
+    screenshotThemes.push({ displayName: style.name, documents: [path] });
+
     // Core appends `-<theme>` to output paths after split-theme passes
     entries.push({
       name: style.name,
@@ -160,5 +165,13 @@ export function generateMapLibreStyle(
     undefined,
     "markdown"
   );
+
+  requestScreenshots(documents, {
+    plugin: "maplibre",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: screenshotThemes
+  });
+
   return documents;
 }

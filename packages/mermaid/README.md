@@ -143,8 +143,20 @@ mermaid.initialize({ startOnLoad: true, ...config })
 | `outputPath`   | `"mermaid-themes"`    | Output directory for theme files                                                                   |
 | `fileName`     | `"{theme-name}.json"` | Fixed file name (e.g. `"theme.json"` with `splitThemes`) or `(theme, spec) =>` name for each theme |
 | `installGuide` | _(generated)_         | Replace the generated `INSTALL.md` body                                                            |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. See [Screenshots](#screenshots) |
 
 Each `MermaidTheme` needs a `name` and a `themeVariables` object, plus optional `displayName` and `themeCSS`. Record keys fill in a missing `name`.
+
+### Screenshots
+
+`screenshots: true` draws a flowchart with every generated theme and shows the images in `INSTALL.md`. Use `examples` to choose from the `flowchart` and `sequence` scenes. The images are drawn in headless Chromium, without network access. Install the packages and browser once:
+
+```bash
+pnpm add -D mermaid playwright-core
+pnpm exec playwright-core install --only-shell chromium
+```
+
+Razorwind never downloads them for you. Set `capture` to use your own renderer instead. See [Capture theme screenshots](../core/docs/guides/screenshots.md).
 
 ## Development
 

@@ -1,8 +1,15 @@
-import cursorRules from "@razorwind/cursor-rules";
 import type { Plugin } from "@razorwind/core/plugin";
 import type { Schema, Tokens } from "@razorwind/core/schema";
+import cursorRules from "@razorwind/cursor-rules";
 import { describe, expect, it, vi } from "vitest";
+import { generatePluginDocuments } from "../../core/src/lib/generate";
 import { uniquePlugins } from "../../core/src/lib/resolve-config";
+import { materializeScreenshots } from "../../core/src/lib/screenshots";
+import mermaid from "../../mermaid/src/index";
+import scalar from "../../scalar/src/index";
+import shellShock from "../../shell-shock/src/index";
+import shiki from "../../shiki/src/index";
+import zsh from "../../zsh/src/index";
 import preset, {
   mapChromeTheme,
   mapCursorTheme,
@@ -158,9 +165,81 @@ describe("preset", () => {
         await child!.withOutputPath!("other").generate!(spec, {} as never)
       )
     ).toEqual(["other/acme-tokens-color.mdc"]);
+    expect(Object.keys(await child!.generate!(spec, {} as never))).toEqual([
+      "rules/acme-tokens-color.mdc"
+    ]);
+  });
+
+  it("forwards screenshots to one plugin and keeps them with a new output path", async () => {
+    const mapTheme = vi.fn(() => theme);
+    const plugin = preset({
+      plugins: [
+        presetPlugin(shiki, {
+          screenshots: {
+            examples: [{ id: "app", alt: "App" }],
+            // A 1x1 PNG.
+            capture: async () =>
+              Buffer.from(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                "base64"
+              )
+          }
+        }),
+        (options?: { mapTheme?: (tokens: Tokens) => unknown }) =>
+          themePlugin("zsh", options?.mapTheme)
+      ],
+      mapTheme
+    });
+    const [shikiChild, zshChild] = uniquePlugins([plugin]);
+
+    for (const [child, directory] of [
+      [shikiChild!, "shiki-themes"],
+      [shikiChild!.withOutputPath!("other"), "other"]
+    ] as const) {
+      const { documents, assets } = await materializeScreenshots({
+        ...(await child.generate!(spec, {} as never)),
+        ...(await zshChild!.generate!(spec, {} as never))
+      });
+
+      expect(assets.map(asset => asset.path)).toEqual([
+        `${directory}/screenshots/demo-dark/app.png`
+      ]);
+      expect(
+        documents[`${directory}/INSTALL.md`]!.chunks!.at(-1)!.content
+      ).toContain("![Demo Dark — App](./screenshots/demo-dark/app.png)");
+    }
+    expect(mapTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes tokens to mapTheme for plugins that map the whole spec", async () => {
+    const mapTheme = vi.fn((input: Tokens | Record<string, Tokens>) => {
+      const { color } = input as typeof tokens;
+      return {
+        ...theme,
+        primary: { background: color.bg.$value, foreground: color.fg.$value }
+      };
+    });
+    const plugins = uniquePlugins([
+      preset({ plugins: [shiki, mermaid, scalar, shellShock, zsh], mapTheme })
+    ]);
+
+    // One token tree is mapped once and shared by all five plugins.
+    await generatePluginDocuments(spec, { plugins } as never);
+    expect(mapTheme.mock.calls).toEqual([[tokens]]);
+
+    // Split passes map each theme's tokens once.
+    mapTheme.mockClear();
+    const light = {
+      color: { bg: { $value: "#fefefe" }, fg: { $value: "#010101" } }
+    };
+    const documents = await generatePluginDocuments(
+      { ...spec, tokens: { dark: structuredClone(tokens), light } } as Schema,
+      { plugins } as never
+    );
+    expect(mapTheme).toHaveBeenCalledTimes(2);
     expect(
-      Object.keys(await child!.generate!(spec, {} as never))
-    ).toEqual(["rules/acme-tokens-color.mdc"]);
+      documents["shiki-themes/light/demo-dark.json"]!.chunks![0]!.content
+    ).toContain("#fefefe");
   });
 
   it("runs plugins that do not use mapTheme", async () => {

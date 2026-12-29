@@ -22,6 +22,12 @@ import type { TamaguiPluginOptions } from "./types";
 
 export * as eslint from "./eslint";
 
+export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
 export {
   flattenTokens,
   isPaletteGroup,

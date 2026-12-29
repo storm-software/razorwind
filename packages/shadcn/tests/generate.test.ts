@@ -10,6 +10,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { materializeScreenshots } from "../../core/src/lib/screenshots";
 import { generateRegistryJson, renderRegistryJson } from "../src/generate";
 
 describe("shadcn registry dependency generation", () => {
@@ -151,5 +152,43 @@ describe("shadcn registry dependency generation", () => {
     } finally {
       await rm(cwd, { force: true, recursive: true });
     }
+  });
+});
+
+describe("shadcn screenshots", () => {
+  it("captures the registry and links the image", async () => {
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "base64"
+    );
+    const seen: string[] = [];
+    const { documents, assets } = await materializeScreenshots(
+      await generateRegistryJson(
+        {
+          tokens: {},
+          components: { button: { name: "button", title: "Button" } },
+          icons: {},
+          fonts: {}
+        },
+        {
+          configFile: "out/registry.json",
+          screenshots: {
+            examples: [{ id: "card", alt: "Card" }],
+            capture: async ({ files }) => {
+              seen.push(files[0]!.path);
+              return png;
+            }
+          }
+        }
+      )
+    );
+
+    expect(seen).toEqual(["out/registry.json"]);
+    expect(assets.map(asset => asset.path)).toEqual([
+      "out/screenshots/registry/card.png"
+    ]);
+    expect(
+      documents["out/INSTALL.md"]!.chunks!.map(chunk => chunk.content).join("")
+    ).toContain("(./screenshots/registry/card.png)");
   });
 });

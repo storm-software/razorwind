@@ -17,6 +17,7 @@
  ------------------------------------------------------------------- */
 
 import type { Tokens, TokenType } from "@power-plant/dtcg-schema";
+import type { ScreenshotOptions } from "@razorwind/core";
 import type { GuidelinePreview } from "@razorwind/core/utils";
 import type { PartialKeys } from "@stryke/types/base";
 
@@ -206,4 +207,13 @@ export interface StorybookPluginOptions {
    * steps are generated for the output directory.
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of each theme and show them in `INSTALL.md`.
+   *
+   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 }

@@ -26,6 +26,7 @@ import type { Schema } from "@razorwind/core/schema";
 import {
   createDocument,
   isObject,
+  requestScreenshots,
   resolveSchemaIdentity,
   slugifyThemeName
 } from "@razorwind/core/utils";
@@ -387,6 +388,16 @@ export function generateNotepadPlusPlusTheme(
     });
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
+
+  requestScreenshots(documents, {
+    plugin: "notepad-plus-plus",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: themeMeta.map(theme => ({
+      displayName: theme.displayName,
+      documents: [join(outputPath, theme.fileName)]
+    }))
+  });
 
   return documents;
 }

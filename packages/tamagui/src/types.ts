@@ -17,6 +17,7 @@
  ------------------------------------------------------------------- */
 
 import type { TokenType } from "@power-plant/dtcg-schema";
+import type { ScreenshotOptions } from "@razorwind/core";
 import type { CreateTamaguiProps } from "tamagui";
 
 /**
@@ -145,6 +146,15 @@ export interface TamaguiPluginOptions {
    * steps are generated for the output config file.
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of each theme and show them in `INSTALL.md`.
+   *
+   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 }
 
 /**

@@ -16,6 +16,8 @@
 
  ------------------------------------------------------------------- */
 
+import type { ScreenshotOptions } from "@razorwind/core";
+
 /**
  * Options for the Razorwind Tailwind CSS extract plugin.
  */
@@ -79,6 +81,15 @@ export interface TailwindGeneratePluginOptions {
    * wiring steps are generated for the output file.
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of the theme and show them in `INSTALL.md`.
+   *
+   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 }
 
 /**

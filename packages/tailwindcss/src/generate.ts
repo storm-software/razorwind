@@ -31,6 +31,8 @@ import {
   createDocument,
   formatTokenValue,
   isObject,
+  requestScreenshots,
+  resolveSchemaIdentity,
   toThemeCssVar
 } from "@razorwind/core/utils";
 import { dirname, join } from "node:path";
@@ -39,6 +41,13 @@ import { renderInstallMd } from "./install";
 import type { FlatThemeToken, TailwindGeneratePluginOptions } from "./types";
 
 export type { FlatThemeToken, TailwindGeneratePluginOptions } from "./types";
+
+export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
 export { toThemeCssVar };
 
 /** Theme-like basename patterns used to split multi-theme token records. */
@@ -555,7 +564,7 @@ export async function generateTailwindCss(
     });
   const installPath = join(dirname(outputPath), "INSTALL.md");
 
-  return {
+  const documents = {
     [outputPath]: createDocument<Schema, TailwindGeneratePluginOptions>(
       outputPath,
       content,
@@ -571,6 +580,20 @@ export async function generateTailwindCss(
       "markdown"
     )
   };
+
+  requestScreenshots(documents, {
+    plugin: "tailwindcss",
+    screenshots: options.screenshots,
+    guide: installPath,
+    themes: [
+      {
+        displayName: resolveSchemaIdentity(spec).title ?? "Tailwind CSS",
+        documents: [outputPath]
+      }
+    ]
+  });
+
+  return documents;
 }
 
 /**

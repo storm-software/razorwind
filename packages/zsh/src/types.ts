@@ -18,6 +18,7 @@
  ------------------------------------------------------------------- */
 
 import type { TokenType } from "@power-plant/dtcg-schema";
+import type { ScreenshotOptions } from "@razorwind/core";
 import type { Tokens } from "@razorwind/core/schema";
 
 /**
@@ -228,6 +229,15 @@ export interface ZshPluginOptions {
    * @see https://draculatheme.com/zsh
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of each theme and show them in `INSTALL.md`.
+   *
+   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 
   /**
    * Restrict flattened helper tokens to these DTCG `$type` values.

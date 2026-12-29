@@ -22,10 +22,11 @@ Declared in `zed/src/types.ts`.
 | `name` | No | `string` | Human-readable extension name. Defaults to a title-cased id. |
 | `version` | No | `string` | Extension version (semver). Default: "0.0.1" |
 | `schemaVersion` | No | `number` | `extension.toml` schema version. Default: 1 |
-| `authors` | No | `string[]` | Extension authors for `extension.toml`. |
+| `authors` | No | `string[]` | Extension authors for `extension.toml`. Also the default `author` of each theme file, which Zed requires. |
 | `description` | No | `string` | See the type declaration. |
 | `repository` | No | `string` | See the type declaration. |
 | `themeSchema` | No | `string` | Default `$schema` for emitted theme JSON when ZedTheme.$schema is omitted. Default: "https://zed.dev/schema/themes/v0.2.0.json" |
 | `readme` | No | `string` | Extension README body. When omitted, a minimal overview is generated from contributed themes. |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Zed install steps are written (extensions store + manual copy to `~/.config/zed/themes`). |
+| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
 | `includeTypes` | No | `TokenType[]` | Restrict flattened helper tokens to these DTCG `$type` values. Does not filter what mapTheme receives. |

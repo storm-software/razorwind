@@ -16,6 +16,7 @@
 
  ------------------------------------------------------------------- */
 
+import type { ScreenshotOptions } from "@razorwind/core";
 import type { Schema } from "@razorwind/core/schema";
 
 type ScalarHue = "green" | "red" | "yellow" | "blue" | "orange" | "purple";
@@ -193,4 +194,13 @@ export interface ScalarPluginOptions {
    * steps are generated from the mapped themes.
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of each theme and show them in `INSTALL.md`.
+   *
+   * `true` captures the `reference` scene. Pass an object to select scenes (`reference`, `light`, `dark`) or supply a `capture` function. The built-in renderer needs `@scalar/api-reference` and `playwright-core`, and a Chromium installed by Playwright.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 }

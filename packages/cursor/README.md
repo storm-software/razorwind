@@ -149,6 +149,7 @@ Generated package (under `cursor-extension/` by default):
 | `includeScripts` | `true`                | Emit packaging `scripts/` + `package.json` script entries         |
 | `extensionName`  | `name`                | Unscoped name used by the VSIX shim / `dist/<name>.vsix`          |
 | `installGuide`   | _(generated)_         | Override body for generated `INSTALL.md`                          |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `CursorTheme`, an array, or a `Record<string, CursorTheme>`. Theme `type` is `light` | `dark` | `hc` | `hcLight` (maps to `uiTheme` in `contributes.themes`).
 

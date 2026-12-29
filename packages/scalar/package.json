@@ -72,9 +72,23 @@
     "@razorwind/core": "workspace:*",
     "@stryke/path": "catalog:"
   },
+  "peerDependencies": {
+    "@scalar/api-reference": ">=1.89",
+    "playwright-core": ">=1.66"
+  },
+  "peerDependenciesMeta": {
+    "@scalar/api-reference": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
+    "@scalar/api-reference": "catalog:",
     "@types/node": "catalog:",
+    "playwright-core": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

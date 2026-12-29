@@ -1,0 +1,209 @@
+---
+title: Capture theme screenshots
+description: Write a capture function for plugins that have no built-in screenshot renderer.
+audience: Plugin user
+perspective: consumer
+documentType: how-to
+---
+
+# Capture theme screenshots
+
+Set `screenshots` on a theme plugin to save PNG previews and show them in its `INSTALL.md`.
+
+| Plugins                                                                 | What you need                                                             |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `shiki`, `mermaid`, `scalar`                                            | `screenshots: true`. The renderer is built in.                            |
+| `sandpack`, `storybook`, `maplibre`, `tamagui`, `tailwindcss`, `shadcn` | A `capture` function that renders a component, story or map from your app |
+| `vsce`, `cursor`, `zed`, `notepad-plus-plus`                            | A `capture` function that opens the editor with a temporary profile       |
+| `ghostty`, `zsh`, `shell-shock`                                         | A `capture` function that opens a temporary terminal session              |
+| `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
+
+The last three groups have no built-in renderer because the result depends on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
+
+## Render a web component
+
+This example renders a card with the CSS from `@razorwind/tailwindcss`. Install the packages and browser first:
+
+```bash
+pnpm add -D playwright-core @tailwindcss/browser
+pnpm exec playwright-core install --only-shell chromium
+```
+
+```ts
+// capture-card.ts
+import type { ScreenshotCapture } from "@razorwind/core";
+import { createRequire } from "node:module";
+import { chromium } from "playwright-core";
+
+const tailwind = createRequire(import.meta.url).resolve("@tailwindcss/browser");
+
+export const captureCard: ScreenshotCapture = async ({ files }) => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({
+      deviceScaleFactor: 2,
+      viewport: { width: 480, height: 240 }
+    });
+    await page.setContent(`<!doctype html>
+      <style type="text/tailwindcss">${files[0]!.content}</style>
+      <article class="m-6 rounded-lg bg-primary p-6 text-white">
+        <h1 class="text-xl font-bold">Harbor</h1>
+        <p>Three ships are docked.</p>
+      </article>`);
+    await page.addScriptTag({ path: tailwind });
+
+    // Fail instead of saving an unstyled card.
+    await page.waitForFunction(() => {
+      const card = document.querySelector("article")!;
+      return getComputedStyle(card).backgroundColor !== "rgba(0, 0, 0, 0)";
+    });
+    return await page.screenshot({ animations: "disabled" });
+  } finally {
+    await browser.close();
+  }
+};
+```
+
+```ts
+tailwindcss({
+  screenshots: {
+    examples: [{ id: "card", alt: "Card on the primary color" }],
+    capture: captureCard
+  }
+});
+```
+
+Other web targets need the same steps: load the text in `files`, because the generated files are not on disk yet, then check that the theme is active before you capture. When one file holds several themes, `theme.member` says which one to show.
+
+| Plugin | How to render it |
+| --- | --- |
+| `tamagui` | Bundle the config with a small React entry. See the [tested example](../../../tamagui/tests/fixtures/capture-card.ts). |
+| `shadcn` | Bundle a component from the registry and add your Tailwind theme. See the [tested example](../../../shadcn/tests/fixtures/capture-button.ts). |
+| `sandpack` | Pass the JSON to `SandpackProvider` and render `SandpackCodeEditor`, which works offline. |
+| `maplibre` | Pass the JSON as `style` and add a local GeoJSON source. MapLibre 6 also needs `setWorkerUrl`. |
+| `storybook` | Set the theme in `.storybook/manager.js`, run `storybook build`, and open the result from a local server. |
+
+## Capture a native app
+
+This example opens VS Code with a temporary profile, so your settings and installed theme stay as they are. It uses `playwright-core` and the VS Code installed on your computer.
+
+```ts
+// capture-vscode.ts
+import type { ScreenshotCapture } from "@razorwind/core";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { _electron } from "playwright-core";
+
+export const captureVsCode: ScreenshotCapture = async ({ files, signal }) => {
+  const [themeFile, manifestFile] = files;
+  const manifest = JSON.parse(manifestFile!.content);
+  const fileName = basename(themeFile!.path);
+  const { label } = manifest.contributes.themes.find(
+    (entry: { path: string }) => basename(entry.path) === fileName
+  );
+  const background = JSON.parse(themeFile!.content).colors["editor.background"];
+
+  const root = await mkdtemp(join(tmpdir(), "theme-preview-"));
+  const extension = join(root, "extension");
+  const user = join(root, "user");
+  const sample = join(root, "work", "sample.ts");
+  let app: Awaited<ReturnType<typeof _electron.launch>> | undefined;
+  const stop = () => app?.process().kill();
+  signal.addEventListener("abort", stop);
+
+  try {
+    // 1. Put the generated files in a temporary profile.
+    await mkdir(join(extension, "themes"), { recursive: true });
+    await mkdir(join(user, "User"), { recursive: true });
+    await mkdir(join(root, "work"));
+    await writeFile(join(extension, "package.json"), manifestFile!.content);
+    await writeFile(join(extension, "themes", fileName), themeFile!.content);
+    await writeFile(sample, "// Sample\nexport const answer: number = 42;\n");
+
+    // 2. Select the theme in that profile only.
+    await writeFile(
+      join(user, "User", "settings.json"),
+      JSON.stringify({
+        "workbench.colorTheme": label,
+        "window.autoDetectColorScheme": false,
+        "workbench.startupEditor": "none",
+        "workbench.secondarySideBar.defaultVisibility": "hidden",
+        "security.workspace.trust.enabled": false,
+        "telemetry.telemetryLevel": "off",
+        "update.mode": "none"
+      })
+    );
+    app = await _electron.launch({
+      executablePath: process.env.VSCODE_PATH,
+      args: [
+        `--user-data-dir=${user}`,
+        `--extensions-dir=${join(root, "extensions")}`,
+        `--extensionDevelopmentPath=${extension}`,
+        "--skip-welcome",
+        "--skip-release-notes",
+        // Without this, VS Code ignores xvfb-run on a Wayland desktop.
+        ...(process.platform === "linux" ? ["--ozone-platform=x11"] : []),
+        join(root, "work"),
+        sample
+      ]
+    });
+
+    // 3. Wait until the editor shows the theme's own background.
+    const page = await app.firstWindow();
+    await page.waitForSelector(".monaco-editor .view-line");
+    await page.waitForFunction(expected => {
+      const workbench = document.querySelector(".monaco-workbench")!;
+      return (
+        getComputedStyle(workbench)
+          .getPropertyValue("--vscode-editor-background")
+          .toLowerCase() === expected.toLowerCase()
+      );
+    }, background as string);
+
+    // 4. Capture this window, not the desktop.
+    return await page.screenshot({ animations: "disabled" });
+  } finally {
+    // 5. Close the app and remove the profile.
+    signal.removeEventListener("abort", stop);
+    await app?.close().catch(() => undefined);
+    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  }
+};
+```
+
+```ts
+vsce({
+  name: "acme-theme",
+  publisher: "acme",
+  mapTheme,
+  screenshots: {
+    examples: [{ id: "editor", alt: "TypeScript file in the editor" }],
+    capture: captureVsCode,
+    timeout: 60_000
+  }
+});
+```
+
+Set `VSCODE_PATH` to the VS Code program itself, such as `/usr/share/code/code` on Linux. The `code` command is a script and does not work here. On Linux, run Razorwind under `xvfb-run -a -s "-screen 0 1280x800x24"` to keep the window off your screen.
+
+Other apps need the same five steps: put the files in a temporary profile, select the theme, check that it is active, capture only that window, and clean up. If you draw a mock-up instead of opening the real app, say so in `alt`.
+
+| Plugin | How to select the theme in a temporary profile |
+| --- | --- |
+| `cursor` | Use the VS Code example. A new Cursor profile shows a sign-in screen in front of the editor. |
+| `zed` | Copy the theme to `$XDG_CONFIG_HOME/zed/themes` and set `theme` in `settings.json`. |
+| `ghostty` | Copy the theme to `$XDG_CONFIG_HOME/ghostty/themes` and set `theme` to its file name in the config. |
+| `zsh` | Install Oh My Zsh. Point `ZDOTDIR` and `ZSH_CUSTOM` at temporary folders and set `ZSH_THEME`. |
+| `chrome` | Start Chrome for Testing with `--user-data-dir` and `--load-extension=<theme folder>`. |
+| `vivaldi` | In the profile's `Preferences`, add the theme to `vivaldi.themes.user`, set `vivaldi.themes.current` to its `id`, and set `vivaldi.theme.schedule.enabled` to `0`. |
+| `thunderbird` | Zip the theme folder's contents as an `.xpi` and install it with the Marionette command `Addon:Install`. |
+
+## What has been tested
+
+| Status | Plugins |
+| --- | --- |
+| Built-in renderer, covered by tests | `shiki`, `mermaid`, `scalar` |
+| `capture` example, covered by tests | `tailwindcss`, `tamagui`, `shadcn` |
+| `capture` only, theme checked by hand in the real app on Linux | `vsce`, `cursor`, `zed`, `ghostty`, `zsh`, `chrome`, `vivaldi`, `thunderbird`, `sandpack`, `maplibre`, `storybook` |
+| `capture` only, not yet checked in the real app | `shell-shock`, `notepad-plus-plus` |

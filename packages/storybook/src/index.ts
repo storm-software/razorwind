@@ -20,6 +20,12 @@ import { definePlugin } from "@razorwind/core/plugin";
 import { generateTokenDocs } from "./generate";
 import type { StorybookPluginOptions } from "./types";
 
+export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
 export { flattenTokens, resolveTokenSets } from "./flatten";
 export { formatTokenValue, toCssVar } from "./format";
 export {

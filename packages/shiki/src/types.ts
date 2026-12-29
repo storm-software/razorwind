@@ -17,6 +17,7 @@
  ------------------------------------------------------------------- */
 
 import type { TokenType } from "@power-plant/dtcg-schema";
+import type { ScreenshotOptions } from "@razorwind/core";
 import type { Schema } from "@razorwind/core/schema";
 
 /**
@@ -137,4 +138,13 @@ export interface ShikiPluginOptions {
    * steps are generated from contributed themes.
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of each theme and show them in `INSTALL.md`.
+   *
+   * `true` captures the `typescript` scene. Pass an object to select scenes (`typescript`, `json`) or supply a `capture` function. The built-in renderer needs `shiki`, `playwright-core`, `@fontsource/jetbrains-mono`, and a Chromium installed by Playwright.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 }

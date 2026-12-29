@@ -39,3 +39,4 @@ Declared in `vsce/src/types.ts`.
 | `includeTypes` | No | `TokenType[]` | Restrict flattened helper tokens to these DTCG `$type` values. Does not filter what mapTheme receives. |
 | `packageJson` | No | `Record<string, unknown>` | Extra fields merged into the generated extension `package.json` (shallow merge; `contributes.themes` / `scripts` from the plugin win). |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, VS Code extension install steps are generated from contributed themes. |
+| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |

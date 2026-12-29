@@ -16,6 +16,7 @@
 
  ------------------------------------------------------------------- */
 
+import type { ScreenshotOptions } from "@razorwind/core";
 import type { Schema } from "@razorwind/core/schema";
 
 /**
@@ -178,4 +179,13 @@ export interface MermaidPluginOptions {
    * steps are generated from the mapped themes.
    */
   installGuide?: string;
+
+  /**
+   * Save PNG previews of each theme and show them in `INSTALL.md`.
+   *
+   * `true` captures the `flowchart` scene. Pass an object to select scenes (`flowchart`, `sequence`) or supply a `capture` function. The built-in renderer needs `mermaid` and `playwright-core`, and a Chromium installed by Playwright.
+   *
+   * @defaultValue `false`
+   */
+  screenshots?: boolean | ScreenshotOptions;
 }

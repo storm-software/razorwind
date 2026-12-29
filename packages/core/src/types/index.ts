@@ -19,3 +19,4 @@
 export * from "./base";
 export * from "./config";
 export * from "./plugin";
+export * from "./screenshots";

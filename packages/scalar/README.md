@@ -165,8 +165,26 @@ Or in a Scalar Docs `scalar.config.json`:
 | `outputPath`   | `"scalar-themes"`    | Output directory for theme files                                                                  |
 | `fileName`     | `"{theme-name}.css"` | Fixed file name (e.g. `"theme.css"` with `splitThemes`) or `(theme, spec) =>` name for each theme |
 | `installGuide` | _(generated)_        | Replace the generated `INSTALL.md` body                                                           |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. See [Screenshots](#screenshots) |
 
 Each `ScalarTheme` needs a `name` and at least one of `root`, `light`, or `dark`, plus optional `displayName` and `css`. Record keys fill in a missing `name`.
+
+### Screenshots
+
+`screenshots: true` opens a sample API reference with every generated theme and shows the images in `INSTALL.md`. Use `examples` to choose from these scenes:
+
+- `reference`: light mode, or dark mode when the theme has only dark colors
+- `light`: light mode
+- `dark`: dark mode
+
+The images are captured in headless Chromium, without network access. Install the packages and browser once:
+
+```bash
+pnpm add -D @scalar/api-reference playwright-core
+pnpm exec playwright-core install --only-shell chromium
+```
+
+Razorwind never downloads them for you. Set `capture` to use your own renderer instead. See [Capture theme screenshots](../core/docs/guides/screenshots.md).
 
 ## Development
 

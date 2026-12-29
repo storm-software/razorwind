@@ -17,8 +17,39 @@
  ------------------------------------------------------------------- */
 
 import type { GeneratedDocument } from "@power-plant/core";
-import { mkdir, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, resolve } from "node:path";
+import type { ScreenshotAsset } from "../types/screenshots";
+
+/** Write every asset to a temporary file first, then move them into place. */
+async function writeAssets(
+  assets: readonly ScreenshotAsset[],
+  cwd: string
+): Promise<string[]> {
+  const files = assets.map(({ path, bytes }) => {
+    const filePath = resolve(cwd, path);
+
+    return { bytes, filePath, tempPath: `${filePath}.${randomUUID()}.tmp` };
+  });
+
+  try {
+    for (const { bytes, filePath, tempPath } of files) {
+      await mkdir(dirname(filePath), { recursive: true });
+      await writeFile(tempPath, bytes);
+    }
+    for (const { filePath, tempPath } of files) {
+      await rename(tempPath, filePath);
+    }
+  } finally {
+    // Settled, so one failed removal does not leave the others behind.
+    await Promise.allSettled(
+      files.map(async ({ tempPath }) => rm(tempPath, { force: true }))
+    );
+  }
+
+  return files.map(file => file.filePath);
+}
 
 /**
  * Persist generator documents to disk.
@@ -28,13 +59,15 @@ import { dirname, isAbsolute, resolve } from "node:path";
  *
  * @param documents - Documents keyed by output path.
  * @param cwd - Directory used to resolve relative document paths.
+ * @param assets - Binary files, written before the documents that link to them.
  * @returns Absolute paths that were written.
  */
 export async function writeGeneratedDocuments(
   documents: Record<string, GeneratedDocument> | undefined,
-  cwd: string
+  cwd: string,
+  assets: readonly ScreenshotAsset[] = []
 ): Promise<string[]> {
-  const written: string[] = [];
+  const written = await writeAssets(assets, cwd);
 
   for (const [key, document] of Object.entries(documents ?? {})) {
     const relativePath = document?.path || key;

@@ -236,6 +236,7 @@ Generated files (under `shell-shock/` by default):
 | `snapshot`          | `true`          | Also write `design-system.json`                                        |
 | `stripFileContents` | `true`          | Omit component / icon `files[].content` from the snapshot              |
 | `installGuide`      | —               | Override the generated `INSTALL.md` body                               |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
 
 The `@razorwind/preset` package exposes `mapShellShockTheme` so this plugin can be composed with the other theme generators around one shared `PresetTheme`.
 

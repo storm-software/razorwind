@@ -20,7 +20,9 @@
   },
   "license": "Apache-2.0",
   "private": false,
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "keywords": [
     "shadcn",
     "razorwind",
@@ -94,7 +96,11 @@
   },
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
+    "@tailwindcss/browser": "catalog:",
     "@types/node": "catalog:",
+    "playwright-core": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

@@ -31,7 +31,7 @@ You can read TypeScript. Open these files:
 3. `resolveConfigs` loads and merges the config.
 4. `prepareSpec` loads sources, then runs `extract` and `validate`.
 5. The `generator` hook runs `generate` hooks, once per theme when needed.
-6. The `output` hook writes document chunks to disk.
+6. The `output` hook renders requested screenshots and writes everything to disk.
 
 ## Step 1 — The config export is not transformed
 
@@ -39,7 +39,7 @@ You can read TypeScript. Open these files:
 
 ## Step 2 — Input prepares every run
 
-[`src/index.ts`](../../src/index.ts) line 64 — the Power Plant `input` hook calls `prepareGenerationRuns`. It stores the runs on the execution context and returns the first spec. If the run list is empty it throws `Unable to resolve Razorwind configuration.`
+[`src/index.ts`](../../src/index.ts) line 65 — the Power Plant `input` hook calls `prepareGenerationRuns`. It stores the runs on the execution context and returns the first spec. If the run list is empty it throws `Unable to resolve Razorwind configuration.`
 
 The generator still needs every run. Step 5 reads `context.generationRuns`, not only the returned spec.
 
@@ -61,7 +61,7 @@ Then each plugin with `extract` runs, in order. Then each plugin with `validate`
 
 ## Step 5 — Generate splits themes unless a plugin opts out
 
-[`src/index.ts`](../../src/index.ts) line 86 — the `generator` hook uses `context.generationRuns` when that list is set. It calls `generateAllPluginDocuments`.
+[`src/index.ts`](../../src/index.ts) line 83 — the `generator` hook uses `context.generationRuns` when that list is set. It calls `generateAllPluginDocuments`.
 
 [`src/lib/generate.ts`](../../src/lib/generate.ts) line 127 — plugins with `themeGeneration: "combined"` run once on the full token record. Other plugins run once per real theme. The shared `base` set is not a theme of its own. Its tokens are merged into each theme. Output paths for split runs gain `-<theme>` before the extension.
 
@@ -69,11 +69,13 @@ Then each plugin with `extract` runs, in order. Then each plugin with `validate`
 
 ## Step 6 — Output writes chunks
 
-[`src/index.ts`](../../src/index.ts) line 78 — the `output` hook calls `writeGeneratedDocuments`. Razorwind writes files itself because the Power Plant unstorage output package is not always resolvable from this package.
+[`src/index.ts`](../../src/index.ts) line 76 — the `output` hook calls `materializeScreenshots`, then `writeGeneratedDocuments`. Razorwind writes files itself because the Power Plant unstorage output package is not always resolvable from this package.
 
-[`src/lib/write-documents.ts`](../../src/lib/write-documents.ts) line 39 — each document uses `document.path` or the record key. Relative paths resolve from the execution directory. Chunk text is joined and written as UTF-8. The directory is created when it is missing.
+[`src/lib/screenshots.ts`](../../src/lib/screenshots.ts) — plugins attach screenshot requests to their guide with `requestScreenshots`. `materializeScreenshots` renders them against the formatted documents and adds the image links. Nothing is written if a capture fails.
 
-Prettier is registered as `format` on the generator (line 80). Formatting runs in Power Plant before this write. This file does not format the text again.
+[`src/lib/write-documents.ts`](../../src/lib/write-documents.ts) line 65 — images are written first, as bytes. Then each document uses `document.path` or the record key. Relative paths resolve from the execution directory. Chunk text is joined and written as UTF-8. The directory is created when it is missing.
+
+Prettier is registered as `format` on the generator (line 82). Formatting runs in Power Plant before this write. This file does not format the text again.
 
 ## Recap
 

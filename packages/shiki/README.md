@@ -60,6 +60,7 @@
 - Flatten token trees for lookup with `flattenTokens`.
 - Control output directory, file names, and theme splitting.
 - Load output with Shiki custom themes.
+- Save screenshots of each theme and show them in `INSTALL.md` with `screenshots`.
 - Share one mapping across editors with `@razorwind/preset`.
 
 ## Installing
@@ -147,6 +148,7 @@ const highlighter = await createHighlighter({
 | `mapTheme`   | _(required)_            | `(tokens) =>` theme, theme array, or theme record                                                   |
 | `outputPath` | `"shiki-themes"`        | Output directory for theme JSON files                                                               |
 | `fileName`   | `"{theme-name}.json"`   | Fixed file name (e.g. `"theme.json"` with `splitThemes`) or `(theme, spec) =>` name for each theme |
+| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. See [Screenshots](docs/configuration.md#screenshots) for the packages it needs |
 
 `mapTheme` return shapes: a single `ShikiTheme`, an array, or a `Record<string, ShikiTheme>`. Each theme needs a `name` plus TextMate `settings` (or VS Code-style `tokenColors`). Optional Shiki fields: `type` (`light` | `dark`), `bg`, `fg`, `colors`.
 

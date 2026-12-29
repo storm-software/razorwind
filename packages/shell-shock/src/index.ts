@@ -55,6 +55,12 @@ import type {
 } from "./types";
 
 export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
+export type {
   DesignSystemSnapshot,
   GuidelineDocument
 } from "./runtime/records";

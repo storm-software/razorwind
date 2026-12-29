@@ -7,7 +7,11 @@ catalog:
   "@babel/parser": ^7.29.21
   "@babel/traverse": ^7.29.20
   "@babel/types": ^7.29.20
+  "@fontsource/jetbrains-mono": ^6.0.1
   "@power-plant/prettier-formatter": ^0.0.6
+  "@tailwindcss/browser": ^4.3.5
+  "@tamagui/constants": ^3.3.3
+  "@tamagui/core": ^3.3.3
   "@types/babel__traverse": ^7.28.0
   "@ls-lint/ls-lint": ^2.3.2
   "@maplibre/maplibre-gl-style-spec": ^24.10.0
@@ -31,6 +35,7 @@ catalog:
   "@powerlines/tsconfig": ^0.4.263
   "@powerlines/tsdoc": ^0.2.211
   "@powerlines/plugin-tsdown": ^0.1.621
+  "@scalar/api-reference": ^1.89.0
   "@shell-shock/eslint-plugin": ^0.0.103
   "@shell-shock/preset-cli": ^0.9.51
   "@shell-shock/core": ^0.17.39
@@ -79,12 +84,17 @@ catalog:
   jsonc-eslint-parser: ^3.3.2
   lefthook: ^2.3.3
   log4brains: ^1.1.0
+  mermaid: ^13.0.0
   nx: 23.1.0
   pkg-types: ^2.4.0
+  playwright-core: ^1.66.1
   prettier: ^3.10.3
+  react: ^19.3.1
   react-docgen-typescript: ^2.4.0
+  react-dom: ^19.3.1
   rimraf: ^6.1.6
   shadcn: ^4.24.1
+  shiki: ^4.8.3
   smol-toml: ^1.9.1
   style-dictionary: ^5.8.1
   stylelint: ^17.16.0

@@ -18,7 +18,12 @@
 
 import type { GeneratorFunctionResult } from "@power-plant/core";
 import type { Schema } from "@razorwind/core/schema";
-import { createDocument, slugifyThemeName } from "@razorwind/core/utils";
+import {
+  createDocument,
+  requestScreenshots,
+  slugifyThemeName,
+  themeDisplayName
+} from "@razorwind/core/utils";
 import { joinPaths } from "@stryke/path/join";
 import type { InstallThemeMeta } from "./install";
 import { renderInstallMd } from "./install";
@@ -134,6 +139,17 @@ export function generateShellShockTheme(
     ),
     "markdown"
   );
+
+  requestScreenshots(documents, {
+    plugin: "shell-shock",
+    screenshots: options.screenshots,
+    guide: joinPaths(outputPath, "INSTALL.md"),
+    themes: meta.map(theme => ({
+      id: theme.fileName.replace(/\.theme\.json$/, ""),
+      displayName: themeDisplayName(theme),
+      documents: [joinPaths(outputPath, theme.fileName)]
+    }))
+  });
 
   return documents;
 }

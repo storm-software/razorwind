@@ -43,6 +43,12 @@ import type {
 } from "./types";
 import { buildUsageFromComponents, usageToSandpackFiles } from "./usage";
 
+export type {
+  ScreenshotCapture,
+  ScreenshotCaptureContext,
+  ScreenshotExample,
+  ScreenshotOptions
+} from "@razorwind/core";
 export {
   buildUsageFromComponents,
   flattenTokens,

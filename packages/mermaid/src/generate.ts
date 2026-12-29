@@ -21,12 +21,14 @@ import type { Schema } from "@razorwind/core/schema";
 import {
   createDocument,
   isObject,
+  requestScreenshots,
   resolveSchemaIdentity,
   slugifyThemeName,
   themeDisplayName
 } from "@razorwind/core/utils";
 import { joinPaths } from "@stryke/path/join";
 import ColorImport from "colorjs.io";
+import { mermaidScreenshots } from "./screenshots";
 import type { MermaidPluginOptions, MermaidTheme } from "./types";
 
 const PLUGIN_META = { name: "razorwind-mermaid" } as const;
@@ -263,6 +265,17 @@ export function generateMermaidTheme(
       }),
     "markdown"
   );
+
+  requestScreenshots(documents, {
+    plugin: "mermaid",
+    screenshots: options.screenshots,
+    guide: joinPaths(outputPath, "INSTALL.md"),
+    provider: mermaidScreenshots,
+    themes: themeMeta.map(theme => ({
+      displayName: theme.displayName,
+      documents: [joinPaths(outputPath, theme.fileName)]
+    }))
+  });
 
   return documents;
 }
