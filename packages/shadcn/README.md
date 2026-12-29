@@ -106,7 +106,7 @@ export default defineConfig({
 | `name`         | —                 | Registry `name` field written into `registry.json`       |
 | `homepage`     | —                 | Registry `homepage` field written into `registry.json`   |
 | `installGuide` | Generated steps   | Override body for the generated `INSTALL.md`             |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Set `{ css }` to your theme's CSS text to save a PNG of the `button` component, or another `component`, and add it to `INSTALL.md`. See [Capture theme screenshots](../core/docs/guides/screenshots.md) |
 
 ## Development
 

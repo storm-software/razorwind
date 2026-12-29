@@ -38,9 +38,13 @@ import { readFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { renderInstallMd } from "./install";
+import { checkPreview, shadcnScreenshots } from "./screenshots";
 import type { ShadcnGeneratePluginOptions } from "./types";
 
-export type { ShadcnGeneratePluginOptions } from "./types";
+export type {
+  ShadcnGeneratePluginOptions,
+  ShadcnScreenshotOptions
+} from "./types";
 
 export type {
   ScreenshotCapture,
@@ -501,7 +505,8 @@ export async function generateRegistryJson(
     prepareRegistryComponents(spec.components, options.localDependencyScopes),
     cwd ?? process.cwd()
   );
-  const content = `${JSON.stringify(renderRegistryJson(components, registryOptions, cwd), null, 2)}\n`;
+  const registry = renderRegistryJson(components, registryOptions, cwd);
+  const content = `${JSON.stringify(registry, null, 2)}\n`;
   const installBody =
     options.installGuide ??
     renderInstallMd({
@@ -527,10 +532,17 @@ export async function generateRegistryJson(
     )
   };
 
+  const { screenshots } = options;
+  const settings = typeof screenshots === "object" ? screenshots : {};
+  const root = cwd ?? process.cwd();
+  if (screenshots && !settings.capture) {
+    checkPreview(registry, settings, root);
+  }
   requestScreenshots(documents, {
     plugin: "shadcn",
-    screenshots: options.screenshots,
+    screenshots,
     guide: installPath,
+    provider: shadcnScreenshots(root, settings),
     themes: [
       {
         displayName: identity.title ?? "shadcn",

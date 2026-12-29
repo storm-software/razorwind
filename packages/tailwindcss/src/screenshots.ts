@@ -20,7 +20,7 @@
 /// <reference lib="dom" />
 
 import type { ScreenshotProvider } from "@razorwind/core";
-import { browserScreenshots } from "@razorwind/core/utils";
+import { browserScreenshots, failOnPageError } from "@razorwind/core/utils";
 import { createRequire } from "node:module";
 
 /** Color names to prefer for the card, in order. */
@@ -101,12 +101,6 @@ function createProvider(color?: string): ScreenshotProvider {
           ? names.replaceAll(/\S+/g, utility => `${prefix}:${utility}`)
           : names;
 
-      // The compiler reports errors as unhandled rejections on the page.
-      const failed = new Promise<never>((_, reject) => {
-        page.on("pageerror", reject);
-      });
-      failed.catch(() => undefined);
-
       await page.setContent(`<!doctype html><meta charset="utf-8">
 <article class="${classes(`m-6 rounded-lg bg-${name} p-6`)}">
   <h1 class="${classes("text-xl font-bold")}">Harbor</h1>
@@ -121,13 +115,13 @@ function createProvider(color?: string): ScreenshotProvider {
         },
         hasImport ? css : `@import "tailwindcss";\n${css}`
       );
-      await page.addScriptTag({ path: script });
-      await Promise.race([
-        page.waitForFunction(
+      // The compiler reports errors as unhandled rejections on the page.
+      await failOnPageError(page, async () => {
+        await page.addScriptTag({ path: script });
+        await page.waitForFunction(
           () => document.querySelector("head > style:not([type])")?.textContent
-        ),
-        failed
-      ]);
+        );
+      });
 
       const active = await page.evaluate(async expected => {
         await document.fonts.ready;

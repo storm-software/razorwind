@@ -99,6 +99,8 @@ Import helpers from `@razorwind/core/utils`.
 | `createDocument` | Build one Power Plant document record. |
 | `requestScreenshots` | Ask for screenshots of the themes in a `generate` result. Returns the image directory, or `undefined` when off. |
 | `browserScreenshots` | Build a screenshot renderer that runs in headless Chromium. |
+| `bundlePreview` | Bundle generated modules in memory for a screenshot page. You supply Vite's `build`. |
+| `failOnPageError` | Reject as soon as a script on the page throws, instead of waiting for the time limit. |
 | `cssVarPrefixFromName` | Derive a prefix from a schema name. |
 | `escapeMdx` | Escape text for MDX. |
 | `slugifyThemeName`, `themeDisplayName`, `titleCase` | Format theme labels and file names. |

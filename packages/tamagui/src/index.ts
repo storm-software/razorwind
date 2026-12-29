@@ -99,5 +99,6 @@ export type {
 export default definePlugin((options?: TamaguiPluginOptions) => ({
   name: "tamagui",
   themeGeneration: "combined",
-  generate: async spec => generateTamaguiConfig(spec, options ?? {})
+  generate: async (spec, config) =>
+    generateTamaguiConfig(spec, options ?? {}, config.cwd)
 }));

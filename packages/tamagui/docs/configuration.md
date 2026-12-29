@@ -24,7 +24,7 @@ Declared in `tamagui/src/types.ts`.
 | `includeTypes` | No | `TokenType[]` | Restrict generated token rows to these DTCG `$type` values. When omitted, all supported types are included. |
 | `includeTypeAugmentation` | No | `boolean` | Include a TypeScript module augmentation so `$` token autocomplete picks up generated tokens. Default: true |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Tamagui wiring steps are generated for the output config file. |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| ScreenshotOptions` | Save a PNG of a card in each theme and show it in `INSTALL.md`. Needs `playwright-core`, `vite`, `react` and `react-dom`. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
 
 ### `TamaguiEslintPluginOptions`
 

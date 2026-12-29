@@ -22,6 +22,7 @@ export function isObject(value: unknown): value is Record<string, unknown> {
   return isObjectFn(value);
 }
 
+export { bundlePreview, type PreviewBundle } from "./bundle-preview";
 export { cssVarPrefixFromName } from "./css-var-prefix";
 export { escapeMdx } from "./escape-mdx";
 export {
@@ -54,7 +55,11 @@ export {
   type SchemaIdentity,
   type SchemaIdentityOverrides
 } from "./schema-identity";
-export { browserScreenshots, requestScreenshots } from "./screenshots";
+export {
+  browserScreenshots,
+  failOnPageError,
+  requestScreenshots
+} from "./screenshots";
 export { slugifyThemeName } from "./slugify-theme-name";
 export { themeDisplayName, type ThemeNamed } from "./theme-display-name";
 export {

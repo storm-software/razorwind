@@ -39,6 +39,21 @@ export interface ShadcnExtractPluginOptions {
   configFile?: string;
 }
 
+/** Screenshot settings for the shadcn generate plugin. */
+export interface ShadcnScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Registry component the built-in renderer shows. It must render with text children and no other props.
+   *
+   * @defaultValue `"button"`
+   */
+  component?: string;
+
+  /**
+   * Text of your Tailwind CSS theme, such as the contents of `globals.css`. Required for the built-in renderer, because the registry has no colors. Imports other than `tailwindcss`, and Tailwind plugins, are not supported.
+   */
+  css?: string;
+}
+
 /**
  * Options for the Razorwind shadcn generate plugin.
  */
@@ -78,9 +93,9 @@ export interface ShadcnGeneratePluginOptions {
   /**
    * Save PNG previews of the components and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Pass an object with your theme's `css` to capture the `button` component, or another `component`. The built-in renderer runs the component's source with your project's packages, so only use it with code you trust. It needs `@tailwindcss/browser`, `playwright-core`, `vite`, `react` and `react-dom`, and a Chromium installed by Playwright.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | ShadcnScreenshotOptions;
 }

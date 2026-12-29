@@ -33,6 +33,7 @@ import type { TamaguiFontDef } from "./fonts";
 import { collectTamaguiFonts, fontVarName, renderCreateFont } from "./fonts";
 import { toLiteral } from "./format";
 import { renderInstallMd } from "./install";
+import { tamaguiScreenshots } from "./screenshots";
 import type {
   FlatToken,
   TamaguiAnimationDriver,
@@ -1876,7 +1877,8 @@ export { renderInstallMd };
  */
 export function generateTamaguiConfig(
   spec: Schema,
-  options: TamaguiPluginOptions = {}
+  options: TamaguiPluginOptions = {},
+  cwd: string = process.cwd()
 ): GeneratorFunctionResult<Schema, TamaguiPluginOptions> {
   const hasTokens = spec.tokens && Object.keys(spec.tokens).length > 0;
   const hasFonts = spec.fonts && Object.keys(spec.fonts).length > 0;
@@ -1918,15 +1920,19 @@ export function generateTamaguiConfig(
     plugin: "tamagui",
     screenshots: options.screenshots,
     guide: installPath,
-    themes: resolveTokenSets(spec.tokens ?? {}).map(({ id }) =>
-      id === "default"
-        ? { displayName: title, documents: [outputPath] }
-        : {
-            displayName: `${title} (${titleCase(id)})`,
-            member: id,
-            documents: [outputPath]
-          }
-    )
+    provider: tamaguiScreenshots(cwd),
+    // Shared and variant sets (`base`, `darkDimmed`) are not themes in the config.
+    themes: resolveTokenSets(spec.tokens ?? {})
+      .filter(({ id }) => isLightThemeId(id) || isDarkThemeId(id))
+      .map(({ id }) =>
+        id === "default"
+          ? { displayName: title, documents: [outputPath] }
+          : {
+              displayName: `${title} (${titleCase(id)})`,
+              member: id,
+              documents: [outputPath]
+            }
+      )
   });
 
   return documents;

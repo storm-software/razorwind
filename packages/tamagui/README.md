@@ -165,7 +165,7 @@ Every capitalized JSX component is linted by default; pass `components: ["View",
 | `shorthands`    | `@tamagui/shorthands/v5`                    | Extra shorthands, merged over the v5 defaults     |
 | `includeTypes`  | All types                                   | Same token `$type` filter as the config generator |
 | `installGuide`  | Generated                                   | Override body for the generated `INSTALL.md`      |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG of a card in each theme and add it to `INSTALL.md`. Needs `playwright-core`, `vite`, `react` and `react-dom`. See [Capture theme screenshots](../core/docs/guides/screenshots.md) |
 
 ### Building
 

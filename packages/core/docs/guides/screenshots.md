@@ -12,8 +12,9 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 
 | Plugins                                                                 | What you need                                                             |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `shiki`, `mermaid`, `scalar`, `tailwindcss`                             | `screenshots: true`. The renderer is built in.                            |
-| `sandpack`, `storybook`, `maplibre`, `tamagui`, `shadcn`                | A `capture` function that renders a component, story or map from your app |
+| `shiki`, `mermaid`, `scalar`, `tailwindcss`, `tamagui` | `screenshots: true`. The renderer is built in. |
+| `shadcn` | `screenshots: { css }` with the text of your theme's CSS. The renderer is built in. |
+| `sandpack`, `storybook`, `maplibre` | A `capture` function that renders a component, story or map from your app |
 | `vsce`, `cursor`, `zed`, `notepad-plus-plus`                            | A `capture` function that opens the editor with a temporary profile       |
 | `ghostty`, `zsh`, `shell-shock`                                         | A `capture` function that opens a temporary terminal session              |
 | `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
@@ -47,8 +48,29 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `mermaid` | `flowchart`, `sequence` | `mermaid` |
 | `scalar` | `reference`, `light`, `dark` | `@scalar/api-reference` |
 | `tailwindcss` | `card` | `@tailwindcss/browser` |
+| `tamagui` | `card` | `vite`, `react`, `react-dom`, and the Tamagui packages your config imports |
+| `shadcn` | `button`, or the name of your `component` | `@tailwindcss/browser`, `vite`, `react`, `react-dom` |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
+
+For shadcn, pass the CSS that holds your theme, because the registry has no colors. Set `component` to show something other than `button`:
+
+```ts
+import { readFile } from "node:fs/promises";
+
+shadcn({
+  screenshots: {
+    component: "badge",
+    css: await readFile("src/globals.css", "utf8")
+  }
+});
+```
+
+- The component must work with only text inside it.
+- Its source must be in your project. `@/` imports resolve from `src/`, then from the project root.
+- The CSS can import `tailwindcss` only. Other imports, such as `tw-animate-css`, and Tailwind plugins stop the capture with an error.
+
+The `tamagui` and `shadcn` renderers run your config and component source in the browser, using the packages installed in your project. Only turn them on for code you trust. Your Vite, PostCSS and `.env` files are not loaded.
 
 ## Render a web component
 
@@ -107,8 +129,6 @@ Other web targets need the same steps: load the text in `files`, because the gen
 
 | Plugin | How to render it |
 | --- | --- |
-| `tamagui` | Bundle the config with a small React entry. See the [tested example](../../../tamagui/tests/fixtures/capture-card.ts). |
-| `shadcn` | Bundle a component from the registry and add your Tailwind theme. See the [tested example](../../../shadcn/tests/fixtures/capture-button.ts). |
 | `sandpack` | Pass the JSON to `SandpackProvider` and render `SandpackCodeEditor`, which works offline. |
 | `maplibre` | Pass the JSON as `style` and add a local GeoJSON source. MapLibre 6 also needs `setWorkerUrl`. |
 | `storybook` | Set the theme in `.storybook/manager.js`, run `storybook build`, and open the result from a local server. |
@@ -233,7 +253,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 
 | Status | Plugins |
 | --- | --- |
-| Built-in renderer, covered by tests | `shiki`, `mermaid`, `scalar`, `tailwindcss` |
-| `capture` example, covered by tests | `tailwindcss`, `tamagui`, `shadcn` |
+| Built-in renderer, covered by tests | `shiki`, `mermaid`, `scalar`, `tailwindcss`, `tamagui`, `shadcn` |
+| `capture` example, covered by tests | `tailwindcss` |
 | `capture` only, theme checked by hand in the real app on Linux | `vsce`, `cursor`, `zed`, `ghostty`, `zsh`, `chrome`, `vivaldi`, `thunderbird`, `sandpack`, `maplibre`, `storybook` |
 | `capture` only, not yet checked in the real app | `shell-shock`, `notepad-plus-plus` |

@@ -20,9 +20,7 @@
   },
   "license": "Apache-2.0",
   "private": false,
-  "files": [
-    "dist"
-  ],
+  "files": ["dist"],
   "keywords": [
     "shadcn",
     "razorwind",
@@ -94,6 +92,30 @@
     "yaml": "catalog:",
     "zod": "catalog:"
   },
+  "peerDependencies": {
+    "@tailwindcss/browser": "^4.3.5",
+    "playwright-core": ">=1.66",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "vite": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "@tailwindcss/browser": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
     "@tailwindcss/browser": "catalog:",
@@ -101,7 +123,8 @@
     "playwright-core": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite": "catalog:"
   },
   "publishConfig": {
     "access": "public"

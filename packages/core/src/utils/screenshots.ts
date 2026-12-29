@@ -314,3 +314,21 @@ export function browserScreenshots<TPage, TAssets>(options: {
     }
   };
 }
+
+/**
+ * Run `work`, and reject at once if a script on the page throws.
+ *
+ * Without it, a broken scene only fails when the capture times out.
+ */
+export async function failOnPageError<T>(
+  page: {
+    on: (event: "pageerror", listener: (error: Error) => void) => unknown;
+  },
+  work: () => Promise<T>
+): Promise<T> {
+  const failed = new Promise<never>((_, reject) => {
+    page.on("pageerror", reject);
+  });
+
+  return Promise.race([work(), failed]);
+}

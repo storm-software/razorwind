@@ -150,7 +150,7 @@ export interface TamaguiPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * `true` captures the `card` scene in each theme. Pass an object to supply a `capture` function. The built-in renderer runs the generated config with your project's packages. It needs `playwright-core`, `vite`, `react` and `react-dom`, and a Chromium installed by Playwright.
    *
    * @defaultValue `false`
    */
