@@ -144,6 +144,25 @@ describe("preset", () => {
     );
   });
 
+  it("recreates plugins with another output path", async () => {
+    const plugin = preset({
+      plugins: [
+        presetPlugin(cursorRules, { prefix: "acme", outputPath: "rules" })
+      ],
+      mapTheme: () => theme
+    });
+    const [child] = uniquePlugins([plugin]);
+
+    expect(
+      Object.keys(
+        await child!.withOutputPath!("other").generate!(spec, {} as never)
+      )
+    ).toEqual(["other/acme-tokens-color.mdc"]);
+    expect(
+      Object.keys(await child!.generate!(spec, {} as never))
+    ).toEqual(["rules/acme-tokens-color.mdc"]);
+  });
+
   it("runs plugins that do not use mapTheme", async () => {
     const mapTheme = vi.fn(() => theme);
     const plugin = preset({

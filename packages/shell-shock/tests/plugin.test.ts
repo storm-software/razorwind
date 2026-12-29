@@ -16,7 +16,7 @@
 
  ------------------------------------------------------------------- */
 
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -32,6 +32,7 @@ import {
   parseGuidelineMarkdown
 } from "../src/load";
 import { plugin, resolveDesignSystemTheme } from "../src/plugin";
+import { writeCodegenDocuments } from "../src/runtime/codegen";
 import { spec } from "./fixtures";
 
 interface FakeContext {
@@ -199,6 +200,86 @@ describe("plugin hooks", () => {
       mapTheme: () => ({ colors: "#000000", padding: 2 })
     });
     expect(full).toEqual({ colors: "#000000", padding: 2 });
+  });
+});
+
+describe("codegen commands", () => {
+  // `withOutputPath` is what `@razorwind/preset` sets on the plugins it composes.
+  const config = `
+    const create = (name, outputPath) => ({
+      name,
+      generate: spec => ({
+        [outputPath + "/theme"]: {
+          path: outputPath + "/theme",
+          chunks: [{ content: spec.name + " in " + outputPath }]
+        }
+      })
+    });
+    export default {
+      plugins: [
+        create("css", "css"),
+        ...["ghostty", "zsh"].map(name => ({
+          ...create(name, name),
+          withOutputPath: outputPath => create(name, outputPath)
+        }))
+      ]
+    };
+  `;
+
+  async function createRoot() {
+    const root = await mkdtemp(join(tmpdir(), "razorwind-codegen-"));
+    await writeFile(join(root, "razorwind.config.mjs"), config);
+    return root;
+  }
+
+  it("adds a sub-command for each preset plugin", async () => {
+    const context = createContext(await createRoot());
+    await runHooks(plugin({ spec, mcp: false }), context);
+
+    const inputs = context.inputs.filter(i => i.segments[0] === "codegen");
+    expect(inputs.map(i => [i.id, i.path, i.virtual])).toEqual([
+      ["codegen", "codegen", true],
+      ["codegen-ghostty", "codegen/ghostty", false],
+      ["codegen-zsh", "codegen/zsh", false]
+    ]);
+
+    const command =
+      context.files["/project/.shell-shock/entry/codegen/ghostty/command.ts"];
+    expect(command).toContain('from "../../razorwind/codegen-ghostty"');
+    expect(command).toContain("output: string;");
+    expect(
+      context.files["/project/.shell-shock/entry/razorwind/codegen-ghostty.ts"]
+    ).toContain("acme-design-system in __RAZORWIND_OUTPUT__");
+  });
+
+  it("follows the prefix and commands options", async () => {
+    const root = await createRoot();
+    const prefixed = createContext(root);
+    await runHooks(plugin({ spec, prefix: "ds" }), prefixed);
+    expect(prefixed.inputs.map(i => i.id)).toContain("ds-codegen-ghostty");
+
+    for (const commands of [["plan" as const], { codegen: false }]) {
+      const context = createContext(root);
+      await runHooks(plugin({ spec, commands }), context);
+      expect(context.inputs.some(i => i.id.startsWith("codegen"))).toBe(false);
+    }
+  });
+
+  it("writes documents to the output directory", async () => {
+    const root = await mkdtemp(join(tmpdir(), "razorwind-codegen-"));
+    const documents = {
+      "__RAZORWIND_OUTPUT__/INSTALL.md": "See __RAZORWIND_OUTPUT__/theme"
+    };
+
+    expect(
+      await writeCodegenDocuments(documents, "ghostty/$&theme/", root)
+    ).toEqual(["ghostty/$&theme/INSTALL.md"]);
+    expect(
+      await readFile(join(root, "ghostty/$&theme/INSTALL.md"), "utf8")
+    ).toBe("See ghostty/$&theme/theme");
+    await expect(writeCodegenDocuments(documents, "", root)).rejects.toThrow(
+      "--output"
+    );
   });
 });
 

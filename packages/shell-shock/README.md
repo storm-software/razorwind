@@ -61,6 +61,7 @@
 - Map design tokens to a Shell Shock CLI theme (`<name>.theme.json`).
 - Bake the design system into a CLI with search, list, and `analyze-a11y` commands.
 - Expose every command as an MCP tool, and add the server to Claude Code, Cursor, VS Code, Codex, or OpenCode with `mcp init --client`.
+- Generate Ghostty, Zsh, VS Code, and other themes from the CLI with `codegen <plugin>` when the Razorwind config uses `@razorwind/preset`.
 - Map palettes programmatically with `inferPalette` (or `mapShellShockTheme` from `@razorwind/preset`).
 - Read the theme at runtime with `@razorwind/shell-shock/runtime`.
 
@@ -152,6 +153,20 @@ Every command prints JSON (Markdown for `guidelines`) and is exposed as an MCP t
 
 The command is registered as `<mcp command> init`, so it follows `mcp.command`. It's skipped with `mcp: false`, or when the CLI already has a command with that id. `configureMcpClient` and `MCP_CLIENTS` (with each client's `skills` agent) are exported from `@razorwind/shell-shock/runtime` for CLIs that set up clients from their own commands.
 
+### Codegen commands
+
+When the Razorwind config uses [`@razorwind/preset`](../preset), the CLI also gets a `codegen` command with one sub-command per plugin in the preset:
+
+```bash
+acme codegen ghostty --output='ghostty/theme'
+```
+
+`--output` is required and is relative to the working directory. Existing files at the generated paths are overwritten. The command prints the paths it wrote.
+
+The plugins run while the CLI is built, and their output is compiled into it. Rebuild the CLI after changing tokens, `mapTheme`, or plugin options. Unlike `razorwind generate`, the files aren't formatted with Prettier.
+
+The preset is read from the `razorwind.config.*` in `root` (or `configFile`), even when `spec` or `specFile` supplies the design system. If the config exports an array, only its first item is used. Pass `commands: { codegen: false }` to leave the command out.
+
 Search semantics follow the ADS tools: `--limit` is the number of matches **per term**, results are merged by score and de-duplicated, and an empty result returns an error object listing the available names.
 
 The remaining ADS tools are tied to Atlassian-specific content (`atlaskit_*` package catalogs, `ads_migration_guides`, `ads_i18n_conversion_guide`, `ads_get_lint_rules`, `ads_get_a11y_guidelines`, `ads_suggest_a11y_fixes`) or need a headless browser (`ads_analyze_localhost_a11y`) and have no Razorwind-spec-derived equivalent.
@@ -167,7 +182,7 @@ The remaining ADS tools are tied to Atlassian-specific content (`atlaskit_*` pac
 | `themeId`   | first non-shared set | Token set used for the CLI theme when tokens are multi-theme (`light` / `dark`)                                              |
 | `guidelines`| —                    | Extra `GuidelineDocument[]` or Markdown directory (front matter `title` / `keywords`), plus `guidelinesPath` docs            |
 | `prefix`    | —                    | Prefix for every contributed command name (`"ds"` → `ds-search-tokens`)                                                      |
-| `commands`  | all                  | `DesignSystemCommandId[]` or `{ [id]: false }` to restrict the contributed commands                                          |
+| `commands`  | all                  | `DesignSystemCommandId[]` or `{ [id]: false }` to restrict the contributed commands, including `codegen`                     |
 | `mapTheme`  | `inferPalette`       | `(spec) =>` `ShellShockPalette` or full `ThemeUserConfig`                                                                     |
 | `theme`     | —                    | Explicit theme values merged over the mapped theme; `false` skips `@shell-shock/plugin-theme`                                |
 | `mcp`       | `{}`                 | `@shell-shock/plugin-mcp` options (`command`, `include`/`exclude`, `includeTags`/`excludeTags`); `false` skips the MCP server and `mcp init` |

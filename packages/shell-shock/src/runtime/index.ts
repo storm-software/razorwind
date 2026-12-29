@@ -16,6 +16,7 @@
 
  ------------------------------------------------------------------- */
 
+export * from "./codegen";
 export * from "./color";
 export * from "./mcp";
 export * from "./records";

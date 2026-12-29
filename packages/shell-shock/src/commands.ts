@@ -16,8 +16,12 @@
 
  ------------------------------------------------------------------- */
 
+import type { CodegenDocuments } from "./runtime/codegen";
 import type { DesignSystemSnapshot } from "./runtime/records";
-import type { DesignSystemCommandId } from "./types";
+import type {
+  DesignSystemCommandId,
+  ShellShockDesignSystemPluginOptions
+} from "./types";
 
 /** Module specifier the generated commands import runtime helpers from. */
 export const RUNTIME_MODULE = "@razorwind/shell-shock/runtime";
@@ -433,26 +437,73 @@ export const designSystem: DesignSystemSnapshot = Object.freeze(
 }
 
 /**
+ * True when the plugin `commands` option enables the command `id`.
+ */
+export function isCommandEnabled(
+  commands: ShellShockDesignSystemPluginOptions["commands"],
+  id: DesignSystemCommandId
+): boolean {
+  return Array.isArray(commands)
+    ? commands.includes(id)
+    : commands?.[id] !== false;
+}
+
+/**
  * Resolve which commands are enabled from the plugin `commands` option.
  */
 export function selectCommands(
-  commands:
-    | DesignSystemCommandId[]
-    | Partial<Record<DesignSystemCommandId, boolean>>
-    | undefined
+  commands: ShellShockDesignSystemPluginOptions["commands"]
 ): DesignSystemCommand[] {
-  if (!commands) {
-    return DESIGN_SYSTEM_COMMANDS;
-  }
-  if (Array.isArray(commands)) {
-    const ids = new Set(commands);
-
-    return DESIGN_SYSTEM_COMMANDS.filter(command => ids.has(command.id));
-  }
-
-  return DESIGN_SYSTEM_COMMANDS.filter(
-    command => commands[command.id] !== false
+  return DESIGN_SYSTEM_COMMANDS.filter(command =>
+    isCommandEnabled(commands, command.id)
   );
+}
+
+/**
+ * Render the module holding the documents a `codegen` sub-command writes.
+ */
+export function renderCodegenDocumentsModule(
+  documents: CodegenDocuments
+): string {
+  return `${GENERATED_HEADER}
+import type { CodegenDocuments } from "${RUNTIME_MODULE}";
+
+export const documents: CodegenDocuments = JSON.parse(${JSON.stringify(JSON.stringify(documents))});
+`;
+}
+
+/**
+ * Render a `codegen <plugin>` command.
+ */
+export function renderCodegenCommand(context: {
+  /** Relative import specifier for the documents module. */
+  documentsImport: string;
+  /** Razorwind plugin name. */
+  name: string;
+  /** Design-system title for help / tool descriptions. */
+  title: string;
+}): string {
+  return `${GENERATED_HEADER}
+import { writeCodegenDocuments } from "${RUNTIME_MODULE}";
+import { documents } from "${context.documentsImport}";
+
+/**
+ * Options for the \`codegen ${context.name}\` command.
+ */
+export interface CodegenOptions {
+  /**
+   * Directory to write the generated files to, relative to the working directory.
+   */
+  output: string;
+}
+${PRINT_HELPERS}
+/**
+ * Generate the ${context.title} ${context.name} files and print the paths written.
+ */
+export default async function handler(options: CodegenOptions) {
+  print(await writeCodegenDocuments(documents, options.output));
+}
+`;
 }
 
 /**

@@ -76,6 +76,15 @@ export interface Plugin {
   plugins?: Plugin[];
 
   /**
+   * Recreate this plugin with its documents written under `outputPath`.
+   *
+   * Set by `@razorwind/preset` on every plugin it composes. Composite plugins
+   * are flattened during config resolution, so this is also how consumers such
+   * as the `@razorwind/shell-shock` `codegen` command recognize them.
+   */
+  withOutputPath?: (outputPath: string) => Plugin;
+
+  /**
    * Custom file parsers registered with Style Dictionary to load token sources.
    *
    * @see https://styledictionary.com/reference/hooks/parsers/

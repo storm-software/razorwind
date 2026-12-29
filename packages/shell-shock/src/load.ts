@@ -18,12 +18,18 @@
 
 import type { ExecutionContext } from "@power-plant/core";
 import type { Config } from "@razorwind/core";
-import { prepareSpec, resolveConfig } from "@razorwind/core";
+import {
+  generatePluginDocuments,
+  prepareSpec,
+  resolveConfig
+} from "@razorwind/core";
 import type { Schema } from "@razorwind/core/schema";
 import { schema } from "@razorwind/core/schema";
 import { joinPaths } from "@stryke/path/join";
 import { readdir, readFile } from "node:fs/promises";
 import { isAbsolute } from "node:path";
+import type { CodegenDocuments } from "./runtime/codegen";
+import { CODEGEN_OUTPUT } from "./runtime/codegen";
 import type {
   DesignSystemSnapshot,
   GuidelineDocument
@@ -204,4 +210,43 @@ export async function loadDesignSystem(
     await extractSpec(root, options.configFile),
     snapshotOptions
   );
+}
+
+/**
+ * Run each `@razorwind/preset` plugin in the project's Razorwind config against
+ * `spec`, for the `codegen` sub-commands. Returns the documents keyed by plugin
+ * name, or an empty record when the config does not use the preset.
+ *
+ * `mapTheme` is a function in the config, so the plugins run at build time and
+ * the CLI ships their output.
+ */
+export async function loadCodegenDocuments(
+  options: Pick<DesignSystemSourceOptions, "root" | "configFile">,
+  defaultRoot: string,
+  spec: Schema
+): Promise<Record<string, CodegenDocuments>> {
+  const config = await resolveConfig(
+    options.root ? resolvePath(options.root, defaultRoot) : defaultRoot,
+    { configFile: options.configFile, mode: "production" }
+  );
+  const result: Record<string, CodegenDocuments> = {};
+
+  for (const plugin of config.plugins) {
+    if (!plugin.withOutputPath) {
+      continue;
+    }
+
+    const documents = await generatePluginDocuments(spec, {
+      ...config,
+      plugins: [plugin.withOutputPath(CODEGEN_OUTPUT)]
+    });
+    result[plugin.name] = Object.fromEntries(
+      Object.entries(documents).map(([key, document]) => [
+        document.path || key,
+        (document.chunks ?? []).map(chunk => chunk.content ?? "").join("")
+      ])
+    );
+  }
+
+  return result;
 }

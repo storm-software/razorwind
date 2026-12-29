@@ -16,7 +16,7 @@
 
  ------------------------------------------------------------------- */
 
-import { resolveSchemaIdentity } from "@razorwind/core/utils";
+import { resolveSchemaIdentity, titleCase } from "@razorwind/core/utils";
 import type { CommandConfig, Context } from "@shell-shock/core";
 import type { McpPluginContext } from "@shell-shock/plugin-mcp";
 import { plugin as mcp } from "@shell-shock/plugin-mcp";
@@ -27,14 +27,19 @@ import { defu } from "defu";
 import { isAbsolute } from "node:path";
 import type { Plugin } from "powerlines";
 import {
+  isCommandEnabled,
+  renderCodegenCommand,
+  renderCodegenDocumentsModule,
   renderMcpInitCommand,
   renderSnapshotModule,
   selectCommands,
   SHARED_DIRECTORY,
   SNAPSHOT_MODULE
 } from "./commands";
-import { loadDesignSystem } from "./load";
+import { loadCodegenDocuments, loadDesignSystem } from "./load";
+import type { CodegenDocuments } from "./runtime/codegen";
 import type { DesignSystemSnapshot } from "./runtime/records";
+import { createSnapshot } from "./snapshot";
 import { inferPalette, resolveTheme } from "./theme";
 import type {
   ShellShockDesignSystemPluginOptions,
@@ -48,6 +53,7 @@ export {
 } from "./commands";
 export {
   extractSpec,
+  loadCodegenDocuments,
   loadDesignSystem,
   loadGuidelines,
   parseGuidelineMarkdown
@@ -133,12 +139,84 @@ async function addMcpInitCommand(
 }
 
 /**
+ * Register the `codegen` group with one sub-command per `@razorwind/preset` plugin.
+ */
+async function addCodegenCommands(
+  context: Context,
+  parent: string,
+  codegen: Record<string, CodegenDocuments>,
+  title: string
+) {
+  const names = Object.keys(codegen);
+  if (names.length === 0) {
+    return;
+  }
+
+  const shared = { icon: "🏗", alias: [], tags: ["Design System", "Codegen"] };
+
+  if (!context.inputs.some(input => input.id === parent)) {
+    context.inputs.push({
+      ...shared,
+      id: parent,
+      name: parent,
+      path: parent,
+      segments: [parent],
+      title: "Codegen",
+      description: `Commands for generating ${title} themes and files for other tools.`,
+      virtual: true,
+      entry: { file: joinPaths(context.entryPath, parent, "index.ts") }
+    });
+  }
+
+  for (const name of names) {
+    const id = `${parent}-${name}`;
+    if (context.inputs.some(input => input.id === id)) {
+      context.info(
+        `The \`${parent} ${name}\` command already exists in the commands list. If you would like it to be managed by the \`@razorwind/shell-shock\` package, please remove or rename the existing command.`
+      );
+      continue;
+    }
+
+    const file = joinPaths(context.entryPath, parent, name, "command.ts");
+    await context.fs.write(
+      joinPaths(context.entryPath, SHARED_DIRECTORY, `codegen-${name}.ts`),
+      renderCodegenDocumentsModule(codegen[name]!)
+    );
+    await context.fs.write(
+      file,
+      renderCodegenCommand({
+        documentsImport: `../../${SHARED_DIRECTORY}/codegen-${name}`,
+        name,
+        title
+      })
+    );
+
+    context.inputs.push({
+      ...shared,
+      id,
+      name,
+      path: `${parent}/${name}`,
+      segments: [parent, name],
+      title: `Codegen - ${titleCase(name)}`,
+      description: `Generate the ${title} files of the \`${name}\` Razorwind plugin in the --output directory.`,
+      virtual: false,
+      entry: {
+        file: joinPaths(context.entryPath, parent, name, "index.ts"),
+        input: { file }
+      }
+    });
+  }
+}
+
+/**
  * Shell Shock plugin that exposes a Razorwind design system through the CLI.
  *
  * - Themes the CLI from the design tokens via `@shell-shock/plugin-theme`
  * - Adds design-system commands (`search-tokens`, `list-components`, `plan`,
  *   `guidelines`, `analyze-a11y`, …) whose responses are built from the
  *   extracted spec
+ * - Adds `codegen <plugin> --output <dir>` for each plugin composed by
+ *   `@razorwind/preset`, when the Razorwind config uses it
  * - Exposes those commands as MCP tools via `@shell-shock/plugin-mcp`
  *
  * The design system is loaded once at build time from `spec`, `specFile`
@@ -164,7 +242,26 @@ export const plugin = <
 >(
   options: ShellShockDesignSystemPluginOptions = {}
 ): Plugin<TContext>[] => {
-  let loaded: Promise<DesignSystemSnapshot> | undefined;
+  const loadAll = async (root: string) => {
+    // Codegen plugins may embed component and icon sources, so load the full
+    // spec and strip file contents only from the baked snapshot.
+    const full = await loadDesignSystem(
+      { ...options, stripFileContents: false },
+      root
+    );
+
+    return {
+      snapshot: createSnapshot(full.spec, {
+        stripFileContents: options.stripFileContents,
+        guidelines: full.guidelines
+      }),
+      codegen: isCommandEnabled(options.commands, "codegen")
+        ? await loadCodegenDocuments(options, root, full.spec)
+        : {}
+    };
+  };
+
+  let loaded: ReturnType<typeof loadAll> | undefined;
   const load = async (context: { options: { root: string; cwd?: string } }) => {
     // Powerlines reports a workspace-relative project root; anchor it to the
     // execution cwd so design-system paths resolve from the CLI project.
@@ -172,7 +269,7 @@ export const plugin = <
       ? context.options.root
       : joinPaths(context.options.cwd ?? process.cwd(), context.options.root);
 
-    loaded ??= loadDesignSystem(options, root);
+    loaded ??= loadAll(root);
     return loaded;
   };
 
@@ -185,7 +282,7 @@ export const plugin = <
   plugins.push({
     name: "razorwind/shell-shock",
     async config() {
-      const snapshot = await load(this);
+      const { snapshot } = await load(this);
       if (options.theme === false) {
         return {};
       }
@@ -199,7 +296,7 @@ export const plugin = <
       };
     },
     async configResolved() {
-      const snapshot = await load(this);
+      const { snapshot, codegen } = await load(this);
       const title =
         resolveSchemaIdentity(snapshot.spec).title ?? "design system";
       const commands = selectCommands(options.commands);
@@ -255,6 +352,13 @@ export const plugin = <
         };
         this.inputs.push(input);
       }
+
+      await addCodegenCommands(
+        this,
+        options.prefix ? `${options.prefix}-codegen` : "codegen",
+        codegen,
+        title
+      );
 
       if (options.mcp !== false) {
         await addMcpInitCommand(this, options.mcp, snapshot);

@@ -195,6 +195,9 @@ export interface DesignSystemSourceOptions {
 /**
  * Identifiers of the design-system commands contributed by the Shell Shock
  * plugin. Each becomes an MCP tool through `@shell-shock/plugin-mcp`.
+ *
+ * `codegen` is a group with one sub-command per `@razorwind/preset` plugin. It
+ * is only added when the Razorwind config uses the preset.
  */
 export type DesignSystemCommandId =
   | "search-tokens"
@@ -207,7 +210,8 @@ export type DesignSystemCommandId =
   | "list-fonts"
   | "plan"
   | "guidelines"
-  | "analyze-a11y";
+  | "analyze-a11y"
+  | "codegen";
 
 /**
  * Options for the Shell Shock plugin exported from

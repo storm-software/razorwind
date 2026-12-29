@@ -173,10 +173,8 @@ function mapPluginTheme(pluginName: string, theme: PresetTheme): unknown {
 
 function createPlugins(options: PresetPluginOptions): Plugin[] {
   const cache = new WeakMap<object, PresetTheme>();
-  const plugins: Plugin[] = [];
 
-  for (const input of options.plugins) {
-    const entry = isPresetPlugin(input) ? input : { factory: input };
+  const createPlugin = (entry: PresetPlugin, outputPath?: string): Plugin => {
     let plugin: Plugin;
 
     // eslint-disable-next-line prefer-const
@@ -186,6 +184,7 @@ function createPlugins(options: PresetPluginOptions): Plugin[] {
       ) => Plugin
     )({
       ...entry.options,
+      ...(outputPath === undefined ? {} : { outputPath }),
       mapTheme: (tokens: Tokens | Record<string, Tokens>) => {
         const mappedTheme = getMappedTheme(options.mapTheme, cache, tokens);
 
@@ -198,10 +197,16 @@ function createPlugins(options: PresetPluginOptions): Plugin[] {
         `@razorwind/preset plugin "${plugin.name}" must define generate()`
       );
     }
-    plugins.push(plugin);
-  }
 
-  return plugins;
+    return {
+      ...plugin,
+      withOutputPath: path => createPlugin(entry, path)
+    };
+  };
+
+  return options.plugins.map(input =>
+    createPlugin(isPresetPlugin(input) ? input : { factory: input })
+  );
 }
 
 /**
