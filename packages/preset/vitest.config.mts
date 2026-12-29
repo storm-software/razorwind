@@ -12,6 +12,11 @@ export default defineConfig(() => ({
     alias: {
       "@razorwind/core/plugin": resolve(coreSrc, "plugin.ts"),
       "@razorwind/core/schema": resolve(coreSrc, "schema/index.ts"),
+      "@razorwind/core/utils": resolve(coreSrc, "utils/index.ts"),
+      "@razorwind/cursor-rules": resolve(
+        rootDir,
+        "../cursor-rules/src/index.ts"
+      ),
       "@razorwind/core": resolve(coreSrc, "plugin.ts")
     }
   },

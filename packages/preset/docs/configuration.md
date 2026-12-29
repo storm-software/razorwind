@@ -18,3 +18,5 @@ Declared in `preset/src/types.ts`.
 `mapTheme` must return a `PresetTheme` object. Required fields are `name`, `appearance` (`light` or `dark`), and `primary`. Optional roles include `secondary`, `success`, `error`, `warning`, `muted`, `border`, `selection`, `cursor`, and font fields.
 
 Supported plugin names are `chrome`, `cursor`, `ghostty`, `maplibre`, `mermaid`, `notepad-plus-plus`, `sandpack`, `scalar`, `shell-shock`, `shiki`, `storybook`, `thunderbird`, `vivaldi`, `vsce`, `zed`, and `zsh`.
+
+`@razorwind/cursor-rules` can be listed too. It reads the whole schema, so it needs no adapter and never calls `mapTheme`. Use `presetPlugin(cursorRules, options)` to set its options.

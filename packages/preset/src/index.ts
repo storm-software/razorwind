@@ -78,8 +78,11 @@ export type {
 
 /**
  * Attach non-`mapTheme` options to a plugin selected by {@link preset}.
+ *
+ * Plugins that read the schema instead of a theme, such as
+ * `@razorwind/cursor-rules`, ignore the shared `mapTheme`.
  */
-export function presetPlugin<TOptions extends { mapTheme?: unknown }>(
+export function presetPlugin<TOptions extends object>(
   factory: (options?: TOptions) => Plugin,
   options?: Omit<TOptions, "mapTheme">
 ): PresetPlugin {

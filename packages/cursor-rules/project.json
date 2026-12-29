@@ -1,0 +1,19 @@
+{
+  "name": "cursor-rules",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/cursor-rules/src",
+  "tags": ["platform:node"],
+  "targets": {
+    "test": {
+      "executor": "@nx/vitest:test",
+      "options": {
+        "configFile": "packages/cursor-rules/vitest.config.mts"
+      }
+    },
+    "nx-release-publish": {
+      "executor": "@storm-software/workspace-tools:npm-publish",
+      "dependsOn": ["build", "prepare-publish-manifest", "^nx-release-publish"]
+    }
+  }
+}

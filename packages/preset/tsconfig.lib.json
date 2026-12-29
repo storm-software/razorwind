@@ -9,6 +9,7 @@
     { "path": "../chrome/tsconfig.lib.json" },
     { "path": "../core/tsconfig.lib.json" },
     { "path": "../cursor/tsconfig.lib.json" },
+    { "path": "../cursor-rules/tsconfig.lib.json" },
     { "path": "../ghostty/tsconfig.lib.json" },
     { "path": "../maplibre/tsconfig.lib.json" },
     { "path": "../mermaid/tsconfig.lib.json" },

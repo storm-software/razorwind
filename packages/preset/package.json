@@ -64,6 +64,7 @@
   },
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
+    "@razorwind/cursor-rules": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "^6.0.3"
   },

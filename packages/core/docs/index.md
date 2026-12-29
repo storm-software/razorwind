@@ -38,6 +38,7 @@ The filled steps are plugin hooks. The outlined steps belong to core.
 | [`@razorwind/docgen`](../../docgen/docs/index.md) | Write MDX token and component docs. |
 | [`@razorwind/storybook`](../../storybook/docs/index.md) | Write Storybook MDX token blocks. |
 | [`@razorwind/llms`](../../llms/docs/index.md) | Write `llms.txt` files. |
+| [`@razorwind/cursor-rules`](../../cursor-rules/docs/index.md) | Write Cursor rules for AI agents. |
 | [`@razorwind/json-render`](../../json-render/docs/index.md) | Write a json-render catalog. |
 | [`@razorwind/shadcn`](../../shadcn/docs/index.md) | Write or read a shadcn registry. |
 | [`@razorwind/eslint`](../../eslint/docs/index.md) | Write an ESLint plugin from the schema. |

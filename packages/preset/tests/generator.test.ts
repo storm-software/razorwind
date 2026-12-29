@@ -1,3 +1,4 @@
+import cursorRules from "@razorwind/cursor-rules";
 import type { Plugin } from "@razorwind/core/plugin";
 import type { Schema, Tokens } from "@razorwind/core/schema";
 import { describe, expect, it, vi } from "vitest";
@@ -141,6 +142,24 @@ describe("preset", () => {
         mapTheme: expect.any(Function)
       })
     );
+  });
+
+  it("runs plugins that do not use mapTheme", async () => {
+    const mapTheme = vi.fn(() => theme);
+    const plugin = preset({
+      plugins: [presetPlugin(cursorRules, { prefix: "acme" })],
+      mapTheme
+    });
+
+    const documents = await plugin.plugins![0]!.generate!(spec, {
+      cwd: "/repo"
+    } as never);
+
+    expect(plugin.plugins![0]!.themeGeneration).toBe("combined");
+    expect(Object.keys(documents)).toEqual([
+      ".cursor/rules/acme-tokens-color.mdc"
+    ]);
+    expect(mapTheme).not.toHaveBeenCalled();
   });
 
   it("rejects plugins without a preset theme adapter", () => {
