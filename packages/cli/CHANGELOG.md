@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - CLI
 
+## [0.0.56](https://github.com/storm-software/razorwind/releases/tag/cli%400.0.56) (12/30/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.55](https://github.com/storm-software/razorwind/releases/tag/cli%400.0.55) (12/29/2026)
 
 ### Updated Dependencies

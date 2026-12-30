@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Nx
 
+## [0.0.113](https://github.com/storm-software/razorwind/releases/tag/nx%400.0.113) (12/30/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.112](https://github.com/storm-software/razorwind/releases/tag/nx%400.0.112) (12/29/2026)
 
 ### Updated Dependencies

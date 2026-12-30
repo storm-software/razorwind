@@ -2,6 +2,17 @@
 
 # Changelog for Razorwind - Shell Shock
 
+## [0.0.38](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.38) (12/30/2026)
+
+### Features
+
+- **shell-shock:** Add a built-in screenshot renderer ([aa7c51b8](https://github.com/storm-software/razorwind/commit/aa7c51b8))
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.37](https://github.com/storm-software/razorwind/releases/tag/shell-shock%400.0.37) (12/29/2026)
 
 ### Features

@@ -2,6 +2,21 @@
 
 # Changelog for Razorwind - Vivaldi
 
+## [0.0.65](https://github.com/storm-software/razorwind/releases/tag/vivaldi%400.0.65) (12/30/2026)
+
+### Bug Fixes
+
+- **vivaldi:** Keep theme colors by default ([982a2a14](https://github.com/storm-software/razorwind/commit/982a2a14))
+
+### Features
+
+- **vivaldi:** Add a built-in screenshot renderer ([eb7d9f41](https://github.com/storm-software/razorwind/commit/eb7d9f41))
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.64](https://github.com/storm-software/razorwind/releases/tag/vivaldi%400.0.64) (12/29/2026)
 
 ### Updated Dependencies

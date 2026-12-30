@@ -2,6 +2,28 @@
 
 # Changelog for Razorwind - Core
 
+## [0.0.117](https://github.com/storm-software/razorwind/releases/tag/core%400.0.117) (12/30/2026)
+
+### Bug Fixes
+
+- **monorepo:** Add workspaces screenshot support ([970d93fc](https://github.com/storm-software/razorwind/commit/970d93fc))
+- **core:** Wait for late theme colors in screenshots ([338deba7](https://github.com/storm-software/razorwind/commit/338deba7))
+
+### Features
+
+- **vivaldi:** Add a built-in screenshot renderer ([eb7d9f41](https://github.com/storm-software/razorwind/commit/eb7d9f41))
+- **chrome:** Add a built-in screenshot renderer ([a6e8f6e5](https://github.com/storm-software/razorwind/commit/a6e8f6e5))
+- **shell-shock:** Add a built-in screenshot renderer ([aa7c51b8](https://github.com/storm-software/razorwind/commit/aa7c51b8))
+- **zsh:** Add a built-in screenshot renderer ([174a5afa](https://github.com/storm-software/razorwind/commit/174a5afa))
+- **ghostty:** Add a built-in screenshot renderer ([707c0c43](https://github.com/storm-software/razorwind/commit/707c0c43))
+- **zed:** Add a built-in screenshot renderer ([717fc48f](https://github.com/storm-software/razorwind/commit/717fc48f))
+- **cursor:** Add a built-in screenshot renderer ([7f37130a](https://github.com/storm-software/razorwind/commit/7f37130a))
+- **vsce:** Add a built-in screenshot renderer ([232fd9b6](https://github.com/storm-software/razorwind/commit/232fd9b6))
+- **sandpack,maplibre,storybook:** Add built-in screenshot renderers ([958b77bc](https://github.com/storm-software/razorwind/commit/958b77bc))
+- **tamagui,shadcn:** Add built-in screenshot renderers ([f38b0a33](https://github.com/storm-software/razorwind/commit/f38b0a33))
+- **tailwindcss:** Add a built-in screenshot renderer ([1b525f47](https://github.com/storm-software/razorwind/commit/1b525f47))
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
 ## [0.0.116](https://github.com/storm-software/razorwind/releases/tag/core%400.0.116) (12/29/2026)
 
 ### Features

@@ -2,6 +2,17 @@
 
 # Changelog for Razorwind - Maplibre
 
+## [0.0.17](https://github.com/storm-software/razorwind/releases/tag/maplibre%400.0.17) (12/30/2026)
+
+### Features
+
+- **sandpack,maplibre,storybook:** Add built-in screenshot renderers ([958b77bc](https://github.com/storm-software/razorwind/commit/958b77bc))
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.16](https://github.com/storm-software/razorwind/releases/tag/maplibre%400.0.16) (12/29/2026)
 
 ### Updated Dependencies

@@ -2,6 +2,16 @@
 
 # Changelog for Razorwind - Notepad Plus Plus
 
+## [0.0.91](https://github.com/storm-software/razorwind/releases/tag/notepad-plus-plus%400.0.91) (12/30/2026)
+
+### Features
+
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.90](https://github.com/storm-software/razorwind/releases/tag/notepad-plus-plus%400.0.90) (12/29/2026)
 
 ### Updated Dependencies

@@ -2,6 +2,20 @@
 
 # Changelog for Razorwind - Thunderbird
 
+## [0.0.51](https://github.com/storm-software/razorwind/releases/tag/thunderbird%400.0.51) (12/30/2026)
+
+### Bug Fixes
+
+- **monorepo:** Add workspaces screenshot support ([970d93fc](https://github.com/storm-software/razorwind/commit/970d93fc))
+
+### Features
+
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.50](https://github.com/storm-software/razorwind/releases/tag/thunderbird%400.0.50) (12/29/2026)
 
 ### Updated Dependencies

@@ -2,6 +2,47 @@
 
 # Changelog for Razorwind - Preset
 
+## [0.0.54](https://github.com/storm-software/razorwind/releases/tag/preset%400.0.54) (12/30/2026)
+
+### Bug Fixes
+
+- **monorepo:** Add workspaces screenshot support ([970d93fc](https://github.com/storm-software/razorwind/commit/970d93fc))
+
+### Features
+
+- **vivaldi:** Add a built-in screenshot renderer ([eb7d9f41](https://github.com/storm-software/razorwind/commit/eb7d9f41))
+- **chrome:** Add a built-in screenshot renderer ([a6e8f6e5](https://github.com/storm-software/razorwind/commit/a6e8f6e5))
+- **shell-shock:** Add a built-in screenshot renderer ([aa7c51b8](https://github.com/storm-software/razorwind/commit/aa7c51b8))
+- **zsh:** Add a built-in screenshot renderer ([174a5afa](https://github.com/storm-software/razorwind/commit/174a5afa))
+- **ghostty:** Add a built-in screenshot renderer ([707c0c43](https://github.com/storm-software/razorwind/commit/707c0c43))
+- **zed:** Add a built-in screenshot renderer ([717fc48f](https://github.com/storm-software/razorwind/commit/717fc48f))
+- **cursor:** Add a built-in screenshot renderer ([7f37130a](https://github.com/storm-software/razorwind/commit/7f37130a))
+- **vsce:** Add a built-in screenshot renderer ([232fd9b6](https://github.com/storm-software/razorwind/commit/232fd9b6))
+- **sandpack,maplibre,storybook:** Add built-in screenshot renderers ([958b77bc](https://github.com/storm-software/razorwind/commit/958b77bc))
+- **tailwindcss:** Add a built-in screenshot renderer ([1b525f47](https://github.com/storm-software/razorwind/commit/1b525f47))
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **chrome** to **v0.0.51**
+- Updated **core** to **v0.0.117**
+- Updated **cursor** to **v0.0.92**
+- Updated **cursor-rules** to **v0.0.3**
+- Updated **ghostty** to **v0.0.91**
+- Updated **maplibre** to **v0.0.17**
+- Updated **mermaid** to **v0.0.7**
+- Updated **notepad-plus-plus** to **v0.0.91**
+- Updated **sandpack** to **v0.0.51**
+- Updated **scalar** to **v0.0.7**
+- Updated **shell-shock** to **v0.0.38**
+- Updated **shiki** to **v0.0.91**
+- Updated **storybook** to **v0.0.117**
+- Updated **thunderbird** to **v0.0.51**
+- Updated **vivaldi** to **v0.0.65**
+- Updated **vsce** to **v0.0.94**
+- Updated **zed** to **v0.0.91**
+- Updated **zsh** to **v0.0.91**
+
 ## [0.0.53](https://github.com/storm-software/razorwind/releases/tag/preset%400.0.53) (12/29/2026)
 
 ### Features

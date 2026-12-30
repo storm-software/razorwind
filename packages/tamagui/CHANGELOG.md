@@ -2,6 +2,17 @@
 
 # Changelog for Razorwind - Tamagui
 
+## [0.0.123](https://github.com/storm-software/razorwind/releases/tag/tamagui%400.0.123) (12/30/2026)
+
+### Features
+
+- **tamagui,shadcn:** Add built-in screenshot renderers ([f38b0a33](https://github.com/storm-software/razorwind/commit/f38b0a33))
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.122](https://github.com/storm-software/razorwind/releases/tag/tamagui%400.0.122) (12/29/2026)
 
 ### Updated Dependencies

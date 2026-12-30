@@ -2,6 +2,18 @@
 
 # Changelog for Razorwind - Tailwindcss
 
+## [0.0.115](https://github.com/storm-software/razorwind/releases/tag/tailwindcss%400.0.115) (12/30/2026)
+
+### Features
+
+- **tamagui,shadcn:** Add built-in screenshot renderers ([f38b0a33](https://github.com/storm-software/razorwind/commit/f38b0a33))
+- **tailwindcss:** Add a built-in screenshot renderer ([1b525f47](https://github.com/storm-software/razorwind/commit/1b525f47))
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.114](https://github.com/storm-software/razorwind/releases/tag/tailwindcss%400.0.114) (12/29/2026)
 
 ### Updated Dependencies

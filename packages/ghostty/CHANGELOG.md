@@ -2,6 +2,18 @@
 
 # Changelog for Razorwind - Ghostty
 
+## [0.0.91](https://github.com/storm-software/razorwind/releases/tag/ghostty%400.0.91) (12/30/2026)
+
+### Features
+
+- **zsh:** Add a built-in screenshot renderer ([174a5afa](https://github.com/storm-software/razorwind/commit/174a5afa))
+- **ghostty:** Add a built-in screenshot renderer ([707c0c43](https://github.com/storm-software/razorwind/commit/707c0c43))
+- **core:** Added screenshots and capture functionality ([54b596d4](https://github.com/storm-software/razorwind/commit/54b596d4))
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.90](https://github.com/storm-software/razorwind/releases/tag/ghostty%400.0.90) (12/29/2026)
 
 ### Updated Dependencies

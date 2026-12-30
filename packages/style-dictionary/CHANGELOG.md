@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Style Dictionary
 
+## [0.0.103](https://github.com/storm-software/razorwind/releases/tag/style-dictionary%400.0.103) (12/30/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.102](https://github.com/storm-software/razorwind/releases/tag/style-dictionary%400.0.102) (12/29/2026)
 
 ### Updated Dependencies

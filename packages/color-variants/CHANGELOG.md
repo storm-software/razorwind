@@ -2,6 +2,12 @@
 
 # Changelog for Razorwind - Color Variants
 
+## [0.0.95](https://github.com/storm-software/razorwind/releases/tag/color-variants%400.0.95) (12/30/2026)
+
+### Updated Dependencies
+
+- Updated **core** to **v0.0.117**
+
 ## [0.0.94](https://github.com/storm-software/razorwind/releases/tag/color-variants%400.0.94) (12/29/2026)
 
 ### Updated Dependencies
