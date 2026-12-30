@@ -65,7 +65,7 @@ export async function openDisplay(
     "Xvfb",
     [
       ...["-displayfd", "3", "-screen", "0", "1920x1200x24"],
-      ...["-nolisten", "tcp"],
+      ...["-nocursor", "-nolisten", "tcp"],
       ...(frames ? ["-fbdir", frames] : [])
     ],
     {

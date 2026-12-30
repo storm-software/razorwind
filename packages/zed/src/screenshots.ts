@@ -20,7 +20,11 @@ import type { ScreenshotProvider } from "@razorwind/core";
 import { appScreenshots, TYPESCRIPT_SAMPLE } from "@razorwind/core/utils";
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import type { ZedTheme } from "./types";
+import type { ZedSyntaxStyle, ZedTheme } from "./types";
+
+/** Zed also accepts an alpha channel. Drop it when it is opaque. */
+const opaque = (color: unknown) =>
+  String(color).replace(/^(#[\da-f]{6})ff$/i, "$1");
 
 /** Built-in renderer that opens generated themes in a real Zed window. */
 export function zedScreenshots(executablePath: string): ScreenshotProvider {
@@ -35,6 +39,8 @@ export function zedScreenshots(executablePath: string): ScreenshotProvider {
       const [file] = files;
       const { themes } = JSON.parse(file!.content) as ZedTheme;
       const variant = themes.find(({ name }) => name === theme.member)!;
+      const syntax = variant.style.syntax as
+        Record<string, ZedSyntaxStyle | undefined> | undefined;
       const config = join(root, "config", "zed");
       const project = join(root, "harbor");
       const sample = join(project, "ships.ts");
@@ -62,11 +68,9 @@ export function zedScreenshots(executablePath: string): ScreenshotProvider {
 
       return {
         args: [project, sample],
-        // Zed also accepts an alpha channel. Drop it when it is opaque.
-        background: String(variant.style["editor.background"]).replace(
-          /^(#[\da-f]{6})ff$/i,
-          "$1"
-        ),
+        // Zed colors the code after it shows the text.
+        accents: [syntax?.keyword?.color, syntax?.string?.color].map(opaque),
+        background: opaque(variant.style["editor.background"]),
         env: {
           GPUI_X11_SCALE_FACTOR: "2",
           // Set it when the driver is not in a standard folder, as on NixOS.

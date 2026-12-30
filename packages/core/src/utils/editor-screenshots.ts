@@ -90,6 +90,7 @@ export function isEditorCovered(): boolean {
 interface EditorPage {
   evaluate: <T>(work: () => T) => Promise<T>;
   screenshot: (options: { animations: "disabled" }) => Promise<Uint8Array>;
+  setDefaultTimeout: (milliseconds: number) => void;
   waitForFunction: <T>(
     work: (options: T) => boolean,
     options: T,
@@ -242,6 +243,9 @@ function createProvider(options: EditorScreenshotOptions): ScreenshotProvider {
               signal.throwIfAborted();
 
               const page = await app.firstWindow();
+              // Only `screenshots.timeout` counts. It closes the app, which ends
+              // every wait, while Playwright would give up after 30 seconds.
+              page.setDefaultTimeout(0);
               await app.evaluate((electron, { height, width }) => {
                 const { BrowserWindow: windows } = electron as {
                   BrowserWindow: {

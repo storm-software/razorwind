@@ -111,6 +111,18 @@ export interface AppLaunch {
   args: readonly string[];
   /** Solid theme color, as `#rrggbb`, that must fill part of the window. */
   background: string;
+  /**
+   * How much of the window it must fill at least.
+   *
+   * @defaultValue `0.1`
+   */
+  share?: number;
+  /**
+   * Theme colors that appear later than the background, such as code colors.
+   *
+   * The picture waits for them, but is still taken when one never shows. Values other than `#rrggbb` are ignored.
+   */
+  accents?: unknown[];
   cwd?: string;
   /** File that the app creates when the scene is complete. */
   ready?: string;
@@ -174,16 +186,24 @@ export function appScreenshots(options: {
 
           return withCleanup(
             async () => {
-              const { args, background, cwd, env, ready } = await prepare(
-                context,
-                root
-              );
+              const {
+                accents = [],
+                args,
+                background,
+                cwd,
+                env,
+                ready,
+                share = 0.1
+              } = await prepare(context, root);
               if (!/^#[\da-f]{6}$/i.test(background)) {
                 throw new Error(
                   `The built-in ${app} renderer checks for the theme's background, which must be a solid color such as #0d1b2a. Received ${JSON.stringify(background)}.`
                 );
               }
               const color = Number.parseInt(background.slice(1), 16);
+              const late = accents
+                .filter(accent => /^#[\da-f]{6}$/i.test(String(accent)))
+                .map(accent => Number.parseInt(String(accent).slice(1), 16));
 
               const frames = join(root, "display");
               await mkdir(frames);
@@ -214,6 +234,7 @@ export function appScreenshots(options: {
               });
 
               // Wait until the theme shows and nothing has moved for a second.
+              // A slow app can pause before the accents, so give those ten seconds.
               let previous: Buffer | undefined;
               for (let unchanged = 0; ;) {
                 await sleep(250, undefined, { signal });
@@ -234,7 +255,11 @@ export function appScreenshots(options: {
                     (count, pixel) => (pixel === color ? count + 1 : count),
                     0
                   );
-                  if (themed > frame.pixels.length / 10) {
+                  if (
+                    themed > frame.pixels.length * share &&
+                    (unchanged >= 40 ||
+                      late.every(accent => frame.pixels.includes(accent)))
+                  ) {
                     return encodePng(frame);
                   }
                 }
