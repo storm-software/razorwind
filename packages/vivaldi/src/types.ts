@@ -125,6 +125,16 @@ export type GenerateVivaldiTheme = (
   tokens: Tokens | Record<string, Tokens>
 ) => VivaldiTheme | VivaldiTheme[] | Record<string, VivaldiTheme>;
 
+/** Screenshot options for the Vivaldi plugin. */
+export interface VivaldiScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Vivaldi program that the built-in renderer opens, such as `/opt/vivaldi/vivaldi-bin`. The `vivaldi` command is a script and does not work.
+   *
+   * Required unless you set `capture`. Linux only.
+   */
+  executablePath?: string;
+}
+
 /**
  * Options for the Razorwind Vivaldi theme generator.
  *
@@ -160,9 +170,9 @@ export interface VivaldiPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `executablePath` to capture the `toolbar` scene in a real Vivaldi window, or supply a `capture` function. The built-in renderer needs Linux, Xvfb and Vivaldi.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | VivaldiScreenshotOptions;
 }

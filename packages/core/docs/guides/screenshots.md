@@ -21,7 +21,8 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 | `zsh` | `screenshots: { terminalPath, ohMyZshPath }` with the paths of your Ghostty program and Oh My Zsh folder. The renderer is built in, for Linux only. |
 | `shell-shock` | `screenshots: { terminalPath, projectPath }` with the paths of your Ghostty program and a folder where Shell Shock is installed. The renderer is built in, for Linux only. |
 | `chrome` | `screenshots: { executablePath }` with the path of your Chrome for Testing program. The renderer is built in, for Linux only. |
-| `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
+| `vivaldi` | `screenshots: { executablePath }` with the path of your Vivaldi program. The renderer is built in, for Linux only. |
+| `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
 
 The groups that need a `capture` function depend on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
 
@@ -64,6 +65,7 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `zsh` | `prompt` | None, but needs Zsh, Oh My Zsh, Git, and everything `ghostty` needs |
 | `shell-shock` | `help` | None, but needs an installed Shell Shock and everything `ghostty` needs |
 | `chrome` | `toolbar` | None, but needs Chrome for Testing and Xvfb on Linux |
+| `vivaldi` | `toolbar` | None, but needs Vivaldi and Xvfb on Linux |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
 
@@ -232,6 +234,22 @@ chrome({
 - The theme needs a `frame` or `toolbar` color. The renderer looks for it to check that Chrome uses your theme.
 - Themes with `images` need a `capture` function, because you add those files yourself after generating.
 - Incognito and inactive window colors are not shown.
+
+## Capture Vivaldi
+
+`vivaldi` opens your theme in the Vivaldi installed on your computer, with two tabs, bookmarks and the start page. It only works on Linux. As with Chrome, the window opens on a private display with a temporary profile and no network access, so your own Vivaldi is not used or changed. It can stay open.
+
+```ts
+vivaldi({
+  mapTheme,
+  screenshots: { executablePath: "/opt/vivaldi/vivaldi-bin" }
+});
+```
+
+- Use the `vivaldi-bin` program. The `vivaldi` command is a script and stops the capture with an error.
+- Install Xvfb, for example with `sudo apt install xvfb`.
+- `colorBg` must be a solid color in the form `#0d1b2a`. The renderer looks for it to check that Vivaldi uses your theme.
+- Themes with a `backgroundImage` need a `capture` function, because you add that file yourself after generating.
 
 ## Render a web component
 
@@ -410,7 +428,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | `ghostty` on macOS | Copy the theme to `$XDG_CONFIG_HOME/ghostty/themes` and set `theme` to its file name in the config. |
 | `zsh` on macOS | Install Oh My Zsh. Point `ZDOTDIR` and `ZSH_CUSTOM` at temporary folders and set `ZSH_THEME`. |
 | `chrome` on macOS or Windows | Start Chrome for Testing with `--user-data-dir` and `--load-extension=<theme folder>`. |
-| `vivaldi` | In the profile's `Preferences`, add the theme to `vivaldi.themes.user`, set `vivaldi.themes.current` to its `id`, and set `vivaldi.theme.schedule.enabled` to `0`. |
+| `vivaldi` on macOS or Windows | In the profile's `Preferences`, add the theme to `vivaldi.themes.user`, set `vivaldi.themes.current` to its `id`, and set `vivaldi.theme.schedule.enabled` to `0`. |
 | `thunderbird` | Zip the theme folder's contents as an `.xpi` and install it with the Marionette command `Addon:Install`. |
 
 ## What has been tested
@@ -425,6 +443,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Built-in renderer, tested with Ghostty 1.4 and Oh My Zsh from December 2026 on Linux | `zsh` |
 | Built-in renderer, tested with Ghostty 1.4 and Shell Shock 0.17.39 on Linux | `shell-shock` |
 | Built-in renderer, tested with Chrome for Testing 161 on Linux | `chrome` |
+| Built-in renderer, tested with Vivaldi 8.3 on Linux | `vivaldi` |
 | `capture` example, covered by tests | `tailwindcss` |
-| `capture` only, theme checked by hand in the real app on Linux | `vivaldi`, `thunderbird` |
+| `capture` only, theme checked by hand in the real app on Linux | `thunderbird` |
 | `capture` only, not yet checked in the real app | `notepad-plus-plus` |

@@ -32,6 +32,7 @@ import type {
   GenerateVivaldiTheme,
   VivaldiBackgroundPosition,
   VivaldiPluginOptions,
+  VivaldiScreenshotOptions,
   VivaldiTheme
 } from "./types";
 
@@ -58,6 +59,7 @@ export type {
   GenerateVivaldiTheme,
   VivaldiBackgroundPosition,
   VivaldiPluginOptions,
+  VivaldiScreenshotOptions,
   VivaldiTheme
 };
 

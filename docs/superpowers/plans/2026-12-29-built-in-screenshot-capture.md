@@ -68,7 +68,7 @@ First prove VS Code using the guide's example. Extract shared staging and cleanu
 | 5 (done, Linux) | `zsh` · `prompt` | Reuse the isolated terminal with a supplied Oh My Zsh installation, temporary ZDOTDIR and ZSH_CUSTOM, generated prompt and deterministic directory. Verify prompt markers and color output. Run only trusted shell themes. |
 | 6 (done, Linux) | `shell-shock` · `help` | Prove a local fixture CLI consumes the emitted theme JSON through the supported runtime. Render fixed help in a terminal and verify themed ANSI output and visible colors. Keep callback support if runtime injection cannot be demonstrated. |
 | 7 (done, Linux) | `chrome` · `toolbar` | Load the generated manifest folder in Chrome for Testing. Check active theme and visible frame and toolbar colors on a local page. |
-| 8 | `vivaldi` · `toolbar` | Seed only temporary Preferences with the generated theme, select its ID and disable scheduling. Verify selection persists and toolbar pixels match. |
+| 8 (done, Linux) | `vivaldi` · `toolbar` | Seed only temporary Preferences with the generated theme, select its ID and disable scheduling. Verify selection persists and toolbar pixels match. |
 | 9 | `thunderbird` · `mail` | Package the generated manifest as a temporary XPI, install via Marionette and show an offline sample mailbox. Confirm active add-on and themed header. |
 | 10 | `notepad-plus-plus` · `editor` | Prove a disposable Windows portable instance loads the emitted XML style and sample file. Verify selected style and syntax colors before enabling the provider. |
 

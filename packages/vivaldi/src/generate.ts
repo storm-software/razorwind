@@ -28,6 +28,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { renderInstallMd, themeDisplayName } from "./install";
+import { vivaldiScreenshots } from "./screenshots";
 import type { VivaldiPluginOptions, VivaldiTheme } from "./types";
 
 const PLUGIN_META = { name: "razorwind-vivaldi" } as const;
@@ -238,9 +239,19 @@ export function generateVivaldiTheme(
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
 
+  const { screenshots } = options;
+  const { capture, executablePath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !executablePath) {
+    throw new Error(
+      "@razorwind/vivaldi screenshots need the Vivaldi installed on your computer. Set screenshots.executablePath to its program, such as /opt/vivaldi/vivaldi-bin, or set screenshots.capture."
+    );
+  }
+
   requestScreenshots(documents, {
     plugin: "vivaldi",
-    screenshots: options.screenshots,
+    screenshots,
+    provider: executablePath ? vivaldiScreenshots(executablePath) : undefined,
     guide: installPath,
     themes: themeMeta.map(theme => ({
       displayName: theme.displayName,
