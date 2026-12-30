@@ -83,7 +83,7 @@ export interface VivaldiTheme {
   colorWindowBg?: string;
   /** Toolbar opacity (0–1). @defaultValue `0.87` */
   alpha?: number;
-  /** UI contrast boost. @defaultValue `5` */
+  /** UI contrast boost. Higher values change the theme colors. @defaultValue `0` */
   contrast?: number;
   /** Corner radius in pixels. @defaultValue `9` */
   radius?: number;

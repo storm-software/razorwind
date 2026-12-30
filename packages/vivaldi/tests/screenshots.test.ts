@@ -34,7 +34,8 @@ const theme = (
   name,
   colorBg: "#1b263b",
   colorFg: "#ffb703",
-  colorAccentBg: "#0d3b2a",
+  // Vivaldi turns it black when the default contrast is not 0.
+  colorAccentBg: "#0d1b2a",
   colorHighlightBg: "#4cc9f0",
   colorWindowBg: "#5a189a",
   ...changes
@@ -130,7 +131,7 @@ describe.skipIf(!browser)("built-in Vivaldi window", () => {
       expect.arrayContaining([
         "#1b263b",
         "#ffb703",
-        "#0d3b2a",
+        "#0d1b2a",
         "#4cc9f0",
         "#5a189a"
       ])

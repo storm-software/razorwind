@@ -146,7 +146,7 @@ export function renderSettingsJson(theme: VivaldiTheme): string {
     colorWindowBg: toVivaldiColor(
       theme.colorWindowBg ?? theme.colorAccentBg ?? theme.colorBg
     ),
-    contrast: theme.contrast ?? 5,
+    contrast: theme.contrast ?? 0,
     dimBlurred: theme.dimBlurred ?? true,
     engineVersion: theme.engineVersion ?? 1,
     id: theme.id ?? randomUUID(),
