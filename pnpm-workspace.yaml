@@ -127,7 +127,9 @@ allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
   core-js: true
+  es5-ext: false
   esbuild: true
   lefthook: true
   nx: true
   unrs-resolver: true
+  vue-demi: false
