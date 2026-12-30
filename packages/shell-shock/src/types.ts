@@ -155,11 +155,27 @@ export interface ShellShockPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `terminalPath` and `projectPath` to capture the `help` scene of a small app built with the theme, or supply a `capture` function. The built-in renderer needs Linux, Xvfb, Ghostty and an installed Shell Shock.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | ShellShockScreenshotOptions;
+}
+
+/** Screenshot options for the Shell Shock theme generator. */
+export interface ShellShockScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Ghostty program that the built-in renderer opens, such as `/usr/bin/ghostty`.
+   *
+   * Required unless you set `capture`. Linux only.
+   */
+  terminalPath?: string;
+  /**
+   * Full path of a folder where Shell Shock is installed. Its `node_modules` is used to build a sample app in a temporary folder.
+   *
+   * Required unless you set `capture`.
+   */
+  projectPath?: string;
 }
 
 /**

@@ -26,9 +26,6 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 
-/** A Zsh theme has no background of its own, so these are fixed. */
-const TERMINAL = "background = #1e1e2e\nforeground = #cdd6f4\n";
-
 /**
  * Types one command at each prompt, so the image shows the prompt after a
  * success, in a changed repository and after an error.
@@ -106,7 +103,6 @@ export function zshScreenshots(
       }
 
       return {
-        theme: TERMINAL,
         command: ["zsh", "-d", "-i"],
         cwd: project,
         env: {

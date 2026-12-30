@@ -236,7 +236,7 @@ Generated files (under `shell-shock/` by default):
 | `snapshot`          | `true`          | Also write `design-system.json`                                        |
 | `stripFileContents` | `true`          | Omit component / icon `files[].content` from the snapshot              |
 | `installGuide`      | —               | Override the generated `INSTALL.md` body                               |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG of the help of a small app built with each theme and add it to `INSTALL.md`. Set `{ terminalPath, projectPath }` to your Ghostty program and a folder where Shell Shock is installed. Needs Linux, Xvfb and software OpenGL. See [Capture theme screenshots](../core/docs/guides/screenshots.md#capture-shell-shock) |
 
 The `@razorwind/preset` package exposes `mapShellShockTheme` so this plugin can be composed with the other theme generators around one shared `PresetTheme`.
 

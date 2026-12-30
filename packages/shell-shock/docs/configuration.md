@@ -20,7 +20,7 @@ Declared in `shell-shock/src/types.ts`.
 | `snapshot` | No | `boolean` | Also write a `design-system.json` snapshot of the extracted spec, for use with the Shell Shock plugin's `specFile` option. Default: true |
 | `stripFileContents` | No | `boolean` | Omit component / icon `files[].content` from the snapshot to keep it small. Usage examples are always retained. Default: true |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| ShellShockScreenshotOptions` | Save a PNG of the help of a small app built with each theme and show it in `INSTALL.md`. Set `{ terminalPath, projectPath }` to your Ghostty program and a folder where Shell Shock is installed, or supply a `capture` function. Needs Linux, Xvfb and software OpenGL. See [Capture theme screenshots](../../core/docs/guides/screenshots.md#capture-shell-shock). Default: `false` |
 
 
 Shell Shock plugin options:

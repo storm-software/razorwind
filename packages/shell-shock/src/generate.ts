@@ -27,6 +27,7 @@ import {
 import { joinPaths } from "@stryke/path/join";
 import type { InstallThemeMeta } from "./install";
 import { renderInstallMd } from "./install";
+import { shellShockScreenshots } from "./screenshots";
 import { createSnapshot } from "./snapshot";
 import { normalizeThemes, resolveTheme, themeName } from "./theme";
 import type { ShellShockPluginOptions, ThemeUserConfig } from "./types";
@@ -140,9 +141,26 @@ export function generateShellShockTheme(
     "markdown"
   );
 
+  const { screenshots } = options;
+  const { capture, projectPath, terminalPath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !(terminalPath && projectPath)) {
+    throw new Error(
+      "@razorwind/shell-shock screenshots need Ghostty and Shell Shock. Set screenshots.terminalPath to the Ghostty program, such as /usr/bin/ghostty, and screenshots.projectPath to a folder where Shell Shock is installed, or set screenshots.capture."
+    );
+  }
+
   requestScreenshots(documents, {
     plugin: "shell-shock",
-    screenshots: options.screenshots,
+    // The sample app takes about 30 seconds to build.
+    screenshots:
+      typeof screenshots === "object" && !capture
+        ? { timeout: 180_000, ...screenshots }
+        : screenshots,
+    provider:
+      terminalPath && projectPath
+        ? shellShockScreenshots(terminalPath, projectPath)
+        : undefined,
     guide: joinPaths(outputPath, "INSTALL.md"),
     themes: meta.map(theme => ({
       id: theme.fileName.replace(/\.theme\.json$/, ""),

@@ -19,7 +19,7 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 | `notepad-plus-plus` | A `capture` function that opens the editor with a temporary profile       |
 | `ghostty` | `screenshots: { executablePath }` with the path of your Ghostty program. The renderer is built in, for Linux only. |
 | `zsh` | `screenshots: { terminalPath, ohMyZshPath }` with the paths of your Ghostty program and Oh My Zsh folder. The renderer is built in, for Linux only. |
-| `shell-shock` | A `capture` function that opens a temporary terminal session              |
+| `shell-shock` | `screenshots: { terminalPath, projectPath }` with the paths of your Ghostty program and a folder where Shell Shock is installed. The renderer is built in, for Linux only. |
 | `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
 
 The groups that need a `capture` function depend on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
@@ -61,6 +61,7 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `zed` | `editor` | None, but needs Zed, Xvfb and a software Vulkan driver on Linux |
 | `ghostty` | `palette` | None, but needs Ghostty, Xvfb and software OpenGL on Linux |
 | `zsh` | `prompt` | None, but needs Zsh, Oh My Zsh, Git, and everything `ghostty` needs |
+| `shell-shock` | `help` | None, but needs an installed Shell Shock and everything `ghostty` needs |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
 
@@ -165,6 +166,43 @@ zsh({
 - `%n`, `%m` and `%M` show sample names, so your login and computer name stay out of the image. Other ways to print them are not replaced, such as `whoami` in `extra`.
 - The terminal always has a dark background, because a Zsh theme does not set one. For a light terminal, use a `capture` function.
 - The theme runs as shell code, so only capture themes you trust.
+
+## Capture Shell Shock
+
+`shell-shock` builds a small command-line app with your theme file and captures its help. The app opens in Ghostty, so set up [Ghostty](#capture-ghostty) first.
+
+The build needs an installed Shell Shock. Version 0.17.39 also needs packages that it does not install itself, so create a folder with this `package.json` and run `npm install --ignore-scripts` in it:
+
+```json
+{
+  "private": true,
+  "dependencies": {
+    "@babel/core": "8.1.9",
+    "@babel/plugin-syntax-typescript": "8.1.5",
+    "@babel/plugin-transform-json-modules": "8.0.1",
+    "@shell-shock/core": "0.17.39",
+    "@shell-shock/preset-cli": "0.9.51",
+    "typescript": "6.0.3"
+  }
+}
+```
+
+Then set `projectPath` to the full path of that folder:
+
+```ts
+shellShock({
+  mapTheme,
+  screenshots: {
+    terminalPath: "/usr/bin/ghostty",
+    projectPath: "/home/me/shell-shock-preview"
+  }
+});
+```
+
+- The app is built in a temporary folder. Nothing in your own Shell Shock project is changed.
+- Each theme takes about 30 seconds, so the default `timeout` is 3 minutes here.
+- The terminal always has a dark background, because a Shell Shock theme does not set one.
+- Help has no tables or dividers, so the image does not show those colors.
 
 ## Render a web component
 
@@ -356,6 +394,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Built-in renderer, tested with Zed 1.32 on Linux | `zed` |
 | Built-in renderer, tested with Ghostty 1.4 on Linux | `ghostty` |
 | Built-in renderer, tested with Ghostty 1.4 and Oh My Zsh from December 2026 on Linux | `zsh` |
+| Built-in renderer, tested with Ghostty 1.4 and Shell Shock 0.17.39 on Linux | `shell-shock` |
 | `capture` example, covered by tests | `tailwindcss` |
 | `capture` only, theme checked by hand in the real app on Linux | `chrome`, `vivaldi`, `thunderbird` |
-| `capture` only, not yet checked in the real app | `shell-shock`, `notepad-plus-plus` |
+| `capture` only, not yet checked in the real app | `notepad-plus-plus` |

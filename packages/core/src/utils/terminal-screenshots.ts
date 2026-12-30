@@ -25,9 +25,18 @@ import type {
 } from "../types/screenshots";
 import { appScreenshots } from "./app-screenshots";
 
+/** Colors for programs that do not set a terminal background. */
+const DEFAULT_THEME = "background = #1e1e2e\nforeground = #cdd6f4\n";
+
 export interface TerminalScene {
-  /** Ghostty theme file. Needs a `background` line such as `#0d1b2a`. */
-  theme: string;
+  /**
+   * Ghostty theme file. Needs a `background` line such as `#0d1b2a`.
+   *
+   * @defaultValue A dark background with light text
+   */
+  theme?: string;
+  /** @defaultValue `16` */
+  fontSize?: number;
   /**
    * Program to run and its arguments. It must create the file
    * `$HOME/ready` when the scene is complete, and then keep running.
@@ -64,7 +73,13 @@ export function terminalScreenshots(options: {
     example: "/usr/bin/ghostty",
     hint: "Ghostty needs OpenGL, so install Mesa's software driver, such as libgl1-mesa-dri on Ubuntu.",
     prepare: async (context, root) => {
-      const { command, cwd, env, theme } = await prepare(context, root);
+      const {
+        command,
+        cwd,
+        env,
+        fontSize = 16,
+        theme = DEFAULT_THEME
+      } = await prepare(context, root);
       const config = join(root, "config", "ghostty");
       await mkdir(join(config, "themes"), { recursive: true });
       await writeFile(join(config, "themes", "preview"), theme);
@@ -76,7 +91,7 @@ export function terminalScreenshots(options: {
           "auto-update = off",
           "background-opacity = 1",
           "cursor-style-blink = false",
-          "font-size = 16",
+          `font-size = ${fontSize}`,
           "gtk-single-instance = false",
           "linux-cgroup = never",
           "shell-integration = none",

@@ -50,6 +50,7 @@ import type {
   ShellShockDesignSystemPluginOptions,
   ShellShockPalette,
   ShellShockPluginOptions,
+  ShellShockScreenshotOptions,
   ShellShockTheme,
   ThemeUserConfig
 } from "./types";
@@ -94,6 +95,7 @@ export type {
   ShellShockDesignSystemPluginOptions,
   ShellShockPalette,
   ShellShockPluginOptions,
+  ShellShockScreenshotOptions,
   ShellShockTheme,
   ThemeUserConfig
 };
