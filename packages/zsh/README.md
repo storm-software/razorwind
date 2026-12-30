@@ -137,7 +137,7 @@ source ~/.zshrc
 | `mapTheme`     | _(required)_     | `(tokens) =>` theme, theme array, or theme record |
 | `outputPath`   | `"zsh-themes"`   | Output directory for theme files                  |
 | `installGuide` | _(generated)_    | Override body for generated `INSTALL.md`          |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG of each prompt in a real Zsh session and add it to `INSTALL.md`. Set `{ terminalPath, ohMyZshPath }` to your Ghostty program and Oh My Zsh folder. Needs Linux, Xvfb and software OpenGL. See [Capture theme screenshots](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `ZshTheme`, an array, or a `Record<string, ZshTheme>`. Each theme needs a `name`. Map token colors into `colors` (`success`, `error`, `directory`, `git`, …). Optional: `displayTime`, `displayContext`, `displayFullCwd`, `arrowIcon`, or a full `prompt` override.
 

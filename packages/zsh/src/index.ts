@@ -31,6 +31,7 @@ import type {
   FlatToken,
   GenerateZshTheme,
   ZshPluginOptions,
+  ZshScreenshotOptions,
   ZshTheme,
   ZshThemeColors
 } from "./types";
@@ -56,6 +57,7 @@ export type {
   FlatToken,
   GenerateZshTheme,
   ZshPluginOptions,
+  ZshScreenshotOptions,
   ZshTheme,
   ZshThemeColors
 };

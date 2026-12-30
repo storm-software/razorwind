@@ -68,6 +68,10 @@ export {
   withCleanup
 } from "./screenshots";
 export { slugifyThemeName } from "./slugify-theme-name";
+export {
+  terminalScreenshots,
+  type TerminalScene
+} from "./terminal-screenshots";
 export { themeDisplayName, type ThemeNamed } from "./theme-display-name";
 export {
   appendThemeToFilePath,

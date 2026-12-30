@@ -179,7 +179,8 @@ describe("renderZshTheme", () => {
     expect(body).toContain("%F{#ff5555}");
     expect(body).toContain("%F{#bd93f9}");
     expect(body).toContain("%F{#8be9fd}");
-    expect(body).toContain("git_prompt_info");
+    // Oh My Zsh looks for this exact text before it loads Git status.
+    expect(body).toContain("PROMPT+='$(git_prompt_info)'");
     expect(body).toContain("ZSH_THEME_GIT_PROMPT_PREFIX");
     expect(body).toContain("RW_ZSH_DISPLAY_GIT=${RW_ZSH_DISPLAY_GIT:-1}");
   });

@@ -237,7 +237,7 @@ describe("screenshots across preset plugins", () => {
     ]);
   });
 
-  it("explains that a plugin without a renderer needs capture", async () => {
+  it("explains what a plugin needs for its renderer", async () => {
     const plugin = preset({
       plugins: [presetPlugin(zsh, { screenshots: true })],
       mapTheme
@@ -245,7 +245,7 @@ describe("screenshots across preset plugins", () => {
     await expect(async () =>
       plugin.plugins![0]!.generate!({ tokens: dark } as never, {} as never)
     ).rejects.toThrow(
-      /@razorwind\/zsh has no built-in screenshot renderer. Set screenshots.capture/
+      /@razorwind\/zsh screenshots need Ghostty and Oh My Zsh/
     );
   });
 

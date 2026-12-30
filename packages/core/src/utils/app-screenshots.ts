@@ -18,6 +18,7 @@
 
 import { Buffer } from "node:buffer";
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -111,6 +112,8 @@ export interface AppLaunch {
   /** Solid theme color, as `#rrggbb`, that must fill part of the window. */
   background: string;
   cwd?: string;
+  /** File that the app creates when the scene is complete. */
+  ready?: string;
   /** Added to a minimal environment whose home folder is `root`. */
   env?: Record<string, string | undefined>;
 }
@@ -129,6 +132,8 @@ export function appScreenshots(options: {
   scenes: readonly ScreenshotExample[];
   /** Program that the user set. */
   executablePath: string;
+  /** Name of the screenshot option that holds it. */
+  option?: string;
   /** Usual path of the program on Linux, for the error message. */
   example: string;
   /** What to check when the app closes too early. */
@@ -150,7 +155,12 @@ export function appScreenshots(options: {
           `The built-in ${app} renderer only works on Linux. Set screenshots.capture instead.`
         );
       }
-      const program = await checkExecutable(plugin, executablePath, example);
+      const program = await checkExecutable(
+        plugin,
+        executablePath,
+        example,
+        options.option
+      );
 
       return {
         close: async () => undefined,
@@ -164,7 +174,7 @@ export function appScreenshots(options: {
 
           return withCleanup(
             async () => {
-              const { args, background, cwd, env } = await prepare(
+              const { args, background, cwd, env, ready } = await prepare(
                 context,
                 root
               );
@@ -211,6 +221,9 @@ export function appScreenshots(options: {
                   throw new Error(
                     `${app} closed before it showed the theme. ${hint} ${log.trim()}`
                   );
+                }
+                if (ready && !existsSync(ready)) {
+                  continue;
                 }
                 const dump = await readFile(join(frames, "Xvfb_screen0"));
                 unchanged = previous?.equals(dump) ? unchanged + 1 : 0;

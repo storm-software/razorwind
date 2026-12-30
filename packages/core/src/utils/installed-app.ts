@@ -31,11 +31,13 @@ import { withCleanup } from "./screenshots";
 export async function checkExecutable(
   plugin: string,
   executablePath: string,
-  example: string
+  example: string,
+  /** Name of the screenshot option that holds the path. */
+  option = "executablePath"
 ): Promise<string> {
   const path = await realpath(executablePath).catch((error: unknown) => {
     throw new Error(
-      `@razorwind/${plugin} screenshots.executablePath "${executablePath}" was not found.`,
+      `@razorwind/${plugin} screenshots.${option} "${executablePath}" was not found.`,
       { cause: error }
     );
   });
@@ -46,7 +48,7 @@ export async function checkExecutable(
   );
   if (String.fromCodePoint(...buffer) === "#!") {
     throw new Error(
-      `@razorwind/${plugin} screenshots.executablePath "${executablePath}" is a script. Use the program it starts, such as ${example} on Linux.`
+      `@razorwind/${plugin} screenshots.${option} "${executablePath}" is a script. Use the program it starts, such as ${example} on Linux.`
     );
   }
 

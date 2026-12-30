@@ -202,6 +202,22 @@ export type GenerateZshTheme = (
   tokens: Tokens | Record<string, Tokens>
 ) => ZshTheme | ZshTheme[] | Record<string, ZshTheme>;
 
+/** Screenshot options for the Zsh plugin. */
+export interface ZshScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Ghostty program that the built-in renderer opens, such as `/usr/bin/ghostty`.
+   *
+   * Required unless you set `capture`. Linux only.
+   */
+  terminalPath?: string;
+  /**
+   * Full path of your Oh My Zsh folder, such as `/home/me/.oh-my-zsh`. It is only read.
+   *
+   * Required unless you set `capture`.
+   */
+  ohMyZshPath?: string;
+}
+
 /**
  * Options for the Razorwind Oh My Zsh theme generator.
  *
@@ -233,11 +249,11 @@ export interface ZshPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `terminalPath` and `ohMyZshPath` to capture the `prompt` scene in a real Zsh session, or supply a `capture` function. The built-in renderer needs Linux, Xvfb, Ghostty, Oh My Zsh, Zsh and Git.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | ZshScreenshotOptions;
 
   /**
    * Restrict flattened helper tokens to these DTCG `$type` values.

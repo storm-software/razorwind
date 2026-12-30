@@ -18,7 +18,8 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 | `zed` | `screenshots: { executablePath }` with the path of your `zed-editor` program. The renderer is built in, for Linux only. |
 | `notepad-plus-plus` | A `capture` function that opens the editor with a temporary profile       |
 | `ghostty` | `screenshots: { executablePath }` with the path of your Ghostty program. The renderer is built in, for Linux only. |
-| `zsh`, `shell-shock` | A `capture` function that opens a temporary terminal session              |
+| `zsh` | `screenshots: { terminalPath, ohMyZshPath }` with the paths of your Ghostty program and Oh My Zsh folder. The renderer is built in, for Linux only. |
+| `shell-shock` | A `capture` function that opens a temporary terminal session              |
 | `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
 
 The groups that need a `capture` function depend on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
@@ -59,6 +60,7 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `cursor` | `editor` | None, but needs Cursor, and Xvfb on Linux |
 | `zed` | `editor` | None, but needs Zed, Xvfb and a software Vulkan driver on Linux |
 | `ghostty` | `palette` | None, but needs Ghostty, Xvfb and software OpenGL on Linux |
+| `zsh` | `prompt` | None, but needs Zsh, Oh My Zsh, Git, and everything `ghostty` needs |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
 
@@ -144,6 +146,25 @@ ghostty({
 - Install Xvfb and Mesa's software OpenGL, for example with `sudo apt install xvfb libgl1-mesa-dri`. If Mesa is not in a standard folder, as with Nix, set `__EGL_VENDOR_LIBRARY_FILENAMES` to its `50_mesa.json` file.
 - The theme needs a `background` in the form `#0d1b2a`. The renderer looks for it to check that Ghostty uses your theme.
 - The image uses its own font size, window padding and an opaque background, even if your theme sets them.
+
+## Capture Zsh
+
+`zsh` runs a few commands in a real Zsh session, so the image shows your prompt after a success, in a changed Git repository and after an error. The session opens in Ghostty, so set up [Ghostty](#capture-ghostty) first.
+
+```ts
+zsh({
+  mapTheme,
+  screenshots: {
+    terminalPath: "/usr/bin/ghostty",
+    ohMyZshPath: "/home/me/.oh-my-zsh"
+  }
+});
+```
+
+- The session uses a temporary home folder and repository. Your Oh My Zsh folder is only read, and your `.zshrc` is not used.
+- `%n`, `%m` and `%M` show sample names, so your login and computer name stay out of the image. Other ways to print them are not replaced, such as `whoami` in `extra`.
+- The terminal always has a dark background, because a Zsh theme does not set one. For a light terminal, use a `capture` function.
+- The theme runs as shell code, so only capture themes you trust.
 
 ## Render a web component
 
@@ -320,7 +341,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | --- | --- |
 | `zed` on macOS or Windows | Copy the theme to the `themes` folder in Zed's settings folder and set `theme` in `settings.json`. |
 | `ghostty` on macOS | Copy the theme to `$XDG_CONFIG_HOME/ghostty/themes` and set `theme` to its file name in the config. |
-| `zsh` | Install Oh My Zsh. Point `ZDOTDIR` and `ZSH_CUSTOM` at temporary folders and set `ZSH_THEME`. |
+| `zsh` on macOS | Install Oh My Zsh. Point `ZDOTDIR` and `ZSH_CUSTOM` at temporary folders and set `ZSH_THEME`. |
 | `chrome` | Start Chrome for Testing with `--user-data-dir` and `--load-extension=<theme folder>`. |
 | `vivaldi` | In the profile's `Preferences`, add the theme to `vivaldi.themes.user`, set `vivaldi.themes.current` to its `id`, and set `vivaldi.theme.schedule.enabled` to `0`. |
 | `thunderbird` | Zip the theme folder's contents as an `.xpi` and install it with the Marionette command `Addon:Install`. |
@@ -334,6 +355,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Built-in renderer, tested with Cursor 3.27 and 3.36 on Linux | `cursor` |
 | Built-in renderer, tested with Zed 1.32 on Linux | `zed` |
 | Built-in renderer, tested with Ghostty 1.4 on Linux | `ghostty` |
+| Built-in renderer, tested with Ghostty 1.4 and Oh My Zsh from December 2026 on Linux | `zsh` |
 | `capture` example, covered by tests | `tailwindcss` |
-| `capture` only, theme checked by hand in the real app on Linux | `zsh`, `chrome`, `vivaldi`, `thunderbird` |
+| `capture` only, theme checked by hand in the real app on Linux | `chrome`, `vivaldi`, `thunderbird` |
 | `capture` only, not yet checked in the real app | `shell-shock`, `notepad-plus-plus` |

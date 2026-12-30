@@ -17,8 +17,8 @@
  ------------------------------------------------------------------- */
 
 import type { ScreenshotProvider } from "@razorwind/core";
-import { appScreenshots } from "@razorwind/core/utils";
-import { mkdir, writeFile } from "node:fs/promises";
+import { terminalScreenshots } from "@razorwind/core/utils";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const COLORS = [
@@ -50,57 +50,20 @@ const PALETTE = [
 
 /** Built-in renderer that opens generated themes in a real Ghostty window. */
 export function ghosttyScreenshots(executablePath: string): ScreenshotProvider {
-  return appScreenshots({
+  return terminalScreenshots({
     plugin: "ghostty",
-    app: "Ghostty",
     scenes: [{ id: "palette", alt: "ANSI colors in the Ghostty terminal" }],
     executablePath,
-    example: "/usr/bin/ghostty",
-    hint: "Ghostty needs OpenGL, so install Mesa's software driver, such as libgl1-mesa-dri on Ubuntu.",
     prepare: async ({ files }, root) => {
-      const { content } = files[0]!;
-      const config = join(root, "config", "ghostty");
       const script = join(root, "palette.sh");
-      await mkdir(join(config, "themes"), { recursive: true });
-      await writeFile(join(config, "themes", "preview"), content);
       await writeFile(join(root, "palette.txt"), PALETTE);
       // The second `cat` keeps the window open until Ghostty is stopped.
-      await writeFile(script, 'cat "$HOME/palette.txt"\nexec cat\n');
-      // Overrides the same keys in the theme.
       await writeFile(
-        join(config, "config"),
-        [
-          "theme = preview",
-          "auto-update = off",
-          "background-opacity = 1",
-          "font-size = 16",
-          "gtk-single-instance = false",
-          "linux-cgroup = never",
-          "window-decoration = none",
-          // In cells. More than fits, so the window fills the display.
-          "window-height = 100",
-          "window-width = 300",
-          "window-padding-x = 24",
-          "window-padding-y = 24",
-          ""
-        ].join("\n")
+        script,
+        'cat "$HOME/palette.txt"\n: > "$HOME/ready"\nexec cat\n'
       );
 
-      return {
-        args: ["-e", "/bin/sh", script],
-        // The last value wins when a theme sets the background twice.
-        background: String(
-          [...content.matchAll(/^background = (.+)$/gm)].at(-1)?.[1]
-        ),
-        env: {
-          GDK_BACKEND: "x11",
-          GDK_SCALE: "2",
-          LIBGL_ALWAYS_SOFTWARE: "1",
-          // Set it when Mesa is not in a standard folder, as on NixOS.
-          __EGL_VENDOR_LIBRARY_FILENAMES:
-            process.env.__EGL_VENDOR_LIBRARY_FILENAMES
-        }
-      };
+      return { theme: files[0]!.content, command: ["/bin/sh", script] };
     }
   });
 }

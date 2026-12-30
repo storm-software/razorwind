@@ -28,6 +28,7 @@ import {
 } from "@razorwind/core/utils";
 import { join } from "node:path";
 import { renderInstallMd, themeDisplayName } from "./install";
+import { zshScreenshots } from "./screenshots";
 import type { ZshPluginOptions, ZshTheme, ZshThemeColors } from "./types";
 
 const PLUGIN_META = { name: "razorwind-zsh" } as const;
@@ -251,11 +252,6 @@ export function renderZshTheme(theme: ZshTheme): string {
       `  print -- "%F{${custom}}$RW_ZSH_CUSTOM_VARIABLE "`,
       "}",
       "",
-      "rw_zsh_git_info() {",
-      "  (( ! RW_ZSH_DISPLAY_GIT )) && return",
-      '  print -P -- "$(git_prompt_info)"',
-      "}",
-      "",
       "PROMPT=''",
       `# Status arrow — success=${success}, error=${error}, vi-cmd=${warning}`,
       `PROMPT+='%(?:%F{${success}}:%F{${error}})%B$(rw_zsh_arrow start)'`,
@@ -263,7 +259,10 @@ export function renderZshTheme(theme: ZshTheme): string {
       `PROMPT+='%F{${context}}%B$(rw_zsh_context)'`,
       `PROMPT+='%F{${directory}}%B$(rw_zsh_directory)'`,
       "PROMPT+='$(rw_zsh_custom_variable)'",
-      "PROMPT+='$(rw_zsh_git_info)'",
+      // Oh My Zsh only loads Git status when it finds this exact text.
+      "if (( RW_ZSH_DISPLAY_GIT )); then",
+      "  PROMPT+='$(git_prompt_info)'",
+      "fi",
       `PROMPT+='%(?:%F{${success}}:%F{${error}})%B$(rw_zsh_arrow end)'`,
       "PROMPT+='%f%b'",
       ""
@@ -352,9 +351,21 @@ export function generateZshTheme(
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
 
+  const { screenshots } = options;
+  const { capture, ohMyZshPath, terminalPath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !(terminalPath && ohMyZshPath)) {
+    throw new Error(
+      "@razorwind/zsh screenshots need Ghostty and Oh My Zsh. Set screenshots.terminalPath to the Ghostty program, such as /usr/bin/ghostty, and screenshots.ohMyZshPath to your Oh My Zsh folder, or set screenshots.capture."
+    );
+  }
   requestScreenshots(documents, {
     plugin: "zsh",
-    screenshots: options.screenshots,
+    screenshots,
+    provider:
+      terminalPath && ohMyZshPath
+        ? zshScreenshots(terminalPath, ohMyZshPath)
+        : undefined,
     guide: installPath,
     themes: themeMeta.map(theme => ({
       displayName: theme.displayName,
