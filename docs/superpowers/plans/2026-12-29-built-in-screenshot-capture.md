@@ -69,7 +69,7 @@ First prove VS Code using the guide's example. Extract shared staging and cleanu
 | 6 (done, Linux) | `shell-shock` · `help` | Prove a local fixture CLI consumes the emitted theme JSON through the supported runtime. Render fixed help in a terminal and verify themed ANSI output and visible colors. Keep callback support if runtime injection cannot be demonstrated. |
 | 7 (done, Linux) | `chrome` · `toolbar` | Load the generated manifest folder in Chrome for Testing. Check active theme and visible frame and toolbar colors on a local page. |
 | 8 (done, Linux) | `vivaldi` · `toolbar` | Seed only temporary Preferences with the generated theme, select its ID and disable scheduling. Verify selection persists and toolbar pixels match. |
-| 9 | `thunderbird` · `mail` | Package the generated manifest as a temporary XPI, install via Marionette and show an offline sample mailbox. Confirm active add-on and themed header. |
+| 9 (done, Linux) | `thunderbird` · `mail` | Package the generated manifest as a temporary XPI, install via Marionette and show an offline sample mailbox. Confirm active add-on and themed header. |
 | 10 | `notepad-plus-plus` · `editor` | Prove a disposable Windows portable instance loads the emitted XML style and sample file. Verify selected style and syntax colors before enabling the provider. |
 
 Cursor onboarding is a known risk. Shell Shock and Notepad++ lack real-app evidence in the guide. Run feasibility checks for those three during the VS Code pilot before committing to host coverage.

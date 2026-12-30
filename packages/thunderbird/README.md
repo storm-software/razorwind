@@ -145,7 +145,7 @@ Add any icon PNGs referenced in `manifest.json` before installing.
 | `mapTheme`     | _(required)_      | `(tokens) =>` theme, theme array, or theme record |
 | `outputPath`   | `"thunderbird-themes"` | Output directory for theme folders           |
 | `installGuide` | _(generated)_     | Override body for generated `INSTALL.md`          |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG of each theme in a real Thunderbird window and add it to `INSTALL.md`. Set `{ executablePath }` to your Thunderbird program. Needs Linux and Xvfb. See [Capture theme screenshots](../core/docs/guides/screenshots.md#capture-thunderbird) |
 
 `mapTheme` return shapes: a single `ThunderbirdTheme`, an array, or a `Record<string, ThunderbirdTheme>`. Each theme needs `name`, `gecko.id`, and `colors`. Color values may be hex strings (`#rrggbb`) or `[r, g, b]` tuples (0–255); they are rendered as `rgb(r, g, b)` strings per the [Dracula Thunderbird manifest](https://github.com/dracula/thunderbird/blob/master/manifest.json). Optional fields include `icons` and `gecko.strictMinVersion`.
 

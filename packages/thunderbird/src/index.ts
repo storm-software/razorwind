@@ -35,6 +35,7 @@ import type {
   ThunderbirdGeckoApplication,
   ThunderbirdPluginOptions,
   ThunderbirdRgb,
+  ThunderbirdScreenshotOptions,
   ThunderbirdTheme,
   ThunderbirdThemeColorKey
 } from "./types";
@@ -65,6 +66,7 @@ export type {
   ThunderbirdGeckoApplication,
   ThunderbirdPluginOptions,
   ThunderbirdRgb,
+  ThunderbirdScreenshotOptions,
   ThunderbirdTheme,
   ThunderbirdThemeColorKey
 };

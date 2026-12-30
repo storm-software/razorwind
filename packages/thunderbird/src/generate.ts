@@ -27,6 +27,7 @@ import {
 } from "@razorwind/core/utils";
 import { join } from "node:path";
 import { renderInstallMd, themeDisplayName } from "./install";
+import { thunderbirdScreenshots } from "./screenshots";
 import type {
   ThunderbirdColorInput,
   ThunderbirdPluginOptions,
@@ -291,9 +292,21 @@ export function generateThunderbirdTheme(
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
 
+  const { screenshots } = options;
+  const { capture, executablePath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !executablePath) {
+    throw new Error(
+      "@razorwind/thunderbird screenshots need the Thunderbird installed on your computer. Set screenshots.executablePath to its program, such as /usr/lib/thunderbird/thunderbird, or set screenshots.capture."
+    );
+  }
+
   requestScreenshots(documents, {
     plugin: "thunderbird",
-    screenshots: options.screenshots,
+    screenshots,
+    provider: executablePath
+      ? thunderbirdScreenshots(executablePath)
+      : undefined,
     guide: installPath,
     themes: themeMeta.map(theme => ({
       displayName: theme.displayName,

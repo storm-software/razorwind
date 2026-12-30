@@ -126,6 +126,8 @@ export interface AppLaunch {
   cwd?: string;
   /** File that the app creates when the scene is complete. */
   ready?: string;
+  /** Finish the setup in the running app. The picture waits for it. */
+  setup?: (signal: AbortSignal) => Promise<void>;
   /** Added to a minimal environment whose home folder is `root`. */
   env?: Record<string, string | undefined>;
 }
@@ -183,6 +185,7 @@ export function appScreenshots(options: {
           let pid: number | undefined;
           const abort = () => killApp(pid);
           signal.addEventListener("abort", abort);
+          const finished = new AbortController();
 
           return withCleanup(
             async () => {
@@ -193,6 +196,7 @@ export function appScreenshots(options: {
                 cwd,
                 env,
                 ready,
+                setup,
                 share = 0.1
               } = await prepare(context, root);
               if (!/^#[\da-f]{6}$/i.test(background)) {
@@ -233,6 +237,17 @@ export function appScreenshots(options: {
                 closed = true;
               });
 
+              let pending = Boolean(setup);
+              let failure: unknown;
+              setup?.(AbortSignal.any([signal, finished.signal])).then(
+                () => {
+                  pending = false;
+                },
+                (error: unknown) => {
+                  failure = error;
+                }
+              );
+
               // Wait until the theme shows and nothing has moved for a second.
               // A slow app can pause before the accents, so give those ten seconds.
               let previous: Buffer | undefined;
@@ -243,7 +258,10 @@ export function appScreenshots(options: {
                     `${app} closed before it showed the theme. ${hint} ${log.trim()}`
                   );
                 }
-                if (ready && !existsSync(ready)) {
+                if (failure) {
+                  throw failure;
+                }
+                if (pending || (ready && !existsSync(ready))) {
                   continue;
                 }
                 const dump = await readFile(join(frames, "Xvfb_screen0"));
@@ -267,6 +285,7 @@ export function appScreenshots(options: {
             },
             async () => {
               signal.removeEventListener("abort", abort);
+              finished.abort();
               killApp(pid);
               await display?.close();
               await rm(root, { recursive: true, force: true, maxRetries: 5 });

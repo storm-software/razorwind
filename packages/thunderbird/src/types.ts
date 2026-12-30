@@ -152,6 +152,16 @@ export type GenerateThunderbirdTheme = (
   tokens: Tokens | Record<string, Tokens>
 ) => ThunderbirdTheme | ThunderbirdTheme[] | Record<string, ThunderbirdTheme>;
 
+/** Screenshot options for the Thunderbird plugin. */
+export interface ThunderbirdScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Thunderbird program that the built-in renderer opens, such as `/usr/lib/thunderbird/thunderbird`. The `thunderbird` command is often a script, which does not work.
+   *
+   * Required unless you set `capture`. Linux only.
+   */
+  executablePath?: string;
+}
+
 /**
  * Options for the Razorwind Thunderbird theme generator.
  *
@@ -187,9 +197,9 @@ export interface ThunderbirdPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `executablePath` to capture the `mail` scene in a real Thunderbird window, or supply a `capture` function. The built-in renderer needs Linux, Xvfb and Thunderbird.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | ThunderbirdScreenshotOptions;
 }

@@ -22,7 +22,7 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 | `shell-shock` | `screenshots: { terminalPath, projectPath }` with the paths of your Ghostty program and a folder where Shell Shock is installed. The renderer is built in, for Linux only. |
 | `chrome` | `screenshots: { executablePath }` with the path of your Chrome for Testing program. The renderer is built in, for Linux only. |
 | `vivaldi` | `screenshots: { executablePath }` with the path of your Vivaldi program. The renderer is built in, for Linux only. |
-| `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
+| `thunderbird` | `screenshots: { executablePath }` with the path of your Thunderbird program. The renderer is built in, for Linux only. |
 
 The groups that need a `capture` function depend on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
 
@@ -66,6 +66,7 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `shell-shock` | `help` | None, but needs an installed Shell Shock and everything `ghostty` needs |
 | `chrome` | `toolbar` | None, but needs Chrome for Testing and Xvfb on Linux |
 | `vivaldi` | `toolbar` | None, but needs Vivaldi and Xvfb on Linux |
+| `thunderbird` | `mail` | None, but needs Thunderbird and Xvfb on Linux |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
 
@@ -251,6 +252,22 @@ vivaldi({
 - `colorBg` must be a solid color in the form `#0d1b2a`. The renderer looks for it to check that Vivaldi uses your theme.
 - Themes with a `backgroundImage` need a `capture` function, because you add that file yourself after generating.
 
+## Capture Thunderbird
+
+`thunderbird` opens your theme in the Thunderbird installed on your computer, with a sample inbox. It only works on Linux. The window opens offline on a private display with a temporary profile, so your own Thunderbird and mail are not used or changed.
+
+```ts
+thunderbird({
+  mapTheme,
+  screenshots: { executablePath: "/usr/lib/thunderbird/thunderbird" }
+});
+```
+
+- Use the program itself. The `thunderbird` command is a script on some systems, which stops the capture with an error.
+- Install Xvfb, for example with `sudo apt install xvfb`.
+- The theme needs a `frame` or `toolbar` color. The renderer looks for it to check that Thunderbird uses your theme.
+- The theme is installed with Marionette, Thunderbird's remote control. It listens on a random local port until the picture is taken.
+
 ## Render a web component
 
 Write a `capture` function to show your own component, or to use a plugin without a built-in renderer. This example renders a card with the CSS from `@razorwind/tailwindcss`. Install the packages and browser first:
@@ -429,7 +446,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | `zsh` on macOS | Install Oh My Zsh. Point `ZDOTDIR` and `ZSH_CUSTOM` at temporary folders and set `ZSH_THEME`. |
 | `chrome` on macOS or Windows | Start Chrome for Testing with `--user-data-dir` and `--load-extension=<theme folder>`. |
 | `vivaldi` on macOS or Windows | In the profile's `Preferences`, add the theme to `vivaldi.themes.user`, set `vivaldi.themes.current` to its `id`, and set `vivaldi.theme.schedule.enabled` to `0`. |
-| `thunderbird` | Zip the theme folder's contents as an `.xpi` and install it with the Marionette command `Addon:Install`. |
+| `thunderbird` on macOS or Windows | Zip the theme folder's contents as an `.xpi` and install it with the Marionette command `Addon:Install`. |
 
 ## What has been tested
 
@@ -444,6 +461,6 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Built-in renderer, tested with Ghostty 1.4 and Shell Shock 0.17.39 on Linux | `shell-shock` |
 | Built-in renderer, tested with Chrome for Testing 161 on Linux | `chrome` |
 | Built-in renderer, tested with Vivaldi 8.3 on Linux | `vivaldi` |
+| Built-in renderer, tested with Thunderbird 162 on Linux | `thunderbird` |
 | `capture` example, covered by tests | `tailwindcss` |
-| `capture` only, theme checked by hand in the real app on Linux | `thunderbird` |
 | `capture` only, not yet checked in the real app | `notepad-plus-plus` |

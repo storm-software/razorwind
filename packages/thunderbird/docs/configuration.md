@@ -20,4 +20,4 @@ Declared in `thunderbird/src/types.ts`.
 | `mapTheme` | Yes | `GenerateThunderbirdTheme` | Map extracted tokens to Thunderbird `manifest.json` document(s). Required — without a mapping there is nothing to emit. |
 | `includeTypes` | No | `TokenType[]` | Restrict flattened helper tokens to these DTCG `$type` values. Does not filter what mapTheme receives. |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Thunderbird install steps are generated from contributed themes. |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| ThunderbirdScreenshotOptions` | Save a PNG of each theme in a real Thunderbird window and show it in `INSTALL.md`. Set `{ executablePath }` to your Thunderbird program, or supply a `capture` function. Needs Linux and Xvfb. See [Capture theme screenshots](../../core/docs/guides/screenshots.md#capture-thunderbird). Default: `false` |
