@@ -26,11 +26,13 @@ import type { ScreenshotFile, ScreenshotProvider } from "../types/screenshots";
 import {
   checkExecutable,
   isolatedEnvironment,
+  killApp,
   openDisplay
 } from "./installed-app";
 import { withCleanup } from "./screenshots";
 
-const SAMPLE = `// Ships docked in each harbor
+/** Code to show in an editor. */
+export const TYPESCRIPT_SAMPLE = `// Ships docked in each harbor
 import { harbors } from "./harbors";
 
 interface Ship {
@@ -168,20 +170,8 @@ function createProvider(options: EditorScreenshotOptions): ScreenshotProvider {
           const root = await mkdtemp(join(tmpdir(), `razorwind-${plugin}-`));
           let app: EditorApp | undefined;
           let pid: number | undefined;
-          const stop = () => {
-            if (pid === undefined) {
-              return;
-            }
-            try {
-              // Playwright starts the app as a group leader outside Windows.
-              process.kill(
-                process.platform === "win32" ? pid : -pid,
-                "SIGKILL"
-              );
-            } catch {
-              // It has already exited.
-            }
-          };
+          // Playwright starts the app as a group leader outside Windows.
+          const stop = () => killApp(pid);
           const abort = () => {
             stop();
             // Also ends an app that is still starting. The run fails anyway.
@@ -207,7 +197,7 @@ function createProvider(options: EditorScreenshotOptions): ScreenshotProvider {
                 manifestFile!.content
               );
               await writeFile(join(extension, entry.path), themeFile!.content);
-              await writeFile(join(project, "ships.ts"), SAMPLE);
+              await writeFile(join(project, "ships.ts"), TYPESCRIPT_SAMPLE);
               await writeFile(
                 join(user, "User", "settings.json"),
                 JSON.stringify({

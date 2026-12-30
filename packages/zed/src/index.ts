@@ -31,6 +31,7 @@ import type {
   GenerateZedTheme,
   ZedPlayerColors,
   ZedPluginOptions,
+  ZedScreenshotOptions,
   ZedSyntaxStyle,
   ZedTheme,
   ZedThemeVariant
@@ -58,6 +59,7 @@ export type {
   GenerateZedTheme,
   ZedPlayerColors,
   ZedPluginOptions,
+  ZedScreenshotOptions,
   ZedSyntaxStyle,
   ZedTheme,
   ZedThemeVariant

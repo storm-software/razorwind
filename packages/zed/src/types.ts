@@ -98,6 +98,16 @@ export type GenerateZedTheme = (
   tokens: Tokens | Record<string, Tokens>
 ) => ZedTheme | ZedTheme[] | Record<string, ZedTheme>;
 
+/** Screenshot options for the Zed plugin. */
+export interface ZedScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Zed program that the built-in renderer opens, such as `~/.local/zed.app/libexec/zed-editor` with the full path of your home folder. The `zed` command only starts that program and does not work here.
+   *
+   * Required unless you set `capture`. Linux only.
+   */
+  executablePath?: string;
+}
+
 /**
  * Options for the Razorwind Zed theme extension generator.
  *
@@ -183,11 +193,11 @@ export interface ZedPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `executablePath` to capture the `editor` scene in a real Zed window with a temporary profile, or supply a `capture` function. The built-in renderer needs Linux, Xvfb and a software Vulkan driver.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | ZedScreenshotOptions;
 
   /**
    * Restrict flattened helper tokens to these DTCG `$type` values.

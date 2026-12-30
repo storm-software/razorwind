@@ -100,6 +100,7 @@ Import helpers from `@razorwind/core/utils`.
 | `requestScreenshots` | Ask for screenshots of the themes in a `generate` result. Returns the image directory, or `undefined` when off. |
 | `browserScreenshots` | Build a screenshot renderer that runs in headless Chromium. |
 | `editorScreenshots` | Build a screenshot renderer that opens the installed VS Code, or an editor based on it. |
+| `appScreenshots` | Build a screenshot renderer that opens another installed app on a private display. Linux only. |
 | `withCleanup` | Run work, then its cleanup. A failed cleanup is reported without hiding the first error. |
 | `bundlePreview` | Bundle generated modules in memory for a screenshot page. You supply Vite's `build`. |
 | `failOnPageError` | Reject as soon as a script on the page throws, instead of waiting for the time limit. |

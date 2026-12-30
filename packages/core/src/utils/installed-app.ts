@@ -55,11 +55,17 @@ export async function checkExecutable(
 
 /** Start a private X server, so no window appears on the user's desktop. */
 export async function openDisplay(
-  signal: AbortSignal
+  signal: AbortSignal,
+  /** Folder for a file with the current picture. See {@link readFrame}. */
+  frames?: string
 ): Promise<{ name: string; close: () => Promise<void> }> {
   const server = spawn(
     "Xvfb",
-    ["-displayfd", "3", "-screen", "0", "1920x1200x24", "-nolisten", "tcp"],
+    [
+      ...["-displayfd", "3", "-screen", "0", "1920x1200x24"],
+      ...["-nolisten", "tcp"],
+      ...(frames ? ["-fbdir", frames] : [])
+    ],
     {
       signal,
       killSignal: "SIGKILL",
@@ -96,6 +102,18 @@ export async function openDisplay(
   });
 
   return { name, close };
+}
+
+/** Stop a program and everything it started in its process group. */
+export function killApp(pid: number | undefined): void {
+  if (pid === undefined) {
+    return;
+  }
+  try {
+    process.kill(process.platform === "win32" ? pid : -pid, "SIGKILL");
+  } catch {
+    // It has already exited.
+  }
 }
 
 /** Only what a program needs to start. No credentials, profile or desktop. */

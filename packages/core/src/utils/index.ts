@@ -22,10 +22,12 @@ export function isObject(value: unknown): value is Record<string, unknown> {
   return isObjectFn(value);
 }
 
+export { appScreenshots, type AppLaunch } from "./app-screenshots";
 export { bundlePreview, type PreviewBundle } from "./bundle-preview";
 export { cssVarPrefixFromName } from "./css-var-prefix";
 export {
   editorScreenshots,
+  TYPESCRIPT_SAMPLE,
   type EditorScreenshotOptions
 } from "./editor-screenshots";
 export { escapeMdx } from "./escape-mdx";

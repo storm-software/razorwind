@@ -28,5 +28,5 @@ Declared in `zed/src/types.ts`.
 | `themeSchema` | No | `string` | Default `$schema` for emitted theme JSON when ZedTheme.$schema is omitted. Default: "https://zed.dev/schema/themes/v0.2.0.json" |
 | `readme` | No | `string` | Extension README body. When omitted, a minimal overview is generated from contributed themes. |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Zed install steps are written (extensions store + manual copy to `~/.config/zed/themes`). |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| ZedScreenshotOptions` | Save a PNG of each theme in a real Zed window and show it in `INSTALL.md`. Set `{ executablePath }` to your `zed-editor` program, or supply a `capture` function. Needs Linux, Xvfb and a software Vulkan driver. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
 | `includeTypes` | No | `TokenType[]` | Restrict flattened helper tokens to these DTCG `$type` values. Does not filter what mapTheme receives. |

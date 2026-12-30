@@ -15,7 +15,8 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 | `shiki`, `mermaid`, `scalar`, `tailwindcss`, `tamagui`, `sandpack`, `maplibre`, `storybook` | `screenshots: true`. The renderer is built in. |
 | `shadcn` | `screenshots: { css }` with the text of your theme's CSS. The renderer is built in. |
 | `vsce`, `cursor` | `screenshots: { executablePath }` with the path of your VS Code or Cursor program. The renderer is built in. |
-| `zed`, `notepad-plus-plus` | A `capture` function that opens the editor with a temporary profile       |
+| `zed` | `screenshots: { executablePath }` with the path of your `zed-editor` program. The renderer is built in, for Linux only. |
+| `notepad-plus-plus` | A `capture` function that opens the editor with a temporary profile       |
 | `ghostty`, `zsh`, `shell-shock`                                         | A `capture` function that opens a temporary terminal session              |
 | `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
 
@@ -55,6 +56,7 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `storybook` | `manager` | `storybook` 9 or later |
 | `vsce` | `editor` | None, but needs VS Code, and Xvfb on Linux |
 | `cursor` | `editor` | None, but needs Cursor, and Xvfb on Linux |
+| `zed` | `editor` | None, but needs Zed, Xvfb and a software Vulkan driver on Linux |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
 
@@ -106,6 +108,25 @@ vsce({
 - You do not need to sign in. The renderer skips Cursor's sign-in screen, and stops with an error if something still covers the editor.
 - Cursor's agent panel is part of the image.
 - Some Linux packages, such as the Arch Linux one, start Cursor with a separate Electron program and have only a script to point at. Use the official download, or a `capture` function.
+
+## Capture Zed
+
+`zed` opens your theme in the Zed installed on your computer. It only works on Linux. The window opens on a private display with a temporary home folder, so your own Zed is not used or changed.
+
+```ts
+zed({
+  id: "acme-theme",
+  mapTheme,
+  screenshots: {
+    executablePath: "/home/me/.local/zed.app/libexec/zed-editor",
+    timeout: 60_000
+  }
+});
+```
+
+- Use the `zed-editor` program. The `zed` command only starts it, and stops the capture with an error.
+- Install Xvfb and a software Vulkan driver, for example with `sudo apt install xvfb mesa-vulkan-drivers`. Your graphics card cannot draw on the private display. If the driver is not in a standard folder, as with Nix, set `VK_DRIVER_FILES` to its `lvp_icd` JSON file.
+- `editor.background` must be a solid color. The renderer looks for it to check that Zed uses your theme.
 
 ## Render a web component
 
@@ -280,7 +301,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 
 | Plugin | How to select the theme in a temporary profile |
 | --- | --- |
-| `zed` | Copy the theme to `$XDG_CONFIG_HOME/zed/themes` and set `theme` in `settings.json`. |
+| `zed` on macOS or Windows | Copy the theme to the `themes` folder in Zed's settings folder and set `theme` in `settings.json`. |
 | `ghostty` | Copy the theme to `$XDG_CONFIG_HOME/ghostty/themes` and set `theme` to its file name in the config. |
 | `zsh` | Install Oh My Zsh. Point `ZDOTDIR` and `ZSH_CUSTOM` at temporary folders and set `ZSH_THEME`. |
 | `chrome` | Start Chrome for Testing with `--user-data-dir` and `--load-extension=<theme folder>`. |
@@ -294,6 +315,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Built-in renderer, covered by tests | `shiki`, `mermaid`, `scalar`, `tailwindcss`, `tamagui`, `shadcn`, `sandpack`, `maplibre`, `storybook` |
 | Built-in renderer, tested with VS Code Insiders 1.152 on Linux | `vsce` |
 | Built-in renderer, tested with Cursor 3.27 and 3.36 on Linux | `cursor` |
+| Built-in renderer, tested with Zed 1.32 on Linux | `zed` |
 | `capture` example, covered by tests | `tailwindcss` |
-| `capture` only, theme checked by hand in the real app on Linux | `zed`, `ghostty`, `zsh`, `chrome`, `vivaldi`, `thunderbird` |
+| `capture` only, theme checked by hand in the real app on Linux | `ghostty`, `zsh`, `chrome`, `vivaldi`, `thunderbird` |
 | `capture` only, not yet checked in the real app | `shell-shock`, `notepad-plus-plus` |

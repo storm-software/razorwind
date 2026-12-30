@@ -28,6 +28,7 @@ import {
   titleCase
 } from "@razorwind/core/utils";
 import { join } from "node:path";
+import { zedScreenshots } from "./screenshots";
 import { renderInstallMd, renderPackageReadme } from "./scripts";
 import type { ZedPluginOptions, ZedTheme, ZedThemeVariant } from "./types";
 
@@ -291,9 +292,18 @@ export function generateZedExtension(
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
 
+  const { screenshots } = options;
+  const { capture, executablePath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !executablePath) {
+    throw new Error(
+      "@razorwind/zed screenshots need the Zed installed on your computer. Set screenshots.executablePath to its program, such as ~/.local/zed.app/libexec/zed-editor, or set screenshots.capture."
+    );
+  }
   requestScreenshots(documents, {
     plugin: "zed",
-    screenshots: options.screenshots,
+    screenshots,
+    provider: executablePath ? zedScreenshots(executablePath) : undefined,
     guide: installPath,
     themes: themeMeta.map(theme => ({
       id: slugifyThemeName(theme.label),

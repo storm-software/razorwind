@@ -152,7 +152,7 @@ Generated package (under `zed-extension/` by default):
 | `authors`       | —                                            | `extension.toml` authors, and the default theme `author` |
 | `themeSchema`   | `https://zed.dev/schema/themes/v0.2.0.json` | Default `$schema` for theme JSON                        |
 | `installGuide`  | _(generated)_                                | Override body for generated `INSTALL.md`               |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG of each theme in a real Zed window and add it to `INSTALL.md`. Set `{ executablePath }` to your `zed-editor` program. Needs Linux, Xvfb and a software Vulkan driver. See [Capture theme screenshots](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `ZedTheme` collection, an array, or a `Record<string, ZedTheme>`. Each collection contains `themes[]` variants with `appearance: "dark" | "light"` and a `style` object (UI keys, optional `syntax`, optional `players`).
 
