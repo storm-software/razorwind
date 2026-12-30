@@ -87,7 +87,7 @@ catalog:
   log4brains: ^1.1.0
   maplibre-gl: ^6.23.1
   mermaid: ^13.0.0
-  nx: 23.1.0
+  nx: 23.2.1
   pkg-types: ^2.4.0
   playwright-core: ^1.66.1
   prettier: ^3.10.3
