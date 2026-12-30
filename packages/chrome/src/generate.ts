@@ -27,6 +27,7 @@ import {
 } from "@razorwind/core/utils";
 import { join } from "node:path";
 import { renderInstallMd, themeDisplayName } from "./install";
+import { chromeScreenshots } from "./screenshots";
 import type {
   ChromeColorInput,
   ChromePluginOptions,
@@ -263,9 +264,19 @@ export function generateChromeTheme(
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
 
+  const { screenshots } = options;
+  const { capture, executablePath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !executablePath) {
+    throw new Error(
+      "@razorwind/chrome screenshots need Chrome for Testing. Set screenshots.executablePath to its program, such as chrome-linux64/chrome, or set screenshots.capture."
+    );
+  }
+
   requestScreenshots(documents, {
     plugin: "chrome",
-    screenshots: options.screenshots,
+    screenshots,
+    provider: executablePath ? chromeScreenshots(executablePath) : undefined,
     guide: installPath,
     themes: themeMeta.map(theme => ({
       displayName: theme.displayName,

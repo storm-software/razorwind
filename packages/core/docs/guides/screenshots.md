@@ -20,7 +20,8 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 | `ghostty` | `screenshots: { executablePath }` with the path of your Ghostty program. The renderer is built in, for Linux only. |
 | `zsh` | `screenshots: { terminalPath, ohMyZshPath }` with the paths of your Ghostty program and Oh My Zsh folder. The renderer is built in, for Linux only. |
 | `shell-shock` | `screenshots: { terminalPath, projectPath }` with the paths of your Ghostty program and a folder where Shell Shock is installed. The renderer is built in, for Linux only. |
-| `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
+| `chrome` | `screenshots: { executablePath }` with the path of your Chrome for Testing program. The renderer is built in, for Linux only. |
+| `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
 
 The groups that need a `capture` function depend on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
 
@@ -62,6 +63,7 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `ghostty` | `palette` | None, but needs Ghostty, Xvfb and software OpenGL on Linux |
 | `zsh` | `prompt` | None, but needs Zsh, Oh My Zsh, Git, and everything `ghostty` needs |
 | `shell-shock` | `help` | None, but needs an installed Shell Shock and everything `ghostty` needs |
+| `chrome` | `toolbar` | None, but needs Chrome for Testing and Xvfb on Linux |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
 
@@ -203,6 +205,33 @@ shellShock({
 - Each theme takes about 30 seconds, so the default `timeout` is 3 minutes here.
 - The terminal always has a dark background, because a Shell Shock theme does not set one.
 - Help has no tables or dividers, so the image does not show those colors.
+
+## Capture Chrome
+
+`chrome` opens your theme in a real browser window with two tabs, bookmarks and the new tab page. It only works on Linux. The window opens on a private display with a temporary profile and no network access, so your own Chrome is not used or changed.
+
+The regular Google Chrome cannot load a theme at startup. Install Chrome for Testing, which Playwright can download:
+
+```bash
+pnpm exec playwright-core install chromium
+```
+
+Then set `executablePath` to its program. Playwright prints the folder it used:
+
+```ts
+chrome({
+  mapTheme,
+  screenshots: {
+    executablePath:
+      "/home/me/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome"
+  }
+});
+```
+
+- Install Xvfb, for example with `sudo apt install xvfb`.
+- The theme needs a `frame` or `toolbar` color. The renderer looks for it to check that Chrome uses your theme.
+- Themes with `images` need a `capture` function, because you add those files yourself after generating.
+- Incognito and inactive window colors are not shown.
 
 ## Render a web component
 
@@ -380,7 +409,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | `zed` on macOS or Windows | Copy the theme to the `themes` folder in Zed's settings folder and set `theme` in `settings.json`. |
 | `ghostty` on macOS | Copy the theme to `$XDG_CONFIG_HOME/ghostty/themes` and set `theme` to its file name in the config. |
 | `zsh` on macOS | Install Oh My Zsh. Point `ZDOTDIR` and `ZSH_CUSTOM` at temporary folders and set `ZSH_THEME`. |
-| `chrome` | Start Chrome for Testing with `--user-data-dir` and `--load-extension=<theme folder>`. |
+| `chrome` on macOS or Windows | Start Chrome for Testing with `--user-data-dir` and `--load-extension=<theme folder>`. |
 | `vivaldi` | In the profile's `Preferences`, add the theme to `vivaldi.themes.user`, set `vivaldi.themes.current` to its `id`, and set `vivaldi.theme.schedule.enabled` to `0`. |
 | `thunderbird` | Zip the theme folder's contents as an `.xpi` and install it with the Marionette command `Addon:Install`. |
 
@@ -395,6 +424,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Built-in renderer, tested with Ghostty 1.4 on Linux | `ghostty` |
 | Built-in renderer, tested with Ghostty 1.4 and Oh My Zsh from December 2026 on Linux | `zsh` |
 | Built-in renderer, tested with Ghostty 1.4 and Shell Shock 0.17.39 on Linux | `shell-shock` |
+| Built-in renderer, tested with Chrome for Testing 161 on Linux | `chrome` |
 | `capture` example, covered by tests | `tailwindcss` |
-| `capture` only, theme checked by hand in the real app on Linux | `chrome`, `vivaldi`, `thunderbird` |
+| `capture` only, theme checked by hand in the real app on Linux | `vivaldi`, `thunderbird` |
 | `capture` only, not yet checked in the real app | `notepad-plus-plus` |

@@ -20,4 +20,4 @@ Declared in `chrome/src/types.ts`.
 | `mapTheme` | Yes | `GenerateChromeTheme` | Map extracted tokens to Chrome `manifest.json` document(s). Required — without a mapping there is nothing to emit. |
 | `includeTypes` | No | `TokenType[]` | Restrict flattened helper tokens to these DTCG `$type` values. Does not filter what mapTheme receives. |
 | `installGuide` | No | `string` | Override body for generated `INSTALL.md`. When omitted, Chrome install steps are generated from contributed themes. |
-| `screenshots` | No | `boolean \| ScreenshotOptions` | Save PNG previews of each theme and show them in `INSTALL.md`. Needs a `capture` function. See [Capture theme screenshots](../../core/docs/guides/screenshots.md). Default: `false` |
+| `screenshots` | No | `boolean \| ChromeScreenshotOptions` | Save a PNG of each theme in a real Chrome window and show it in `INSTALL.md`. Set `{ executablePath }` to your Chrome for Testing program, or supply a `capture` function. Needs Linux and Xvfb. See [Capture theme screenshots](../../core/docs/guides/screenshots.md#capture-chrome). Default: `false` |

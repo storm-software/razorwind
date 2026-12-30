@@ -145,7 +145,7 @@ Add any `images/` or icon PNGs referenced in `manifest.json` before loading.
 | `mapTheme`     | _(required)_      | `(tokens) =>` theme, theme array, or theme record |
 | `outputPath`   | `"chrome-themes"` | Output directory for theme folders                |
 | `installGuide` | _(generated)_     | Override body for generated `INSTALL.md`          |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG of each theme in a real Chrome window and add it to `INSTALL.md`. Set `{ executablePath }` to your Chrome for Testing program. Needs Linux and Xvfb. See [Capture theme screenshots](../core/docs/guides/screenshots.md#capture-chrome) |
 
 `mapTheme` return shapes: a single `ChromeTheme`, an array, or a `Record<string, ChromeTheme>`. Each theme needs `name` and `colors`. Color values may be hex strings (`#rrggbb`) or `[r, g, b]` tuples (0–255). Optional fields mirror Chrome's [theme manifest](https://developer.chrome.com/docs/extensions/develop/ui/themes): `images`, `icons`, `tints`, and `properties`.
 

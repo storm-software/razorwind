@@ -142,6 +142,16 @@ export type GenerateChromeTheme = (
   tokens: Tokens | Record<string, Tokens>
 ) => ChromeTheme | ChromeTheme[] | Record<string, ChromeTheme>;
 
+/** Screenshot options for the Chrome plugin. */
+export interface ChromeScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Chrome for Testing or Chromium program that the built-in renderer opens. The regular Google Chrome cannot load a theme at startup.
+   *
+   * Required unless you set `capture`. Linux only.
+   */
+  executablePath?: string;
+}
+
 /**
  * Options for the Razorwind Chrome theme generator.
  *
@@ -177,9 +187,9 @@ export interface ChromePluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `executablePath` to capture the `toolbar` scene in a real Chrome window, or supply a `capture` function. The built-in renderer needs Linux, Xvfb and Chrome for Testing.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | ChromeScreenshotOptions;
 }
