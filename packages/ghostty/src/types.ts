@@ -40,7 +40,8 @@ export interface FlatToken {
 }
 
 /** ANSI palette index (0–15). */
-export type GhosttyPaletteIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+export type GhosttyPaletteIndex =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 
 /**
  * 16-color terminal palette for Ghostty `palette = N=#rrggbb` entries.
@@ -48,8 +49,7 @@ export type GhosttyPaletteIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 1
  * @see https://ghostty.org/docs/features/theme
  */
 export type GhosttyPalette =
-  | Partial<Record<GhosttyPaletteIndex, string>>
-  | string[];
+  Partial<Record<GhosttyPaletteIndex, string>> | string[];
 
 /**
  * Ghostty theme document — rendered to a theme file under `themes/`.
@@ -103,6 +103,16 @@ export type GenerateGhosttyTheme = (
   tokens: Tokens | Record<string, Tokens>
 ) => GhosttyTheme | GhosttyTheme[] | Record<string, GhosttyTheme>;
 
+/** Screenshot options for the Ghostty plugin. */
+export interface GhosttyScreenshotOptions extends ScreenshotOptions {
+  /**
+   * Ghostty program that the built-in renderer opens, such as `/usr/bin/ghostty`.
+   *
+   * Required unless you set `capture`. Linux only.
+   */
+  executablePath?: string;
+}
+
 /**
  * Options for the Razorwind Ghostty theme generator.
  *
@@ -134,11 +144,11 @@ export interface GhosttyPluginOptions {
   /**
    * Save PNG previews of each theme and show them in `INSTALL.md`.
    *
-   * This plugin has no built-in renderer, so pass an object with `examples` and a `capture` function.
+   * Set `executablePath` to capture the `palette` scene in a real Ghostty window with a temporary profile, or supply a `capture` function. The built-in renderer needs Linux, Xvfb and software OpenGL.
    *
    * @defaultValue `false`
    */
-  screenshots?: boolean | ScreenshotOptions;
+  screenshots?: boolean | GhosttyScreenshotOptions;
 
   /**
    * Restrict flattened helper tokens to these DTCG `$type` values.

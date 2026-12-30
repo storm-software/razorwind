@@ -73,6 +73,7 @@
   "devDependencies": {
     "@powerlines/plugin-tsdown": "catalog:",
     "@types/node": "catalog:",
+    "playwright-core": "catalog:",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

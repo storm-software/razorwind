@@ -145,7 +145,7 @@ theme = my-theme
 | `mapTheme`     | _(required)_       | `(tokens) =>` theme, theme array, or theme record |
 | `outputPath`   | `"ghostty-themes"` | Output directory for theme files                  |
 | `installGuide` | _(generated)_      | Override body for generated `INSTALL.md`          |
-| `screenshots` | `false` | Save PNG previews and add them to `INSTALL.md`. Needs a [`capture` function](../core/docs/guides/screenshots.md) |
+| `screenshots` | `false` | Save a PNG of each theme in a real Ghostty window and add it to `INSTALL.md`. Set `{ executablePath }` to your Ghostty program. Needs Linux, Xvfb and software OpenGL. See [Capture theme screenshots](../core/docs/guides/screenshots.md) |
 
 `mapTheme` return shapes: a single `GhosttyTheme`, an array, or a `Record<string, GhosttyTheme>`. Each theme needs a `name`. Map token colors into `palette` (0–15), `background`, `foreground`, `cursorColor`, `cursorText`, `selectionForeground`, `selectionBackground`, or pass extra Ghostty options via `config`.
 

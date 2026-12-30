@@ -184,6 +184,8 @@ export function appScreenshots(options: {
                 detached: true,
                 env: {
                   ...isolatedEnvironment(root, display.name),
+                  // Without an address, GTK starts a bus that outlives the app.
+                  DBUS_SESSION_BUS_ADDRESS: `unix:path=${join(root, "no-bus")}`,
                   ...env
                 },
                 stdio: ["ignore", "pipe", "pipe"]

@@ -33,6 +33,7 @@ import type {
   GhosttyPalette,
   GhosttyPaletteIndex,
   GhosttyPluginOptions,
+  GhosttyScreenshotOptions,
   GhosttyTheme
 } from "./types";
 
@@ -59,6 +60,7 @@ export type {
   GhosttyPalette,
   GhosttyPaletteIndex,
   GhosttyPluginOptions,
+  GhosttyScreenshotOptions,
   GhosttyTheme
 };
 

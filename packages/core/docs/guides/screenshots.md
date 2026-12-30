@@ -17,7 +17,8 @@ Set `screenshots` on a theme plugin to save PNG previews and show them in its `I
 | `vsce`, `cursor` | `screenshots: { executablePath }` with the path of your VS Code or Cursor program. The renderer is built in. |
 | `zed` | `screenshots: { executablePath }` with the path of your `zed-editor` program. The renderer is built in, for Linux only. |
 | `notepad-plus-plus` | A `capture` function that opens the editor with a temporary profile       |
-| `ghostty`, `zsh`, `shell-shock`                                         | A `capture` function that opens a temporary terminal session              |
+| `ghostty` | `screenshots: { executablePath }` with the path of your Ghostty program. The renderer is built in, for Linux only. |
+| `zsh`, `shell-shock` | A `capture` function that opens a temporary terminal session              |
 | `chrome`, `vivaldi`, `thunderbird`                                      | A `capture` function that opens the app with a temporary profile          |
 
 The groups that need a `capture` function depend on an app installed on your computer. See [ScreenshotOptions](../api-reference.md#screenshotoptions) for every field that `capture` receives.
@@ -57,6 +58,7 @@ shiki({ mapTheme, screenshots: { examples: ["json"] } });
 | `vsce` | `editor` | None, but needs VS Code, and Xvfb on Linux |
 | `cursor` | `editor` | None, but needs Cursor, and Xvfb on Linux |
 | `zed` | `editor` | None, but needs Zed, Xvfb and a software Vulkan driver on Linux |
+| `ghostty` | `palette` | None, but needs Ghostty, Xvfb and software OpenGL on Linux |
 
 The Tailwind card uses `--color-primary`, `--color-brand` or `--color-accent`, then the first color in the theme. Set `screenshots: { color: "sea" }` to choose another. Images are drawn without network access, so Google Fonts and other web fonts show as a system font.
 
@@ -127,6 +129,21 @@ zed({
 - Use the `zed-editor` program. The `zed` command only starts it, and stops the capture with an error.
 - Install Xvfb and a software Vulkan driver, for example with `sudo apt install xvfb mesa-vulkan-drivers`. Your graphics card cannot draw on the private display. If the driver is not in a standard folder, as with Nix, set `VK_DRIVER_FILES` to its `lvp_icd` JSON file.
 - `editor.background` must be a solid color. The renderer looks for it to check that Zed uses your theme.
+
+## Capture Ghostty
+
+`ghostty` shows the 16 ANSI colors of your theme in the Ghostty installed on your computer. It only works on Linux. As with Zed, the window opens on a private display with a temporary home folder, so your own Ghostty is not used or changed.
+
+```ts
+ghostty({
+  mapTheme,
+  screenshots: { executablePath: "/usr/bin/ghostty" }
+});
+```
+
+- Install Xvfb and Mesa's software OpenGL, for example with `sudo apt install xvfb libgl1-mesa-dri`. If Mesa is not in a standard folder, as with Nix, set `__EGL_VENDOR_LIBRARY_FILENAMES` to its `50_mesa.json` file.
+- The theme needs a `background` in the form `#0d1b2a`. The renderer looks for it to check that Ghostty uses your theme.
+- The image uses its own font size, window padding and an opaque background, even if your theme sets them.
 
 ## Render a web component
 
@@ -302,7 +319,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Plugin | How to select the theme in a temporary profile |
 | --- | --- |
 | `zed` on macOS or Windows | Copy the theme to the `themes` folder in Zed's settings folder and set `theme` in `settings.json`. |
-| `ghostty` | Copy the theme to `$XDG_CONFIG_HOME/ghostty/themes` and set `theme` to its file name in the config. |
+| `ghostty` on macOS | Copy the theme to `$XDG_CONFIG_HOME/ghostty/themes` and set `theme` to its file name in the config. |
 | `zsh` | Install Oh My Zsh. Point `ZDOTDIR` and `ZSH_CUSTOM` at temporary folders and set `ZSH_THEME`. |
 | `chrome` | Start Chrome for Testing with `--user-data-dir` and `--load-extension=<theme folder>`. |
 | `vivaldi` | In the profile's `Preferences`, add the theme to `vivaldi.themes.user`, set `vivaldi.themes.current` to its `id`, and set `vivaldi.theme.schedule.enabled` to `0`. |
@@ -316,6 +333,7 @@ Other apps need the same five steps: put the files in a temporary profile, selec
 | Built-in renderer, tested with VS Code Insiders 1.152 on Linux | `vsce` |
 | Built-in renderer, tested with Cursor 3.27 and 3.36 on Linux | `cursor` |
 | Built-in renderer, tested with Zed 1.32 on Linux | `zed` |
+| Built-in renderer, tested with Ghostty 1.4 on Linux | `ghostty` |
 | `capture` example, covered by tests | `tailwindcss` |
-| `capture` only, theme checked by hand in the real app on Linux | `ghostty`, `zsh`, `chrome`, `vivaldi`, `thunderbird` |
+| `capture` only, theme checked by hand in the real app on Linux | `zsh`, `chrome`, `vivaldi`, `thunderbird` |
 | `capture` only, not yet checked in the real app | `shell-shock`, `notepad-plus-plus` |

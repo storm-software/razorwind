@@ -32,6 +32,7 @@ import {
 } from "@razorwind/core/utils";
 import { join } from "node:path";
 import { renderInstallMd, themeDisplayName } from "./install";
+import { ghosttyScreenshots } from "./screenshots";
 import type {
   GhosttyPalette,
   GhosttyPaletteIndex,
@@ -332,9 +333,18 @@ export function generateGhosttyTheme(
   const installPath = join(outputPath, "INSTALL.md");
   documents[installPath] = document(installPath, installBody, "markdown");
 
+  const { screenshots } = options;
+  const { capture, executablePath } =
+    typeof screenshots === "object" ? screenshots : {};
+  if (screenshots && !capture && !executablePath) {
+    throw new Error(
+      "@razorwind/ghostty screenshots need the Ghostty installed on your computer. Set screenshots.executablePath to its program, such as /usr/bin/ghostty, or set screenshots.capture."
+    );
+  }
   requestScreenshots(documents, {
     plugin: "ghostty",
-    screenshots: options.screenshots,
+    screenshots,
+    provider: executablePath ? ghosttyScreenshots(executablePath) : undefined,
     guide: installPath,
     themes: themeMeta.map(theme => ({
       displayName: theme.displayName,

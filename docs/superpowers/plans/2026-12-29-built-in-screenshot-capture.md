@@ -64,7 +64,7 @@ First prove VS Code using the guide's example. Extract shared staging and cleanu
 | 1 (done, Linux) | `vsce` · `editor` | Match the emitted theme to its extension manifest, launch the real Electron executable with isolated user and extension directories, open sample TypeScript and compare the workbench background with emitted JSON. |
 | 2 (done, Linux) | `cursor` · `editor` | Reuse extension staging. Prove the editor is visible in a fresh profile. Detect sign-in overlays and fail with guidance. Never borrow a signed-in profile. |
 | 3 (done, Linux) | `zed` · `editor` | Stage the theme family and extension metadata as needed. Select the exact member in isolated settings. Check the sample and matching editor surface. |
-| 4 | `ghostty` · `palette` | Install the emitted theme in a temporary config and run a fixed ANSI swatch command. Compare background and multiple palette pixels. |
+| 4 (done, Linux) | `ghostty` · `palette` | Install the emitted theme in a temporary config and run a fixed ANSI swatch command. Compare background and multiple palette pixels. |
 | 5 | `zsh` · `prompt` | Reuse the isolated terminal with a supplied Oh My Zsh installation, temporary ZDOTDIR and ZSH_CUSTOM, generated prompt and deterministic directory. Verify prompt markers and color output. Run only trusted shell themes. |
 | 6 | `shell-shock` · `help` | Prove a local fixture CLI consumes the emitted theme JSON through the supported runtime. Render fixed help in a terminal and verify themed ANSI output and visible colors. Keep callback support if runtime injection cannot be demonstrated. |
 | 7 | `chrome` · `toolbar` | Load the generated manifest folder in Chrome for Testing. Check active theme and visible frame and toolbar colors on a local page. |
